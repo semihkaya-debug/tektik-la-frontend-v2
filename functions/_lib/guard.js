@@ -114,3 +114,11 @@ export async function isFlaggedBySafeBrowsing(url, apiKey) {
     clearTimeout(timer);
   }
 }
+
+// Supabase istek başlıkları. Yeni tip anahtarlar (sb_secret_..., sb_publishable_...) JWT değildir,
+// sadece apikey başlığında gönderilir. Eski tip (eyJ... JWT) anahtarlar Authorization'a da gider.
+export function supabaseHeaders(key, extra = {}) {
+  const h = { apikey: key, ...extra };
+  if (typeof key === 'string' && key.startsWith('eyJ')) h.Authorization = `Bearer ${key}`;
+  return h;
+}

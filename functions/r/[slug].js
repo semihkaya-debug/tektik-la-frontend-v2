@@ -1,4 +1,4 @@
-import { validateUrl } from '../_lib/guard.js';
+import { validateUrl, supabaseHeaders } from '../_lib/guard.js';
 
 export async function onRequest(context) {
   const { params, env } = context;
@@ -44,11 +44,7 @@ export async function onRequest(context) {
     context.waitUntil(
       fetch(`${SUPABASE_URL}/rest/v1/links?slug=eq.${encodeURIComponent(slug)}`, {
         method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          'apikey': WRITE_KEY,
-          'Authorization': `Bearer ${WRITE_KEY}`
-        },
+        headers: supabaseHeaders(WRITE_KEY, { 'Content-Type': 'application/json' }),
         body: JSON.stringify({ click_count: (click_count || 0) + 1 })
       })
     );

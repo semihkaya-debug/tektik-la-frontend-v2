@@ -6,7 +6,7 @@
 //   SAFE_BROWSING_KEY     (önerilir) Google Safe Browsing API key
 //   SUPABASE_URL          (opsiyonel) varsayılan aşağıda
 
-import { validateUrl, isFlaggedBySafeBrowsing } from '../_lib/guard.js';
+import { validateUrl, isFlaggedBySafeBrowsing, supabaseHeaders } from '../_lib/guard.js';
 
 const DEFAULT_SUPABASE_URL = 'https://yxeuthrfqdquqgzwuxvm.supabase.co';
 const ALLOWED_ORIGINS = ['https://tektik.la', 'https://www.tektik.la'];
@@ -76,12 +76,10 @@ export async function onRequestPost({ request, env }) {
     try {
       res = await fetch(`${supabaseUrl}/rest/v1/links`, {
         method: 'POST',
-        headers: {
+        headers: supabaseHeaders(serviceKey, {
           'Content-Type': 'application/json',
-          apikey: serviceKey,
-          Authorization: `Bearer ${serviceKey}`,
           Prefer: 'return=minimal',
-        },
+        }),
         body: JSON.stringify({
           slug,
           original_url: checked.url,
