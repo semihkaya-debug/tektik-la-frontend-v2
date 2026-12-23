@@ -1,3 +1,5 @@
+import { validateUrl } from '../_lib/guard.js';
+
 export async function onRequest(context) {
   const { params, env } = context;
   const slug = params.slug;
@@ -32,13 +34,20 @@ export async function onRequest(context) {
       return Response.redirect('https://tektik.la/?error=expired', 302);
     }
 
+    // Hedef engelli domain ya da geçersizse yönlendirme
+    if (!validateUrl(original_url).ok) {
+      return Response.redirect('https://tektik.la/?error=blocked', 302);
+    }
+
+    // Tıklama sayacı: service key varsa onunla, yoksa eski anahtarla
+    const WRITE_KEY = env.SUPABASE_SERVICE_KEY || SUPABASE_KEY;
     context.waitUntil(
       fetch(`${SUPABASE_URL}/rest/v1/links?slug=eq.${encodeURIComponent(slug)}`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
-          'apikey': SUPABASE_KEY,
-          'Authorization': `Bearer ${SUPABASE_KEY}`
+          'apikey': WRITE_KEY,
+          'Authorization': `Bearer ${WRITE_KEY}`
         },
         body: JSON.stringify({ click_count: (click_count || 0) + 1 })
       })
