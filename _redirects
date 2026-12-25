@@ -21,7 +21,8 @@
 /base64           /base64/index.html          200
 /cekilis          /cekilis/index.html         200
 /cv               /cv/index.html              200
-/fatura           /fatura/index.html          200
+/fatura           /kdv                        301
+/fatura/          /kdv                        301
 /foto             /foto/index.html            200
 /gerisayim        /gerisayim/index.html       200
 /gorsel           /gorsel/index.html          200
@@ -62,8 +63,18 @@
 /regex/           /json/           301
 /btk              /                301
 /btk/             /                301
-/fis              /fatura/         301
-/fis/             /fatura/         301
+/fis              /kdv             301
+/fis/             /kdv             301
+
+# ---- Kaldırılan fiş/fatura aracının blog yazıları: KDV hesaplayıcıya birleşti ----
+/blog/dijital-makbuz-hazirlama-rehberi   /kdv   301
+/blog/dijital-makbuz-hazirlama-rehberi/   /kdv   301
+/blog/ucretsiz-online-fatura-olusturma-yontemleri   /kdv   301
+/blog/ucretsiz-online-fatura-olusturma-yontemleri/   /kdv   301
+/blog/create-professional-digital-receipts-for-freelancers   /kdv   301
+/blog/create-professional-digital-receipts-for-freelancers/   /kdv   301
+/blog/ucretsiz-online-fatura-olusturma-rehberi   /kdv   301
+/blog/ucretsiz-online-fatura-olusturma-rehberi/   /kdv   301
 /qr-kod-olusturucu /qr/            301
 /barkod           /qr/?mod=barkod             301
 /barkod/          /qr/?mod=barkod             301
@@ -75,7 +86,6 @@
 /blog/link-kisaltma-avantajlari                                /blog/link-kisaltma-avantajlari/index.html                              200
 /blog/profesyonel-qr-kod-kullanimi                             /blog/profesyonel-qr-kod-kullanimi/index.html                           200
 /blog/online-cekilis-nasil-duzenlenir                          /blog/online-cekilis-nasil-duzenlenir/index.html                        200
-/blog/dijital-makbuz-hazirlama-rehberi                         /blog/dijital-makbuz-hazirlama-rehberi/index.html                       200
 /blog/profesyonel-cv-hazirlama-ipuclari                        /blog/profesyonel-cv-hazirlama-ipuclari/index.html                      200
 /blog/guvenli-sifre-olusturma-yontemleri                       /blog/guvenli-sifre-olusturma-yontemleri/index.html                     200
 /blog/hizli-yuzde-hesaplama-araci                              /blog/hizli-yuzde-hesaplama-araci/index.html                            200
@@ -102,7 +112,6 @@
 /blog/convert-binary-to-decimal-and-hex-instantly              /blog/convert-binary-to-decimal-and-hex-instantly/index.html            200
 /blog/best-online-pomodoro-timer-for-remote-work               /blog/best-online-pomodoro-timer-for-remote-work/index.html             200
 /blog/compress-images-online-without-quality-loss              /blog/compress-images-online-without-quality-loss/index.html            200
-/blog/create-professional-digital-receipts-for-freelancers     /blog/create-professional-digital-receipts-for-freelancers/index.html   200
 /blog/calculate-percentage-increase-and-decrease-fast          /blog/calculate-percentage-increase-and-decrease-fast/index.html        200
 
 # NOT: /:slug catch-all kuralı YOK! Bilinmeyen slug doğrudan 404.
@@ -123,7 +132,6 @@
 /blog/tasarimda-lorem-ipsum-kullanimi   /blog/metin-formatlandirma-ve-donusturme/   301
 /blog/tasarimda-lorem-ipsum-kullanimi/   /blog/metin-formatlandirma-ve-donusturme/   301
 /blog/turkce-karakter-sorunu-ve-cozumu   /blog/turkce-karakter-sorunu-ve-cozumu/index.html   200
-/blog/ucretsiz-online-fatura-olusturma-rehberi   /blog/ucretsiz-online-fatura-olusturma-rehberi/index.html   200
 /blog/uyumlu-renk-paleti-olusturma   /blog/uyumlu-renk-paleti-olusturma/index.html   200
 /ip   /ip/index.html   200
 /qr-menu   /qr-menu/index.html   200
