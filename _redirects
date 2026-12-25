@@ -44,6 +44,7 @@
 # ---- Statik sayfalar ----
 /destek           /destek/index.html          200
 /hizmetler        /hizmetler/index.html       200
+/imza             /imza/index.html            200
 
 # ---- Eski URL yönlendirmeleri ----
 /instagram-font   /metin/          301

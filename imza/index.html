@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E-posta İmzası Oluşturucu — Ücretsiz, Modern Şablonlar | tektik.la</title>
+<meta name="description" content="Ücretsiz e-posta imzası oluştur. Modern imza kartı şablonları, canlı önizleme, Gmail ve Outlook'a tek tıkla kopyala. Kayıt yok, reklam yok.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://tektik.la/imza/">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-GFPX2NXXR8"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-GFPX2NXXR8");</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"E-posta İmzası Oluşturucu","url":"https://tektik.la/imza/","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"tr","offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"}}</script>
+<style>
+:root[data-theme="dark"]{--bg:#0a0a0a;--bg3:#1a1a1a;--border:#2a2a2a;--text:#f0f0f0;--text2:#9a9a9a;--accent:#c8f530;--card:#141414;--input:#0f0f0f}
+:root[data-theme="light"]{--bg:#f5f5f0;--bg3:#e5e4de;--border:#d0cfc8;--text:#111;--text2:#666;--accent:#5a9e00;--card:#fff;--input:#fafaf8}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Bricolage Grotesque',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 24px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg);z-index:10}
+.logo{font-family:'Space Mono',monospace;font-size:18px;font-weight:700;text-decoration:none;color:var(--text)}
+.logo span{color:var(--accent)}
+.ctrl-btn{background:var(--bg3);border:1px solid var(--border);color:var(--text2);padding:6px 14px;border-radius:6px;cursor:pointer;font-family:'Space Mono',monospace;font-size:12px}
+.ctrl-btn:hover{border-color:var(--accent);color:var(--accent)}
+.hero{max-width:1200px;margin:0 auto;padding:48px 40px 24px}
+.tag{font-family:'Space Mono',monospace;font-size:11px;color:var(--accent);letter-spacing:3px;text-transform:uppercase;margin-bottom:12px}
+h1{font-size:clamp(34px,6vw,64px);font-weight:800;line-height:1;letter-spacing:-2px;margin-bottom:12px}
+h1 em{font-style:normal;color:var(--accent)}
+.sub{color:var(--text2);font-size:15px;max-width:640px}
+.main{max-width:1200px;margin:0 auto;padding:0 40px 80px;display:grid;grid-template-columns:1fr 520px;gap:24px;align-items:start}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:16px}
+.label{font-family:'Space Mono',monospace;font-size:11px;color:var(--text2);letter-spacing:2px;text-transform:uppercase;margin-bottom:14px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f{margin-bottom:10px}
+.f label{display:block;font-family:'Space Mono',monospace;font-size:10px;color:var(--text2);letter-spacing:1px;text-transform:uppercase;margin-bottom:5px}
+.f input{width:100%;background:var(--input);border:1px solid var(--border);color:var(--text);padding:10px 12px;border-radius:8px;font-family:inherit;font-size:14px}
+.f input:focus{outline:none;border-color:var(--accent)}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{background:var(--bg3);border:1px solid var(--border);color:var(--text2);padding:8px 14px;border-radius:8px;cursor:pointer;font-family:'Space Mono',monospace;font-size:12px}
+.pill:hover{border-color:var(--accent);color:var(--accent)}
+.pill.active{border-color:var(--accent);color:var(--accent);background:rgba(200,245,48,.07)}
+.colors{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dot{width:28px;height:28px;border-radius:50%;border:2px solid var(--border);cursor:pointer}
+.dot.active{border-color:var(--text)}
+input[type=color]{width:34px;height:28px;border:none;background:none;cursor:pointer;padding:0}
+.preview-col{position:sticky;top:76px}
+.preview{background:#fff;border-radius:12px;padding:28px;min-height:190px;overflow:auto}
+.hint{font-size:12px;color:var(--text2);margin-top:10px;line-height:1.6}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{background:var(--accent);color:#0a0a0a;border:none;padding:12px 20px;border-radius:10px;font-family:'Space Mono',monospace;font-size:12px;font-weight:700;cursor:pointer}
+.btn:hover{opacity:.9}
+.btn.ghost{background:transparent;color:var(--text2);border:1px solid var(--border)}
+.btn.ghost:hover{border-color:var(--accent);color:var(--accent)}
+.how{font-size:13px;color:var(--text2);line-height:1.8}
+.how b{color:var(--text)}
+@media(max-width:900px){.main{grid-template-columns:1fr;padding:0 20px 60px}.hero{padding:32px 20px 16px}.preview-col{position:static;order:-1}.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="/">tektik<span>.la</span></a>
+  <button class="ctrl-btn" onclick="toggleTheme()" aria-label="Tema">◐</button>
+</header>
+<div class="hero">
+  <div class="tag">// e-posta imzası</div>
+  <h1>imza kartını <em>tasarla</em></h1>
+  <p class="sub">Bilgilerini yaz, şablonu seç, tek tıkla kopyala. Gmail ve Outlook'ta çalışır. Kayıt yok, veriler tarayıcından çıkmaz.</p>
+</div>
+<div class="main">
+  <div>
+    <div class="card">
+      <div class="label">Şablon</div>
+      <div class="pills" id="tpls"></div>
+    </div>
+    <div class="card">
+      <div class="label">Bilgiler</div>
+      <div class="row">
+        <div class="f"><label for="name">Ad Soyad</label><input id="name" autocomplete="off"></div>
+        <div class="f"><label for="title">Unvan</label><input id="title" autocomplete="off"></div>
+      </div>
+      <div class="row">
+        <div class="f"><label for="company">Şirket</label><input id="company" autocomplete="off"></div>
+        <div class="f"><label for="phone">Telefon</label><input id="phone" autocomplete="off" inputmode="tel"></div>
+      </div>
+      <div class="row">
+        <div class="f"><label for="email">E-posta</label><input id="email" autocomplete="off" inputmode="email"></div>
+        <div class="f"><label for="web">Web sitesi</label><input id="web" autocomplete="off"></div>
+      </div>
+      <div class="f"><label for="address">Adres</label><input id="address" autocomplete="off"></div>
+      <div class="f"><label for="img">Fotoğraf veya logo linki (isteğe bağlı)</label><input id="img" autocomplete="off" placeholder="https://..."></div>
+    </div>
+    <div class="card">
+      <div class="label">Sosyal medya (isteğe bağlı)</div>
+      <div class="row">
+        <div class="f"><label for="linkedin">LinkedIn</label><input id="linkedin" autocomplete="off" placeholder="kullanici-adi veya link"></div>
+        <div class="f"><label for="instagram">Instagram</label><input id="instagram" autocomplete="off" placeholder="kullaniciadi"></div>
+      </div>
+      <div class="f"><label for="x">X (Twitter)</label><input id="x" autocomplete="off" placeholder="kullaniciadi"></div>
+    </div>
+    <div class="card">
+      <div class="label">Renk</div>
+      <div class="colors" id="colors"></div>
+    </div>
+  </div>
+  <div class="preview-col">
+    <div class="card">
+      <div class="label">Önizleme</div>
+      <div class="preview" id="preview"></div>
+      <div class="btns">
+        <button class="btn" id="copy-rich">İmzayı kopyala</button>
+        <button class="btn ghost" id="copy-html">HTML kodunu kopyala</button>
+        <button class="btn ghost" id="reset">Temizle</button>
+      </div>
+      <div class="hint" id="msg" aria-live="polite"></div>
+    </div>
+    <div class="card how">
+      <div class="label">Nasıl eklenir?</div>
+      <b>Gmail:</b> Ayarlar → Tüm ayarları gör → İmza → yeni imza oluştur → kopyaladığını yapıştır.<br>
+      <b>Outlook:</b> Ayarlar → Hesaplar → İmzalar → yapıştır.<br>
+      Fotoğraf için internette açık bir link gerekir (kendi siteniz, Drive paylaşım linki değil, doğrudan görsel adresi).
+    </div>
+  </div>
+</div>
+<script id="sig-core">
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function safeUrl(u){u=String(u||'').trim();if(!u)return '';if(!/^https?:\/\//i.test(u))u='https://'+u;try{var x=new URL(u);return (x.protocol==='http:'||x.protocol==='https:')?x.href:'';}catch(e){return '';}}
+function safeColor(c){return /^#[0-9a-fA-F]{6}$/.test(c||'')?c:'#2563eb';}
+function socialUrl(kind,v){v=String(v||'').trim();if(!v)return '';
+  if(/[\/.]/.test(v))return safeUrl(v);
+  v=v.replace(/^@/,'');if(!/^[A-Za-z0-9._-]+$/.test(v))return '';
+  return kind==='linkedin'?'https://www.linkedin.com/in/'+v:kind==='instagram'?'https://www.instagram.com/'+v:'https://x.com/'+v;}
+function host(u){try{return new URL(u).host.replace(/^www\./,'');}catch(e){return u;}}
+function model(d){
+  var email=/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test((d.email||'').trim())?d.email.trim():'';
+  var phone=String(d.phone||'').trim();var tel=phone.replace(/[^0-9+]/g,'');
+  var web=safeUrl(d.web);
+  var soc=[];
+  [['linkedin','LinkedIn'],['instagram','Instagram'],['x','X']].forEach(function(p){var u=socialUrl(p[0],d[p[0]]);if(u)soc.push({label:p[1],href:u});});
+  return {name:String(d.name||'').trim()||'Ad Soyad',title:String(d.title||'').trim(),company:String(d.company||'').trim(),
+    phone:phone,tel:tel,email:email,web:web,address:String(d.address||'').trim(),img:safeUrl(d.img),soc:soc,acc:safeColor(d.color)};}
+var F='font-family:Arial,Helvetica,sans-serif;';
+function sub(m){return [m.title,m.company].filter(Boolean).map(esc).join(' &middot; ');}
+function contacts(m,col,mut,size){
+  var r=[],a=m.acc,st='font-size:'+size+'px;line-height:1.7;color:'+col+';';
+  function row(k,inner){r.push('<div style="'+st+'"><span style="color:'+a+';font-weight:bold;">'+k+'</span>&nbsp; '+inner+'</div>');}
+  if(m.phone)row('T',m.tel?'<a href="tel:'+esc(m.tel)+'" style="color:'+col+';text-decoration:none;">'+esc(m.phone)+'</a>':esc(m.phone));
+  if(m.email)row('E','<a href="mailto:'+esc(m.email)+'" style="color:'+col+';text-decoration:none;">'+esc(m.email)+'</a>');
+  if(m.web)row('W','<a href="'+esc(m.web)+'" style="color:'+col+';text-decoration:none;">'+esc(host(m.web))+'</a>');
+  if(m.address)row('A','<span style="color:'+mut+';">'+esc(m.address)+'</span>');
+  return r.join('');}
+function social(m,sep){
+  if(!m.soc.length)return '';
+  return '<div style="font-size:12px;margin-top:8px;">'+m.soc.map(function(s){return '<a href="'+esc(s.href)+'" style="color:'+m.acc+';text-decoration:none;font-weight:bold;">'+esc(s.label)+'</a>';}).join(sep||' &nbsp;&middot;&nbsp; ')+'</div>';}
+function imgTag(m,size,round){return m.img?'<img src="'+esc(m.img)+'" width="'+size+'" height="'+size+'" alt="" style="display:block;width:'+size+'px;height:'+size+'px;object-fit:cover;border-radius:'+(round?'50%':'8px')+';border:0;">':'';}
+var TEMPLATES={
+ modern:{name:'Modern',build:function(m){
+  var im=imgTag(m,72,true);
+  return '<table cellpadding="0" cellspacing="0" border="0" style="'+F+'border-collapse:collapse;"><tr>'+
+   (im?'<td style="padding-right:14px;vertical-align:top;">'+im+'</td>':'')+
+   '<td style="border-left:3px solid '+m.acc+';padding-left:14px;vertical-align:top;">'+
+   '<div style="font-size:18px;font-weight:bold;color:#111111;">'+esc(m.name)+'</div>'+
+   '<div style="font-size:13px;color:#555555;margin:2px 0 8px;">'+sub(m)+'</div>'+
+   contacts(m,'#333333','#555555',12)+social(m)+'</td></tr></table>';}},
+ minimal:{name:'Minimal',build:function(m){
+  var parts=[];
+  if(m.phone)parts.push(m.tel?'<a href="tel:'+esc(m.tel)+'" style="color:#555555;text-decoration:none;">'+esc(m.phone)+'</a>':esc(m.phone));
+  if(m.email)parts.push('<a href="mailto:'+esc(m.email)+'" style="color:#555555;text-decoration:none;">'+esc(m.email)+'</a>');
+  if(m.web)parts.push('<a href="'+esc(m.web)+'" style="color:#555555;text-decoration:none;">'+esc(host(m.web))+'</a>');
+  return '<table cellpadding="0" cellspacing="0" border="0" style="'+F+'border-collapse:collapse;"><tr><td>'+
+   '<div style="font-size:15px;font-weight:bold;color:#111111;">'+esc(m.name)+'</div>'+
+   (sub(m)?'<div style="font-size:13px;color:'+m.acc+';margin:1px 0 6px;">'+sub(m)+'</div>':'')+
+   (parts.length?'<div style="font-size:12px;color:#555555;line-height:1.6;">'+parts.join(' &nbsp;|&nbsp; ')+'</div>':'')+
+   (m.address?'<div style="font-size:12px;color:#888888;">'+esc(m.address)+'</div>':'')+
+   social(m)+'</td></tr></table>';}},
+ kart:{name:'Kart',build:function(m){
+  var im=imgTag(m,56,false);
+  return '<table cellpadding="0" cellspacing="0" border="0" style="'+F+'border-collapse:separate;border:1px solid #e3e3df;border-top:4px solid '+m.acc+';border-radius:10px;background-color:#f8f8f6;"><tr><td style="padding:16px 20px;">'+
+   '<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr>'+
+   (im?'<td style="padding-right:14px;vertical-align:top;">'+im+'</td>':'')+
+   '<td style="vertical-align:top;"><div style="font-size:17px;font-weight:bold;color:#111111;">'+esc(m.name)+'</div>'+
+   '<div style="font-size:12px;color:#666666;margin:2px 0 8px;">'+sub(m)+'</div>'+
+   contacts(m,'#333333','#555555',12)+social(m)+'</td></tr></table></td></tr></table>';}},
+ koyu:{name:'Koyu',build:function(m){
+  var im=imgTag(m,64,true);
+  return '<table cellpadding="0" cellspacing="0" border="0" style="'+F+'border-collapse:separate;background-color:#111111;border-radius:10px;"><tr><td style="padding:18px 22px;">'+
+   '<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr>'+
+   (im?'<td style="padding-right:16px;vertical-align:top;">'+im+'</td>':'')+
+   '<td style="vertical-align:top;"><div style="font-size:18px;font-weight:bold;color:#ffffff;">'+esc(m.name)+'</div>'+
+   '<div style="font-size:13px;color:'+m.acc+';margin:2px 0 8px;">'+sub(m)+'</div>'+
+   contacts(m,'#e6e6e6','#bdbdbd',12)+social(m)+'</td></tr></table></td></tr></table>';}},
+ yatay:{name:'Yatay',build:function(m){
+  var im=imgTag(m,84,false);
+  return '<table cellpadding="0" cellspacing="0" border="0" style="'+F+'border-collapse:collapse;"><tr>'+
+   '<td style="vertical-align:middle;padding-right:18px;border-right:1px solid #dddddd;">'+
+   (im||'<div style="font-size:30px;font-weight:bold;color:'+m.acc+';">'+esc(m.name.charAt(0).toUpperCase())+'</div>')+'</td>'+
+   '<td style="vertical-align:middle;padding-left:18px;"><div style="font-size:17px;font-weight:bold;color:#111111;">'+esc(m.name)+'</div>'+
+   '<div style="font-size:12px;color:#666666;margin:2px 0 8px;">'+sub(m)+'</div>'+
+   contacts(m,'#333333','#555555',12)+social(m)+'</td></tr></table>';}}
+};
+function buildSignature(d,tpl){var t=TEMPLATES[tpl]||TEMPLATES.modern;return t.build(model(d));}
+function plainText(d){var m=model(d);return [m.name,[m.title,m.company].filter(Boolean).join(' · '),m.phone,m.email,m.web?host(m.web):'',m.address].filter(Boolean).join('\n');}
+</script>
+<script>
+var FIELDS=['name','title','company','phone','email','web','address','img','linkedin','instagram','x'];
+var SAMPLE={name:'Ayşe Yılmaz',title:'Pazarlama Müdürü',company:'Örnek Kafe',phone:'+90 555 000 00 00',email:'ayse@ornek.com',web:'ornek.com',address:'Moda Cad. No:1, Kadıköy / İstanbul',img:'',linkedin:'',instagram:'ornekkafe',x:''};
+var COLORS=['#2563eb','#0f766e','#c2410c','#7c3aed','#be123c','#111111'];
+var state={tpl:'modern',color:'#2563eb',d:{}};
+var KEY='tektik-imza';
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.d){state=s;if(!TEMPLATES[state.tpl])state.tpl='modern';state.color=safeColor(state.color);return;}}catch(e){}
+  state.d=Object.assign({},SAMPLE);}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function data(){var d=Object.assign({},state.d);d.color=state.color;return d;}
+function render(){document.getElementById('preview').innerHTML=buildSignature(data(),state.tpl);
+  Array.prototype.forEach.call(document.querySelectorAll('#tpls .pill'),function(b){b.classList.toggle('active',b.dataset.k===state.tpl);});
+  Array.prototype.forEach.call(document.querySelectorAll('#colors .dot'),function(b){b.classList.toggle('active',b.dataset.c===state.color);});
+  save();}
+function say(t){var m=document.getElementById('msg');m.textContent=t;clearTimeout(say.t);say.t=setTimeout(function(){m.textContent='';},4000);}
+function fillInputs(){FIELDS.forEach(function(k){document.getElementById(k).value=state.d[k]||'';});}
+function init(){
+  load();
+  var tp=document.getElementById('tpls');
+  Object.keys(TEMPLATES).forEach(function(k){var b=document.createElement('button');b.type='button';b.className='pill';b.dataset.k=k;b.textContent=TEMPLATES[k].name;b.onclick=function(){state.tpl=k;render();};tp.appendChild(b);});
+  var cs=document.getElementById('colors');
+  COLORS.forEach(function(c){var b=document.createElement('button');b.type='button';b.className='dot';b.dataset.c=c;b.style.background=c;b.setAttribute('aria-label','Renk '+c);b.onclick=function(){state.color=c;render();};cs.appendChild(b);});
+  var pick=document.createElement('input');pick.type='color';pick.value=state.color;pick.setAttribute('aria-label','Özel renk');pick.oninput=function(){state.color=safeColor(pick.value);render();};cs.appendChild(pick);
+  fillInputs();
+  FIELDS.forEach(function(k){document.getElementById(k).addEventListener('input',function(e){state.d[k]=e.target.value;render();});});
+  document.getElementById('reset').onclick=function(){state.d={};fillInputs();render();say('Alanlar temizlendi.');};
+  document.getElementById('copy-html').onclick=function(){copyText(buildSignature(data(),state.tpl),'HTML kodu kopyalandı.');};
+  document.getElementById('copy-rich').onclick=copyRich;
+  render();}
+function copyText(t,okMsg){
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){say(okMsg);},function(){fallbackText(t,okMsg);});}else fallbackText(t,okMsg);}
+function fallbackText(t,okMsg){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}document.body.removeChild(a);say(ok?okMsg:'Kopyalanamadı, tarayıcı izin vermedi.');}
+function copyRich(){
+  var html=buildSignature(data(),state.tpl);
+  if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){
+    navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([plainText(data())],{type:'text/plain'})})]).then(function(){say('İmza kopyalandı. Şimdi e-posta ayarlarına yapıştır.');},richFallback);
+  }else richFallback();}
+function richFallback(){
+  var el=document.getElementById('preview'),r=document.createRange();r.selectNodeContents(el);var s=window.getSelection();s.removeAllRanges();s.addRange(r);
+  var ok=false;try{ok=document.execCommand('copy');}catch(e){}s.removeAllRanges();
+  say(ok?'İmza kopyalandı. Şimdi e-posta ayarlarına yapıştır.':'Kopyalanamadı. "HTML kodunu kopyala" butonunu dene.');}
+(function(){var t='dark';try{t=localStorage.getItem('tektik-theme')||'dark';}catch(e){}document.documentElement.setAttribute('data-theme',t);})();
+function toggleTheme(){var t=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('tektik-theme',t);}catch(e){}}
+init();
+</script>
+</body>
+</html>
