@@ -144,7 +144,7 @@
       <div class="card-label">Katılımcı Listesi</div>
       <textarea id="names-input" placeholder="Her satıra bir isim yaz:&#10;&#10;Ahmet Yılmaz&#10;Fatma Kaya&#10;Mehmet Demir&#10;Ayşe Çelik" oninput="onInput()"></textarea>
       <div class="dup-warning" id="dup-warning"></div>
-      <div class="meta-row"><div class="count-badge">👥 <strong id="count-num">0</strong> katılımcı</div></div>
+      <div class="meta-row"><div class="count-badge">👥 <strong id="count-num">0</strong> katılımcı<span id="entry-note"></span></div><button type="button" class="btn-ghost" id="clear-btn" onclick="clearAll()" style="padding:6px 12px;font-size:11px;margin-left:auto">Listeyi temizle</button></div>
 
       <div class="winner-count-row">
         <div class="winner-count-label">Kaç kazanan seçilsin?</div>
@@ -186,6 +186,7 @@
 
     <div class="results-section" id="results-section">
       <div class="card">
+        <div id="draw-meta" style="font-family:'Space Mono',monospace;font-size:11px;color:var(--text2);margin-bottom:14px;line-height:1.7"></div>
         <div class="winners-block">
           <div class="block-label" id="winners-label">🏆 Kazanan</div>
           <div class="winners-grid" id="winners-grid"></div>
@@ -197,6 +198,8 @@
         </div>
         <div class="result-actions">
           <button class="btn-primary" onclick="download()">⬇ Sonucu İndir</button>
+          <button class="btn-ghost" id="copy-result-btn" onclick="copyResult()">📋 Sonucu Kopyala</button>
+          <button class="btn-ghost" onclick="redrawRest()">↻ Kalanlardan Yeniden Çek</button>
           <button class="btn-ghost" onclick="reset()">↺ Yeni Çekiliş</button>
         </div>
       </div>
@@ -243,46 +246,62 @@ let theme=localStorage.getItem('tektik-theme')||'dark';
 document.documentElement.setAttribute('data-theme',theme);
 function toggleTheme(){theme=theme==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',theme);localStorage.setItem('tektik-theme',theme);}
 
-let participants=[],winnerCount=1,backupCount=0,winners=[],backups=[],timer=null;
+let participants=[],people=[],winnerCount=1,backupCount=0,winners=[],backups=[],timer=null,drawMeta=null,drawingBackups=false;
+const STORE_KEY='tektik-cekilis';
 
-function chg(d){const max=Math.max(1,participants.length-1);winnerCount=Math.min(max,Math.max(1,winnerCount+d));document.getElementById('wcd').textContent=winnerCount;}
-function chgBackup(d){const max=Math.max(0,participants.length-winnerCount-1);backupCount=Math.min(max,Math.max(0,backupCount+d));document.getElementById('bcd').textContent=backupCount;}
+function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+// Kriptografik olarak güvenli, taraflı olmayan (rejection sampling) rastgele sayı: 0..n-1
+function rnd(n){const lim=Math.floor(4294967296/n)*n,a=new Uint32Array(1);do{crypto.getRandomValues(a);}while(a[0]>=lim);return a[0]%n;}
+function keyOf(n){return String(n).toLowerCase();}
+function rawLines(){return document.getElementById('names-input').value.split('\n').map(n=>n.trim()).filter(n=>n);}
+function curMode(){return document.querySelector('input[name="dup-mode"]:checked').value;}
+function buildPeople(lines){const m=new Map();lines.forEach(n=>{const k=keyOf(n);if(m.has(k))m.get(k).count++;else m.set(k,{name:n,count:1,key:k});});return [...m.values()];}
 
-function getParticipants(){
-  const raw=document.getElementById('names-input').value.split('\n').map(n=>n.trim()).filter(n=>n);
-  const mode=document.querySelector('input[name="dup-mode"]:checked').value;
-  if(mode==='multi') return raw; // Tekrar edenleri koru
-  // Tekil mod: her isim bir kez
-  const seen=new Set(),result=[];
-  raw.forEach(n=>{const k=n.toLowerCase();if(!seen.has(k)){seen.add(k);result.push(n);}});
-  return result;
-}
+function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify({t:document.getElementById('draw-title').value,n:document.getElementById('names-input').value,m:curMode(),w:winnerCount,b:backupCount}));}catch(e){}}
+function restore(){try{const d=JSON.parse(localStorage.getItem(STORE_KEY)||'null');if(!d)return;
+  document.getElementById('draw-title').value=d.t||'';document.getElementById('names-input').value=d.n||'';
+  const r=document.querySelector('input[name="dup-mode"][value="'+(d.m==='multi'?'multi':'once')+'"]');if(r)r.checked=true;
+  winnerCount=Math.max(1,parseInt(d.w)||1);backupCount=Math.max(0,parseInt(d.b)||0);}catch(e){}}
+function clearAll(){document.getElementById('names-input').value='';document.getElementById('draw-title').value='';winnerCount=1;backupCount=0;onInput();}
+
+function clampCounts(){
+  const u=buildPeople(rawLines()).length;
+  winnerCount=Math.min(Math.max(1,u-1),Math.max(1,winnerCount));
+  backupCount=Math.min(Math.max(0,u-winnerCount-1),Math.max(0,backupCount));
+  document.getElementById('wcd').textContent=winnerCount;document.getElementById('bcd').textContent=backupCount;}
+function chg(d){winnerCount+=d;clampCounts();save();}
+function chgBackup(d){backupCount+=d;clampCounts();save();}
 
 function onInput(){
-  const lines=document.getElementById('names-input').value.split('\n').map(n=>n.trim()).filter(n=>n);
-  participants=lines;
-  document.getElementById('count-num').textContent=lines.length;
-  document.getElementById('draw-btn').disabled=lines.length<2;
-  const seen={},dups=[];
-  lines.forEach(n=>{const k=n.toLowerCase();if(seen[k]){if(!dups.includes(n))dups.push(n);}else seen[k]=true;});
+  const lines=rawLines(),ppl=buildPeople(lines),u=ppl.length,multi=curMode()==='multi';
+  document.getElementById('count-num').textContent=u;
+  document.getElementById('entry-note').textContent=multi&&lines.length>u?' ('+lines.length+' katılım hakkı)':'';
+  document.getElementById('draw-btn').disabled=u<2;
+  const dups=ppl.filter(p=>p.count>1);
+  const msgs=[];
+  if(lines.length&&u<2)msgs.push('En az 2 farklı katılımcı gerekli.');
+  if(dups.length)msgs.push((multi?'Birden fazla hakkı olanlar: ':'Tekrarlayan (tek hak sayılacak): ')+dups.map(p=>p.name+(multi?' ×'+p.count:'')).join(', '));
   const el=document.getElementById('dup-warning');
-  if(dups.length){el.textContent='⚠ Tekrarlayan: '+dups.join(', ');el.classList.add('show');}else el.classList.remove('show');
-  if(winnerCount>=lines.length&&lines.length>1){winnerCount=1;document.getElementById('wcd').textContent=1;}
+  if(msgs.length){el.textContent='⚠ '+msgs.join(' · ');el.classList.add('show');}else el.classList.remove('show');
+  clampCounts();save();
 }
 
 function startDraw(){
-  if(participants.length<2)return;
-  participants=getParticipants();
-  winners=[];backups=[];
+  const lines=rawLines(),ppl=buildPeople(lines);
+  if(ppl.length<2)return;
+  people=ppl;
+  participants=curMode()==='multi'?lines:ppl.map(p=>p.name);
+  clampCounts();
+  winners=[];backups=[];drawingBackups=false;drawMeta=null;
   document.getElementById('input-card').style.display='none';
   document.getElementById('results-section').classList.remove('show');
   document.getElementById('rolling-card').classList.add('show');
   rollNext();
 }
 
-var drawingBackups=false;
 function rollNext(){
-  const rem=participants.filter(p=>![...winners,...backups].includes(p));
+  const used=new Set([...winners,...backups].map(keyOf));
+  const rem=participants.filter(p=>!used.has(keyOf(p)));
   const currentList=drawingBackups?backups:winners;
   const currentMax=drawingBackups?backupCount:winnerCount;
 
@@ -298,23 +317,35 @@ function rollNext(){
   document.getElementById('roll-label').textContent=drawingBackups
     ?`${backups.length+1}. yedek aranıyor...`
     :winnerCount>1?`${winners.length+1}. kazanan aranıyor...`:'Kazanan aranıyor...';
-  let count=0,total=35+Math.floor(Math.random()*10);
+  let count=0,total=35+Math.floor(Math.random()*10); // yalnızca animasyon süresi
   function roll(){
-    el.textContent=rem[Math.floor(Math.random()*rem.length)];
+    el.textContent=rem[Math.floor(Math.random()*rem.length)]; // yalnızca görsel akış
     count++;
     if(count<total){timer=setTimeout(roll,50+130*(count/total));}
     else{
-      const p=rem[Math.floor(Math.random()*rem.length)];
+      const p=rem[rnd(rem.length)]; // gerçek seçim: crypto
       if(drawingBackups) backups.push(p); else winners.push(p);
       el.textContent=p;
-      const more=(drawingBackups?backups.length<backupCount:winners.length<winnerCount)&&rem.length>1;
+      const left=rem.filter(r=>keyOf(r)!==keyOf(p));
+      const more=(drawingBackups?backups.length<backupCount:winners.length<winnerCount)&&left.length>0;
       timer=setTimeout(more?rollNext:()=>{
-        if(!drawingBackups&&backupCount>0&&rem.filter(r=>r!==p).length>0){drawingBackups=true;timer=setTimeout(rollNext,900);}
+        if(!drawingBackups&&backupCount>0&&left.length>0){drawingBackups=true;timer=setTimeout(rollNext,900);}
         else showResults();
       },more?900:700);
     }
   }
   roll();
+}
+
+function fmtDate(d){return d.toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'})+' '+d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});}
+async function makeMeta(){
+  const ts=new Date();
+  const payload=JSON.stringify({t:document.getElementById('draw-title').value.trim(),ts:ts.toISOString(),list:people.map(p=>p.key+'x'+p.count).sort(),w:winners,b:backups});
+  let code='';
+  try{const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(payload));
+    code=[...new Uint8Array(buf)].slice(0,5).map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase().replace(/(.{4})(.{4})(.{2})/,'$1-$2-$3');}catch(e){}
+  drawMeta={code,ts,n:people.length};
+  document.getElementById('draw-meta').innerHTML='📅 '+esc(fmtDate(ts))+' &nbsp;·&nbsp; 👥 '+people.length+' kişi'+(code?' &nbsp;·&nbsp; 🔐 Çekiliş kodu: <strong style="color:var(--accent)">'+esc(code)+'</strong>':'');
 }
 
 function showResults(){
@@ -326,25 +357,28 @@ function showResults(){
   document.getElementById('winners-grid').innerHTML=winners.map((n,i)=>`
     <div class="winner-item" style="animation-delay:${i*0.12}s">
       <div class="winner-medal">${medals[i]||'🏅'}</div>
-      <div class="winner-name">${n}</div>
+      <div class="winner-name">${esc(n)}</div>
     </div>`).join('');
 
-  // Yedek bölümü
   const backupBlock=document.getElementById('backup-block');
   if(backups.length>0){
     backupBlock.style.display='block';
     backupBlock.innerHTML=`<div class="block-label" style="margin-top:16px">🔄 Yedekler (${backups.length} kişi)</div>`+
-      backups.map((n,i)=>`<div class="p-pill" style="background:rgba(255,170,0,0.08);border-color:rgba(255,170,0,0.3)"><div class="p-pip" style="background:#ffaa00"></div><span>${i+1}. ${n}</span></div>`).join('');
+      backups.map((n,i)=>`<div class="p-pill" style="background:rgba(255,170,0,0.08);border-color:rgba(255,170,0,0.3)"><div class="p-pip" style="background:#ffaa00"></div><span>${i+1}. ${esc(n)}</span></div>`).join('');
   } else backupBlock.style.display='none';
 
-  document.getElementById('total-count').textContent=participants.length;
-  const ws=new Set(winners),bs=new Set(backups);
-  const sorted=[...winners,...backups,...participants.filter(p=>!ws.has(p)&&!bs.has(p))];
+  document.getElementById('total-count').textContent=people.length;
+  const ws=new Set(winners.map(keyOf)),bs=new Set(backups.map(keyOf));
+  const rest=people.filter(p=>!ws.has(p.key)&&!bs.has(p.key)).map(p=>p.name);
+  const sorted=[...winners,...backups,...rest];
+  const cnt=new Map(people.map(p=>[p.key,p.count]));
   document.getElementById('participants-list').innerHTML=sorted.map(n=>{
-    const w=ws.has(n),b=bs.has(n);
-    return`<div class="p-pill${w?' winner':b?' backup':''}"><div class="p-pip" style="${b?'background:#ffaa00':''}"></div><span>${n}</span></div>`;
+    const k=keyOf(n),w=ws.has(k),b=bs.has(k),c=cnt.get(k)||1;
+    return`<div class="p-pill${w?' winner':b?' backup':''}"><div class="p-pip" style="${b?'background:#ffaa00':''}"></div><span>${esc(n)}${participants.length>people.length&&c>1?' ×'+c:''}</span></div>`;
   }).join('');
+  document.getElementById('draw-meta').textContent='';
   document.getElementById('results-section').classList.add('show');
+  makeMeta();
 }
 
 function reset(){
@@ -354,6 +388,26 @@ function reset(){
   document.getElementById('input-card').style.display='block';
 }
 
+function redrawRest(){
+  const rm=new Set([...winners,...backups].map(keyOf));
+  document.getElementById('names-input').value=rawLines().filter(n=>!rm.has(keyOf(n))).join('\n');
+  reset();onInput();
+}
+
+function resultText(){
+  const title=document.getElementById('draw-title').value.trim();
+  let t=(title?'🏆 '+title+'\n':'🏆 Çekiliş sonucu\n');
+  t+='Kazanan'+(winners.length>1?'lar':'')+': '+winners.join(', ')+'\n';
+  if(backups.length)t+='Yedek: '+backups.map((n,i)=>(i+1)+'. '+n).join(', ')+'\n';
+  if(drawMeta)t+='Katılımcı: '+drawMeta.n+' kişi · '+fmtDate(drawMeta.ts)+(drawMeta.code?' · Kod: '+drawMeta.code:'')+'\n';
+  return t+'tektik.la/cekilis';
+}
+function copyResult(){
+  const btn=document.getElementById('copy-result-btn'),t=resultText(),done=ok=>{btn.textContent=ok?'✓ Kopyalandı':'Kopyalanamadı';setTimeout(()=>btn.textContent='📋 Sonucu Kopyala',2000);};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>done(true),()=>done(false));
+  else{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy');}catch(e){}document.body.removeChild(a);done(ok);}
+}
+
 function download(){
   const canvas=document.getElementById('c'),ctx=canvas.getContext('2d'),w=1200,h=630;
   ctx.fillStyle='#0a0a0a';ctx.fillRect(0,0,w,h);
@@ -361,8 +415,11 @@ function download(){
   for(let x=0;x<w;x+=40)for(let y=0;y<h;y+=40){ctx.beginPath();ctx.arc(x,y,1,0,Math.PI*2);ctx.fill();}
   ctx.fillStyle='#c8f530';ctx.fillRect(0,0,6,h);
   ctx.font='bold 20px monospace';ctx.fillStyle='#c8f530';ctx.textAlign='left';ctx.fillText('tektik.la',40,46);
-  ctx.font='14px monospace';ctx.fillStyle='#444';ctx.fillText(new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}),40,70);
-  ctx.font='bold 13px monospace';ctx.fillStyle='#555';ctx.fillText('KAZANAN'+(winners.length>1?'LAR':''),40,115);
+  ctx.font='14px monospace';ctx.fillStyle='#666';ctx.fillText(drawMeta?fmtDate(drawMeta.ts):fmtDate(new Date()),40,70);
+  if(drawMeta&&drawMeta.code){ctx.textAlign='right';ctx.fillStyle='#888';ctx.fillText('Çekiliş kodu: '+drawMeta.code,w-40,46);ctx.textAlign='left';}
+  const title=document.getElementById('draw-title').value.trim();
+  ctx.font='bold 13px monospace';ctx.fillStyle='#777';
+  ctx.fillText((title?title.slice(0,28).toUpperCase()+' — ':'')+'KAZANAN'+(winners.length>1?'LAR':''),40,115);
   const medals=['🥇','🥈','🥉'];
   winners.forEach((n,i)=>{
     const y=150+i*88,fs=n.length>20?36:n.length>12?46:56;
@@ -370,19 +427,22 @@ function download(){
     ctx.fillText((medals[i]||`#${i+1}`)+' '+n,40,y);
   });
   const cx=w*0.56;
-  ctx.font='bold 13px monospace';ctx.fillStyle='#444';ctx.fillText(`TÜM KATILIMCILAR (${participants.length})`,cx,115);
-  const ws=new Set(winners),sorted=[...winners,...participants.filter(p=>!ws.has(p))],max=16;
+  ctx.font='bold 13px monospace';ctx.fillStyle='#666';ctx.fillText(`TÜM KATILIMCILAR (${people.length})`,cx,115);
+  const ws=new Set(winners.map(keyOf)),sorted=[...winners,...people.map(p=>p.name).filter(n=>!ws.has(keyOf(n)))],max=16;
   sorted.slice(0,max).forEach((n,i)=>{
-    const col=i<8?0:1,row=i%8,x=cx+col*270,y=145+row*58,iw=ws.has(n);
+    const col=i<8?0:1,row=i%8,x=cx+col*270,y=145+row*58,iw=ws.has(keyOf(n));
     if(iw){ctx.fillStyle='rgba(200,245,48,0.07)';ctx.beginPath();ctx.roundRect(x-4,y-20,255,34,5);ctx.fill();}
-    ctx.font=(iw?'bold ':'')+`14px sans-serif`;ctx.fillStyle=iw?'#c8f530':'#555';
+    ctx.font=(iw?'bold ':'')+`14px sans-serif`;ctx.fillStyle=iw?'#c8f530':'#777';
     ctx.fillText((iw?'● ':'○ ')+n,x,y);
   });
-  if(participants.length>max){ctx.font='12px monospace';ctx.fillStyle='#333';ctx.fillText(`+ ${participants.length-max} kişi daha`,cx,145+8*58);}
+  if(people.length>max){ctx.font='12px monospace';ctx.fillStyle='#555';ctx.fillText(`+ ${people.length-max} kişi daha`,cx,145+8*58);}
   ctx.fillStyle='#111';ctx.fillRect(0,h-44,w,44);
-  ctx.font='13px monospace';ctx.fillStyle='#444';ctx.textAlign='center';ctx.fillText('tektik.la — Ücretsiz online çekiliş aracı',w/2,h-16);
+  ctx.font='13px monospace';ctx.fillStyle='#666';ctx.textAlign='center';ctx.fillText('tektik.la — Ücretsiz online çekiliş aracı',w/2,h-16);
   const a=document.createElement('a');a.download=`tektik-cekilis-${Date.now()}.png`;a.href=canvas.toDataURL('image/png');a.click();
 }
+
+document.querySelectorAll('input[name="dup-mode"]').forEach(r=>r.addEventListener('change',onInput));
+restore();onInput();
 </script>
 
 <script>
