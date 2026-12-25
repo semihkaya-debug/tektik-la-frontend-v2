@@ -54,6 +54,10 @@
   .btn-primary:hover{background:var(--accent2);}
   .btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border);padding:10px;border-radius:10px;font-family:'Space Mono',monospace;font-size:12px;cursor:pointer;transition:all 0.2s;width:100%;}
   .btn-ghost:hover{border-color:var(--accent);color:var(--accent);}
+  .notice{font-family:'Space Mono',monospace;font-size:11px;line-height:1.6;padding:10px 12px;border-radius:8px;margin-bottom:12px;border:1px solid var(--border);color:var(--text);}
+  .notice.err{border-color:#e5484d;color:#e5484d;}
+  .notice.warn{border-color:var(--accent);color:var(--accent);}
+  .preset-btn.active{border-color:var(--accent);color:var(--accent);}
   .info-row{font-family:'Space Mono',monospace;font-size:10px;color:var(--text2);display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;}
   footer{border-top:1px solid var(--border);padding:24px 40px;display:flex;justify-content:center;}
   footer p,footer a{font-family:'Space Mono',monospace;font-size:11px;color:var(--text2)!important;text-decoration:none!important;}
@@ -84,6 +88,7 @@
   <!-- SOL: Önizleme -->
   <div>
     <div class="card">
+      <div id="notice"></div>
       <div id="drop-area">
         <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
           <svg width="48" height="48" viewBox="0 0 48 48" fill="none"><rect x="6" y="10" width="36" height="28" rx="4" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="20" r="3" stroke="currentColor" stroke-width="2"/><path d="M6 32 L16 22 L24 30 L32 22 L42 32" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -95,7 +100,7 @@
       <div id="canvas-area" style="display:none">
         <div class="canvas-wrap" id="canvas-wrap">
           <canvas id="canvas"></canvas>
-          <canvas id="crop-canvas" style="position:absolute;inset:0;cursor:crosshair"></canvas>
+          <canvas id="crop-canvas" style="position:absolute;inset:0;cursor:crosshair;display:none"></canvas>
         </div>
         <div class="info-row" id="info-row"></div>
         <button class="btn-ghost" style="margin-top:12px" onclick="resetImage()">↩ Yeni Görsel</button>
@@ -134,6 +139,14 @@
           <button class="preset-btn" onclick="setPreset(1080,1920)">Story (1080×1920)</button>
           <button class="preset-btn" onclick="setPreset(1200,630)">OG (1200×630)</button>
         </div>
+        <div class="field-row">
+          <span class="field-label" style="min-width:0;flex:1">Oran farklıysa</span>
+          <select id="fit-mode" onchange="setFit(this.value)" style="background:var(--input-bg);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:8px;font-family:'Space Mono',monospace;font-size:12px;outline:none;cursor:pointer">
+            <option value="cover" selected>Ortadan kırp</option>
+            <option value="stretch">Uzat</option>
+          </select>
+        </div>
+        <div id="fit-hint" style="font-family:'Space Mono',monospace;font-size:10px;line-height:1.6;color:var(--text2);min-height:16px"></div>
       </div>
 
       <!-- KIRPMA -->
@@ -141,24 +154,24 @@
         <div class="card-label">Kırpma Alanı</div>
         <div class="field-row">
           <span class="field-label">X</span>
-          <input type="number" class="num-input" id="crop-x" value="0" oninput="updateCropFromInputs()">
+          <input type="number" class="num-input" id="crop-x" value="0" oninput="updateCropFromInputs()" onchange="syncCropInputs()">
           <span class="field-label" style="margin-left:8px">Y</span>
-          <input type="number" class="num-input" id="crop-y" value="0" oninput="updateCropFromInputs()">
+          <input type="number" class="num-input" id="crop-y" value="0" oninput="updateCropFromInputs()" onchange="syncCropInputs()">
         </div>
         <div class="field-row">
           <span class="field-label">Genişlik</span>
-          <input type="number" class="num-input" id="crop-w" value="100" oninput="updateCropFromInputs()">
+          <input type="number" class="num-input" id="crop-w" value="100" oninput="updateCropFromInputs()" onchange="syncCropInputs()">
           <span class="field-label" style="margin-left:8px">Yükseklik</span>
-          <input type="number" class="num-input" id="crop-h" value="100" oninput="updateCropFromInputs()">
+          <input type="number" class="num-input" id="crop-h" value="100" oninput="updateCropFromInputs()" onchange="syncCropInputs()">
         </div>
         <div class="card-label" style="margin-top:14px">Hazır Oranlar</div>
         <div class="preset-grid">
-          <button class="preset-btn" onclick="setCropRatio(1,1)">1:1 Kare</button>
-          <button class="preset-btn" onclick="setCropRatio(16,9)">16:9</button>
-          <button class="preset-btn" onclick="setCropRatio(4,3)">4:3</button>
-          <button class="preset-btn" onclick="setCropRatio(3,2)">3:2</button>
-          <button class="preset-btn" onclick="setCropRatio(9,16)">9:16 Story</button>
-          <button class="preset-btn" onclick="setCropRatio(0,0)">Serbest</button>
+          <button class="preset-btn" data-r="1:1" onclick="setCropRatio(1,1)">1:1 Kare</button>
+          <button class="preset-btn" data-r="16:9" onclick="setCropRatio(16,9)">16:9</button>
+          <button class="preset-btn" data-r="4:3" onclick="setCropRatio(4,3)">4:3</button>
+          <button class="preset-btn" data-r="3:2" onclick="setCropRatio(3,2)">3:2</button>
+          <button class="preset-btn" data-r="9:16" onclick="setCropRatio(9,16)">9:16 Story</button>
+          <button class="preset-btn active" data-r="0:0" onclick="setCropRatio(0,0)">Serbest</button>
         </div>
         <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--text2);margin-top:8px">Canvas üzerinde sürükleyerek kırpma alanı çizin</div>
       </div>
@@ -168,13 +181,13 @@
       <div class="card-label">Format & Kalite</div>
       <div class="field-row">
         <span class="field-label">Format</span>
-        <select id="out-format" style="background:var(--input-bg);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:8px;font-family:'Space Mono',monospace;font-size:12px;outline:none;cursor:pointer">
+        <select id="out-format" onchange="onFormatChange()" style="background:var(--input-bg);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:8px;font-family:'Space Mono',monospace;font-size:12px;outline:none;cursor:pointer">
           <option value="image/png">PNG</option>
           <option value="image/jpeg" selected>JPG</option>
           <option value="image/webp">WebP</option>
         </select>
       </div>
-      <div class="field-row">
+      <div class="field-row" id="quality-row">
         <span class="field-label">Kalite</span>
         <input type="range" id="quality" min="10" max="100" value="90" style="flex:1;accent-color:var(--accent)">
         <span id="quality-val" style="font-family:'Space Mono',monospace;font-size:12px;color:var(--accent);min-width:36px">90%</span>
@@ -190,7 +203,7 @@
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
       info@tektik.la
     </a>
-    <p>© 2025 — Tüm araçlar ücretsiz</p>
+    <p>© 2026 — Tüm araçlar ücretsiz</p>
   </footer>
 </div>
 <script>
@@ -198,170 +211,287 @@ let theme=localStorage.getItem('tektik-theme')||'dark';
 document.documentElement.setAttribute('data-theme',theme);
 function toggleTheme(){theme=theme==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',theme);localStorage.setItem('tektik-theme',theme);}
 
-let img=null,origW=0,origH=0,locked=true,currentTool='resize';
-let cropRect={x:0,y:0,w:0,h:0},cropRatio=0,isDragging=false,dragStart={x:0,y:0};
+const MAX_SIDE=10000, MAX_PIXELS=60e6;
+const $=id=>document.getElementById(id);
+let img=null,imgURL=null,srcName='gorsel',srcType='',srcSize=0,origW=0,origH=0;
+let locked=true,currentTool='resize',fitMode='cover';
+let cropRect={x:0,y:0,w:0,h:0},cropRatio=0,dragging=false,dragStart={x:0,y:0},prevRect=null,cropBound=false;
 
-document.getElementById('quality').oninput=function(){document.getElementById('quality-val').textContent=this.value+'%';};
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+function fmtSize(b){return b<1048576?Math.max(1,Math.round(b/1024))+' KB':(b/1048576).toFixed(1)+' MB';}
+function showNotice(msg,kind){
+  const n=$('notice');
+  n.textContent='';
+  if(!msg)return;
+  const d=document.createElement('div');
+  d.className='notice '+(kind||'warn');
+  d.textContent=msg;
+  n.appendChild(d);
+}
+
+$('quality').oninput=function(){$('quality-val').textContent=this.value+'%';};
+function onFormatChange(){$('quality-row').style.display=$('out-format').value==='image/png'?'none':'flex';}
 
 function setTool(t){
   currentTool=t;
   document.querySelectorAll('.tab').forEach((tab,i)=>tab.classList.toggle('active',['resize','crop'][i]===t));
-  document.getElementById('tool-resize').style.display=t==='resize'?'block':'none';
-  document.getElementById('tool-crop').style.display=t==='crop'?'block':'none';
+  $('tool-resize').style.display=t==='resize'?'block':'none';
+  $('tool-crop').style.display=t==='crop'?'block':'none';
+  $('crop-canvas').style.display=t==='crop'&&img?'block':'none';
   if(t==='crop'&&img)initCrop();
 }
 
-function onDragOver(e){e.preventDefault();document.getElementById('drop-zone').classList.add('dragover');}
-function onDragLeave(){document.getElementById('drop-zone').classList.remove('dragover');}
-function onDrop(e){e.preventDefault();document.getElementById('drop-zone').classList.remove('dragover');const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/'))loadFile(f);}
+function onDragOver(e){e.preventDefault();$('drop-zone').classList.add('dragover');}
+function onDragLeave(){$('drop-zone').classList.remove('dragover');}
+function onDrop(e){e.preventDefault();$('drop-zone').classList.remove('dragover');const f=e.dataTransfer.files[0];if(f)loadFile(f);}
 
-function loadImage(input){if(input.files[0])loadFile(input.files[0]);}
+function loadImage(input){const f=input.files[0];if(f)loadFile(f);input.value='';}
 function loadFile(file){
-  const reader=new FileReader();
-  reader.onload=e=>{
-    img=new Image();
-    img.onload=()=>{
-      origW=img.width;origH=img.height;
-      document.getElementById('out-w').value=origW;
-      document.getElementById('out-h').value=origH;
-      document.getElementById('drop-area').style.display='none';
-      document.getElementById('canvas-area').style.display='block';
-      drawPreview();
-      updateInfo();
-    };
-    img.src=e.target.result;
+  showNotice('');
+  if(!file||!(file.type||'').startsWith('image/')){showNotice('Bu dosya bir görsel değil. PNG, JPG, WebP veya GIF seç.','err');return;}
+  const url=URL.createObjectURL(file);
+  const im=new Image();
+  im.onload=()=>{
+    const w=im.naturalWidth,h=im.naturalHeight;
+    if(!w||!h){URL.revokeObjectURL(url);showNotice('Bu görselin boyutu okunamadı. PNG veya JPG olarak kaydedip tekrar dene.','err');return;}
+    if(imgURL)URL.revokeObjectURL(imgURL);
+    imgURL=url;img=im;origW=w;origH=h;srcName=file.name||'gorsel';srcType=file.type;srcSize=file.size;
+    $('out-w').value=w;$('out-h').value=h;
+    $('out-format').value=srcType==='image/png'?'image/png':srcType==='image/webp'?'image/webp':'image/jpeg';
+    onFormatChange();
+    $('drop-area').style.display='none';
+    $('canvas-area').style.display='block';
+    drawPreview();
+    resetCrop();
+    updateInfo();
+    updateHint();
+    if(currentTool==='crop')initCrop();
+    if(srcType==='image/gif')showNotice('GIF hareketliyse yalnızca ilk kare işlenir.','warn');
   };
-  reader.readAsDataURL(file);
+  im.onerror=()=>{URL.revokeObjectURL(url);showNotice('Bu dosya açılamadı. iPhone HEIC gibi biçimleri tarayıcı okuyamaz; JPG veya PNG olarak kaydedip tekrar dene.','err');};
+  im.src=url;
 }
 
 function drawPreview(){
-  const canvas=document.getElementById('canvas');
-  const wrap=document.getElementById('canvas-wrap');
-  const maxW=wrap.clientWidth||600;
+  if(!img)return;
+  const canvas=$('canvas');
+  const maxW=$('canvas-wrap').clientWidth||600;
   const scale=Math.min(1,maxW/origW);
-  canvas.width=Math.round(origW*scale);
-  canvas.height=Math.round(origH*scale);
-  const cropC=document.getElementById('crop-canvas');
+  canvas.width=Math.max(1,Math.round(origW*scale));
+  canvas.height=Math.max(1,Math.round(origH*scale));
+  const cropC=$('crop-canvas');
   cropC.width=canvas.width;cropC.height=canvas.height;
   const ctx=canvas.getContext('2d');
   ctx.drawImage(img,0,0,canvas.width,canvas.height);
+  if(currentTool==='crop')drawCropOverlay();
 }
 
+/* ---------- Kırpma (tüm değerler orijinal görselin pikselinde) ---------- */
+function clampRect(r){
+  const x=clamp(Math.round(r.x),0,origW-1),y=clamp(Math.round(r.y),0,origH-1);
+  return{x,y,w:clamp(Math.round(r.w),1,origW-x),h:clamp(Math.round(r.h),1,origH-y)};
+}
+function resetCrop(){
+  cropRect={x:0,y:0,w:origW,h:origH};
+  cropRatio=0;markRatio('0:0');
+  syncCropInputs();
+}
 function initCrop(){
-  const cw=document.getElementById('canvas').width;
-  const ch=document.getElementById('canvas').height;
-  cropRect={x:0,y:0,w:cw,h:ch};
-  document.getElementById('crop-x').value=0;
-  document.getElementById('crop-y').value=0;
-  document.getElementById('crop-w').value=origW;
-  document.getElementById('crop-h').value=origH;
+  if(!cropBound){
+    cropBound=true;
+    const c=$('crop-canvas');
+    c.style.touchAction='none';
+    c.addEventListener('pointerdown',e=>{if(!img)return;c.setPointerCapture(e.pointerId);startCrop(e);e.preventDefault();});
+    c.addEventListener('pointermove',e=>{if(dragging)moveCrop(e);});
+    c.addEventListener('pointerup',()=>{if(dragging)endCrop();});
+    c.addEventListener('pointercancel',()=>{if(dragging)endCrop();});
+  }
+  $('crop-canvas').style.display='block';
+  syncCropInputs();
   drawCropOverlay();
-  const cropC=document.getElementById('crop-canvas');
-  cropC.onmousedown=startCrop;cropC.onmousemove=moveCrop;cropC.onmouseup=endCrop;
-  cropC.ontouchstart=e=>{e.preventDefault();startCrop({clientX:e.touches[0].clientX,clientY:e.touches[0].clientY});};
-  cropC.ontouchmove=e=>{e.preventDefault();moveCrop({clientX:e.touches[0].clientX,clientY:e.touches[0].clientY});};
-  cropC.ontouchend=endCrop;
 }
-
-function getCanvasPos(e){
-  const rect=document.getElementById('crop-canvas').getBoundingClientRect();
-  return{x:e.clientX-rect.left,y:e.clientY-rect.top};
+function imgPos(e){
+  const r=$('crop-canvas').getBoundingClientRect();
+  return{x:clamp((e.clientX-r.left)*origW/r.width,0,origW),y:clamp((e.clientY-r.top)*origH/r.height,0,origH)};
 }
-
-function startCrop(e){isDragging=true;dragStart=getCanvasPos(e);cropRect={x:dragStart.x,y:dragStart.y,w:0,h:0};}
+function startCrop(e){
+  dragging=true;dragStart=imgPos(e);prevRect={...cropRect};
+  cropRect={x:dragStart.x,y:dragStart.y,w:0,h:0};
+}
 function moveCrop(e){
-  if(!isDragging)return;
-  const pos=getCanvasPos(e);
-  let w=pos.x-dragStart.x,h=pos.y-dragStart.y;
-  if(cropRatio&&w){h=Math.abs(w)/cropRatio*(h<0?-1:1);}
-  cropRect={x:w<0?pos.x:dragStart.x,y:h<0?pos.y:dragStart.y,w:Math.abs(w),h:Math.abs(h)};
+  const p=imgPos(e);
+  const dx=p.x-dragStart.x,dy=p.y-dragStart.y;
+  const sx=dx<0?-1:1,sy=dy<0?-1:1;
+  const maxW=sx>0?origW-dragStart.x:dragStart.x,maxH=sy>0?origH-dragStart.y:dragStart.y;
+  let w=Math.min(Math.abs(dx),maxW),h=Math.min(Math.abs(dy),maxH);
+  if(cropRatio){h=w/cropRatio;if(h>maxH){h=maxH;w=h*cropRatio;}}
+  cropRect={x:sx>0?dragStart.x:dragStart.x-w,y:sy>0?dragStart.y:dragStart.y-h,w,h};
   syncCropInputs();drawCropOverlay();
 }
-function endCrop(){isDragging=false;}
-
-function syncCropInputs(){
-  const canvas=document.getElementById('canvas');
-  const sx=origW/canvas.width,sy=origH/canvas.height;
-  document.getElementById('crop-x').value=Math.round(cropRect.x*sx);
-  document.getElementById('crop-y').value=Math.round(cropRect.y*sy);
-  document.getElementById('crop-w').value=Math.round(cropRect.w*sx);
-  document.getElementById('crop-h').value=Math.round(cropRect.h*sy);
+function endCrop(){
+  dragging=false;
+  // Sürüklemeden tıklandıysa önceki alanı koru
+  if(cropRect.w<2||cropRect.h<2)cropRect=prevRect||{x:0,y:0,w:origW,h:origH};
+  cropRect=clampRect(cropRect);
+  syncCropInputs();drawCropOverlay();
 }
-
+function syncCropInputs(){
+  $('crop-x').value=Math.round(cropRect.x);
+  $('crop-y').value=Math.round(cropRect.y);
+  $('crop-w').value=Math.round(cropRect.w);
+  $('crop-h').value=Math.round(cropRect.h);
+}
 function updateCropFromInputs(){
-  const canvas=document.getElementById('canvas');
-  const sx=canvas.width/origW,sy=canvas.height/origH;
-  cropRect={
-    x:parseInt(document.getElementById('crop-x').value||0)*sx,
-    y:parseInt(document.getElementById('crop-y').value||0)*sy,
-    w:parseInt(document.getElementById('crop-w').value||0)*sx,
-    h:parseInt(document.getElementById('crop-h').value||0)*sy,
-  };
+  if(!img)return;
+  const v=id=>{const n=parseInt($(id).value,10);return isNaN(n)?null:n;};
+  const r={x:v('crop-x'),y:v('crop-y'),w:v('crop-w'),h:v('crop-h')};
+  ['x','y','w','h'].forEach(k=>{if(r[k]===null)r[k]=cropRect[k];});
+  cropRatio=0;markRatio('0:0');
+  cropRect=clampRect(r);
   drawCropOverlay();
 }
-
-function setCropRatio(w,h){cropRatio=w&&h?w/h:0;}
-
+function markRatio(key){document.querySelectorAll('#tool-crop .preset-btn').forEach(b=>b.classList.toggle('active',b.dataset.r===key));}
+function setCropRatio(w,h){
+  cropRatio=w&&h?w/h:0;
+  markRatio(w+':'+h);
+  if(!img||!cropRatio)return;
+  let bw=origW,bh=bw/cropRatio;
+  if(bh>origH){bh=origH;bw=bh*cropRatio;}
+  cropRect=clampRect({x:(origW-bw)/2,y:(origH-bh)/2,w:bw,h:bh});
+  syncCropInputs();drawCropOverlay();
+}
 function drawCropOverlay(){
-  const c=document.getElementById('crop-canvas');
+  if(!img)return;
+  const c=$('crop-canvas');
   const ctx=c.getContext('2d');
+  const sc=c.width/origW;
   ctx.clearRect(0,0,c.width,c.height);
   ctx.fillStyle='rgba(0,0,0,0.5)';
   ctx.fillRect(0,0,c.width,c.height);
-  ctx.clearRect(cropRect.x,cropRect.y,cropRect.w,cropRect.h);
+  const x=cropRect.x*sc,y=cropRect.y*sc,w=cropRect.w*sc,h=cropRect.h*sc;
+  ctx.clearRect(x,y,w,h);
   ctx.strokeStyle='#c8f530';ctx.lineWidth=1.5;
-  ctx.strokeRect(cropRect.x,cropRect.y,cropRect.w,cropRect.h);
+  ctx.strokeRect(x,y,w,h);
 }
 
-function toggleLock(){locked=!locked;document.getElementById('lock-btn').classList.toggle('active',locked);document.getElementById('lock-btn').textContent=locked?'🔒':'🔓';}
-
+/* ---------- Boyutlandırma ---------- */
+function toggleLock(){locked=!locked;$('lock-btn').classList.toggle('active',locked);$('lock-btn').textContent=locked?'🔒':'🔓';}
 function onWChange(){
-  if(locked&&img){const h=Math.round(parseInt(document.getElementById('out-w').value||0)*origH/origW);document.getElementById('out-h').value=h;}
+  if(locked&&img){const w=parseInt($('out-w').value,10);if(w>0)$('out-h').value=Math.max(1,Math.round(w*origH/origW));}
+  updateHint();
 }
 function onHChange(){
-  if(locked&&img){const w=Math.round(parseInt(document.getElementById('out-h').value||0)*origW/origH);document.getElementById('out-w').value=w;}
+  if(locked&&img){const h=parseInt($('out-h').value,10);if(h>0)$('out-w').value=Math.max(1,Math.round(h*origW/origH));}
+  updateHint();
+}
+function setPreset(w,h){$('out-w').value=w;$('out-h').value=h;updateHint();}
+function setFit(v){fitMode=v==='stretch'?'stretch':'cover';updateHint();}
+
+// Boş alan = orijinal boyut. 0, negatif veya sayı olmayan değer = hata (null).
+function readOut(){
+  const read=(id,def)=>{const s=$(id).value.trim();if(s==='')return def;const n=Number(s);return Number.isInteger(n)&&n>=1?n:null;};
+  const w=read('out-w',origW),h=read('out-h',origH);
+  return w===null||h===null?null:{w,h};
+}
+function updateHint(){
+  const el=$('fit-hint');
+  if(!img){el.textContent='';return;}
+  const o=readOut();
+  if(!o){el.textContent='Genişlik ve yükseklik en az 1 olan tam sayı olmalı.';return;}
+  const parts=[];
+  if(Math.abs(o.w/o.h-origW/origH)/(origW/origH)>0.005)parts.push(fitMode==='cover'?'Oran farklı: görsel ortadan kırpılarak doldurulacak.':'Oran farklı: görsel uzatılacak, şekil bozulabilir.');
+  if(o.w>origW||o.h>origH)parts.push('Görsel büyütülüyor, netlik azalabilir.');
+  el.textContent=parts.join(' ');
 }
 
-function setPreset(w,h){document.getElementById('out-w').value=w;document.getElementById('out-h').value=h;}
-
 function updateInfo(){
-  document.getElementById('info-row').innerHTML=`<span>${origW}×${origH}px</span><span>${img.src.length>100?Math.round(img.src.length*0.75/1024)+'KB':'–'}</span>`;
+  const row=$('info-row');
+  row.textContent='';
+  [srcName,origW+'×'+origH+'px',fmtSize(srcSize)].forEach(t=>{const s=document.createElement('span');s.textContent=t;row.appendChild(s);});
 }
 
 function resetImage(){
   img=null;
-  document.getElementById('drop-area').style.display='block';
-  document.getElementById('canvas-area').style.display='none';
-  document.getElementById('file-input').value='';
+  if(imgURL){URL.revokeObjectURL(imgURL);imgURL=null;}
+  $('drop-area').style.display='block';
+  $('canvas-area').style.display='none';
+  $('crop-canvas').style.display='none';
+  $('file-input').value='';
+  showNotice('');
+  updateHint();
+}
+
+/* ---------- İndirme ---------- */
+// 2 kattan fazla küçültmede adım adım yarıya indirir (keskin sonuç), JPG için beyaz zemin atar.
+function render(s,dw,dh,white){
+  let cur=img,sx=s.x,sy=s.y,sw=s.w,sh=s.h;
+  if(sw/dw>=2||sh/dh>=2){
+    let c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(sw));c.height=Math.max(1,Math.round(sh));
+    let cx=c.getContext('2d');cx.imageSmoothingQuality='high';
+    cx.drawImage(img,sx,sy,sw,sh,0,0,c.width,c.height);
+    while(c.width/2>=dw&&c.height/2>=dh){
+      const n=document.createElement('canvas');
+      n.width=Math.max(1,Math.ceil(c.width/2));n.height=Math.max(1,Math.ceil(c.height/2));
+      const nx=n.getContext('2d');nx.imageSmoothingQuality='high';
+      nx.drawImage(c,0,0,n.width,n.height);
+      c=n;
+    }
+    cur=c;sx=0;sy=0;sw=c.width;sh=c.height;
+  }
+  const out=document.createElement('canvas');
+  out.width=dw;out.height=dh;
+  const ctx=out.getContext('2d');
+  if(white){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,dw,dh);}
+  ctx.imageSmoothingQuality='high';
+  ctx.drawImage(cur,sx,sy,sw,sh,0,0,dw,dh);
+  return out;
 }
 
 function download(){
   if(!img)return;
-  const outCanvas=document.createElement('canvas');
-  const ctx=outCanvas.getContext('2d');
-  const format=document.getElementById('out-format').value;
-  const quality=parseInt(document.getElementById('quality').value)/100;
-
+  showNotice('');
+  const format=$('out-format').value;
+  const quality=parseInt($('quality').value,10)/100;
+  let src,dw,dh;
   if(currentTool==='resize'){
-    const w=parseInt(document.getElementById('out-w').value)||origW;
-    const h=parseInt(document.getElementById('out-h').value)||origH;
-    outCanvas.width=w;outCanvas.height=h;
-    ctx.drawImage(img,0,0,w,h);
+    const o=readOut();
+    if(!o){showNotice('Genişlik ve yükseklik en az 1 olan tam sayı olmalı.','err');return;}
+    dw=o.w;dh=o.h;
+    src={x:0,y:0,w:origW,h:origH};
+    if(fitMode==='cover'&&Math.abs(dw/dh-origW/origH)/(origW/origH)>0.005){
+      const k=Math.max(dw/origW,dh/origH),sw=dw/k,sh=dh/k;
+      src={x:(origW-sw)/2,y:(origH-sh)/2,w:sw,h:sh};
+    }
   } else {
-    const canvas=document.getElementById('canvas');
-    const sx=origW/canvas.width,sy=origH/canvas.height;
-    const cx=Math.round(cropRect.x*sx),cy=Math.round(cropRect.y*sy);
-    const cw=Math.round(cropRect.w*sx)||origW,ch=Math.round(cropRect.h*sy)||origH;
-    outCanvas.width=cw;outCanvas.height=ch;
-    ctx.drawImage(img,cx,cy,cw,ch,0,0,cw,ch);
+    src=clampRect(cropRect);dw=src.w;dh=src.h;
   }
-
-  const ext=format==='image/png'?'png':format==='image/webp'?'webp':'jpg';
-  const a=document.createElement('a');
-  a.download=`tektik-gorsel.${ext}`;
-  a.href=outCanvas.toDataURL(format,quality);
-  a.click();
+  if(dw>MAX_SIDE||dh>MAX_SIDE||dw*dh>MAX_PIXELS){
+    showNotice('Bu boyut çok büyük. Bir kenar en fazla '+MAX_SIDE+' px, toplam en fazla '+Math.round(MAX_PIXELS/1e6)+' milyon piksel olabilir. Daha küçük bir boyut gir.','err');
+    return;
+  }
+  let out;
+  try{out=render(src,dw,dh,format==='image/jpeg');}
+  catch(e){showNotice('Görsel işlenemedi. Daha küçük bir boyut dene.','err');return;}
+  out.toBlob(blob=>{
+    if(!blob){showNotice('Tarayıcı bu boyutta görsel üretemedi. Daha küçük bir boyut dene.','err');return;}
+    const type=blob.type||format;
+    const ext=type==='image/png'?'png':type==='image/webp'?'webp':'jpg';
+    let note='';
+    if(type!==format)note='Tarayıcın seçtiğin biçimi üretemedi, '+ext.toUpperCase()+' olarak indirildi. ';
+    const base=srcName.replace(/\.[^.]+$/,'').replace(/[\\/:*?"<>|\s]+/g,'-').slice(0,60)||'gorsel';
+    const name=base+'-'+(currentTool==='crop'?'kirpildi-':'')+dw+'x'+dh+'.'+ext;
+    const u=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=u;a.download=name;a.style.display='none';
+    document.body.appendChild(a);a.click();
+    setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(u);},4000);
+    showNotice(note+'İndirildi: '+name+' ('+fmtSize(blob.size)+')',note?'warn':'ok');
+  },format,quality);
 }
+
+let resizeTimer=null;
+window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(img)drawPreview();},150);});
 </script>
 
 <script>
