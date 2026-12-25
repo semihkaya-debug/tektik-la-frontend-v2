@@ -68,7 +68,7 @@
   .strength-row { display:flex; align-items:center; gap:12px; margin-bottom:28px; }
   .strength-bars { display:flex; gap:4px; flex:1; }
   .strength-bar { height:4px; border-radius:2px; flex:1; background:var(--border); transition:background 0.3s; }
-  .strength-label { font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); white-space:nowrap; min-width:60px; text-align:right; transition:color 0.3s; }
+  .strength-label { font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); white-space:nowrap; min-width:110px; text-align:right; transition:color 0.3s; }
 
   /* LENGTH SLIDER */
   .option-row { margin-bottom:20px; }
@@ -144,6 +144,9 @@
   .seo-faq-a{font-size:13px;color:var(--text2);line-height:1.7}
     .header-inner { max-width: 860px; margin: 0 auto; width: 100%; padding: 16px 40px; display: flex; align-items: center; justify-content: space-between; }
 </style>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Oluşturduğum şifreler sisteminizde saklanıyor mu?", "acceptedAnswer": {"@type": "Answer", "text": "Hayır, tüm şifreler yerel olarak cihazında üretilir ve sistemimize asla kaydedilmez."}}, {"@type": "Question", "name": "Şifre uzunluğunu kendim belirleyebilir miyim?", "acceptedAnswer": {"@type": "Answer", "text": "Evet, şifre uzunluğunu ve içereceği karakter türlerini tamamen sen seçebilirsin."}}]}
+</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-GFPX2NXXR8"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-GFPX2NXXR8");</script>
   <meta name="description" content="Güvenli ve güçlü şifre oluştur. Uzunluk, sembol, rakam ayarla. Toplu şifre üretimi destekli. Ücretsiz.">
@@ -231,7 +234,7 @@
         </div>
         <div class="option-check" id="opt-noambig" onclick="toggleOpt('noambig')">
           <div class="check-box"></div>
-          <span class="check-label" id="lbl-noambig">Benzer karakterleri hariç tut (0,O,l,1)</span>
+          <span class="check-label" id="lbl-noambig">Benzer karakterleri hariç tut (0,O,l,1,I)</span>
         </div>
       </div>
 
@@ -278,14 +281,14 @@
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
       info@tektik.la
     </a>
-    <p>© 2025 — Tüm araçlar ücretsiz</p>
+    <p id="footer-text">© 2026 — Tüm araçlar ücretsiz</p>
   
 </footer>
 </div>
 
 <script>
 let theme = localStorage.getItem('tektik-theme') || 'dark';
-const lang = 'tr';
+let lang = localStorage.getItem('tektik-lang') === 'en' ? 'en' : 'tr';
 document.documentElement.setAttribute('data-theme', theme);
 
 const opts = { upper:true, lower:true, numbers:true, symbols:true, noambig:false };
@@ -302,11 +305,12 @@ const tx = {
     bulkCopy:'Tümünü Kopyala', bulkCopied:'✓ Kopyalandı',
     lblUpper:'Büyük harf (A-Z)', lblLower:'Küçük harf (a-z)',
     lblNumbers:'Rakam (0-9)', lblSymbols:'Sembol (!@#$...)',
-    lblNoambig:'Benzer karakterleri hariç tut (0,O,l,1)',
+    lblNoambig:'Benzer karakterleri hariç tut (0,O,l,1,I)',
     excludePlaceholder:'örn: @#$',
     strengthWeak:'Zayıf', strengthOk:'Orta', strengthGood:'İyi', strengthStrong:'Güçlü',
     errorNoChars:'En az bir karakter seti seçin.',
-    footerText:'© 2025 — Tüm araçlar ücretsiz',
+    footerText:'© 2026 — Tüm araçlar ücretsiz',
+    errorExcluded:'Hariç tutulan karakterlerden sonra kullanılabilir karakter kalmadı.', copyFail:'Kopyalanamadı',
   },
   en: {
     heroTag:'password generator', heroH1:'strong &<br><em>secure</em> password',
@@ -317,11 +321,12 @@ const tx = {
     bulkCopy:'Copy All', bulkCopied:'✓ Copied',
     lblUpper:'Uppercase (A-Z)', lblLower:'Lowercase (a-z)',
     lblNumbers:'Numbers (0-9)', lblSymbols:'Symbols (!@#$...)',
-    lblNoambig:'Exclude similar chars (0,O,l,1)',
+    lblNoambig:'Exclude similar chars (0,O,l,1,I)',
     excludePlaceholder:'e.g. @#$',
     strengthWeak:'Weak', strengthOk:'Fair', strengthGood:'Good', strengthStrong:'Strong',
     errorNoChars:'Select at least one character set.',
-    footerText:'© 2025 — All tools free',
+    footerText:'© 2026 — All tools free',
+    errorExcluded:'No characters left after exclusions.', copyFail:'Copy failed',
   }
 };
 
@@ -344,52 +349,69 @@ function onLengthChange(val) {
   generate();
 }
 
-function getCharset() {
-  const upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-  const lower = 'abcdefghijklmnopqrstuvwxyz';
-  const numbers = '0123456789';
-  const symbols = '!@#$%^&*()_+-=[]{}|;:,.<>?';
+function getSets() {
+  const base = {
+    upper:'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+    lower:'abcdefghijklmnopqrstuvwxyz',
+    numbers:'0123456789',
+    symbols:'!@#$%^&*()_+-=[]{}|;:,.<>?'
+  };
   const ambig = '0Ol1I';
   const exclude = document.getElementById('exclude-input').value;
-
-  let charset = '';
-  if (opts.upper) charset += upper;
-  if (opts.lower) charset += lower;
-  if (opts.numbers) charset += numbers;
-  if (opts.symbols) charset += symbols;
-
-  if (opts.noambig) charset = charset.split('').filter(c => !ambig.includes(c)).join('');
-  if (exclude) charset = charset.split('').filter(c => !exclude.includes(c)).join('');
-
-  return charset;
+  const sets = [];
+  Object.keys(base).forEach(k => {
+    if (!opts[k]) return;
+    let chars = Array.from(base[k]);
+    if (opts.noambig) chars = chars.filter(c => !ambig.includes(c));
+    if (exclude) chars = chars.filter(c => !exclude.includes(c));
+    if (chars.length) sets.push(chars);
+  });
+  return sets;
 }
 
+function getCharset() {
+  return getSets().reduce((s, a) => s.concat(a), []).join('');
+}
+
+// Sapmasız (rejection sampling) kriptografik rastgele tam sayı: [0, n)
+function randInt(n) {
+  const limit = Math.floor(4294967296 / n) * n;
+  const buf = new Uint32Array(1);
+  do { crypto.getRandomValues(buf); } while (buf[0] >= limit);
+  return buf[0] % n;
+}
+
+// Seçili her türden en az bir karakter garanti edilir, sonra karıştırılır
 function generateOne(length) {
-  const charset = getCharset();
-  if (!charset) return null;
-  const arr = new Uint32Array(length);
-  crypto.getRandomValues(arr);
-  return Array.from(arr).map(x => charset[x % charset.length]).join('');
+  const sets = getSets();
+  if (!sets.length) return null;
+  const all = sets.reduce((s, a) => s.concat(a), []);
+  const out = [];
+  if (length >= sets.length) sets.forEach(set => out.push(set[randInt(set.length)]));
+  while (out.length < length) out.push(all[randInt(all.length)]);
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = randInt(i + 1);
+    const t = out[i]; out[i] = out[j]; out[j] = t;
+  }
+  return out.join('');
 }
 
-function calcStrength(pw) {
-  let score = 0;
-  if (pw.length >= 8) score++;
-  if (pw.length >= 12) score++;
-  if (pw.length >= 16) score++;
-  if (/[A-Z]/.test(pw)) score++;
-  if (/[a-z]/.test(pw)) score++;
-  if (/[0-9]/.test(pw)) score++;
-  if (/[^A-Za-z0-9]/.test(pw)) score++;
-  if (score <= 2) return 1;
-  if (score <= 4) return 2;
-  if (score <= 5) return 3;
+// Entropi tabanlı güç: bit = uzunluk × log2(havuz boyutu)
+function calcBits(length) {
+  const n = getCharset().length;
+  return n > 1 ? Math.round(length * Math.log2(n)) : 0;
+}
+function calcStrength(bits) {
+  if (bits < 40) return 1;
+  if (bits < 60) return 2;
+  if (bits < 80) return 3;
   return 4;
 }
 
 function updateStrengthLabel() {
   if (!currentPassword) return;
-  const level = calcStrength(currentPassword);
+  const bits = calcBits(currentPassword.length);
+  const level = calcStrength(bits);
   const colors = ['','--strength-weak','--strength-ok','--strength-good','--strength-strong'];
   const labels = ['', tx[lang].strengthWeak, tx[lang].strengthOk, tx[lang].strengthGood, tx[lang].strengthStrong];
   const bars = [1,2,3,4];
@@ -398,16 +420,21 @@ function updateStrengthLabel() {
     bar.style.background = i <= level ? `var(${colors[level]})` : 'var(--border)';
   });
   const lbl = document.getElementById('strength-label');
-  lbl.textContent = labels[level];
+  lbl.textContent = labels[level] + ' · ' + bits + ' bit';
   lbl.style.color = `var(${colors[level]})`;
+}
+
+function noCharsMessage() {
+  return (opts.upper || opts.lower || opts.numbers || opts.symbols) ? tx[lang].errorExcluded : tx[lang].errorNoChars;
 }
 
 function generate() {
   const length = parseInt(document.getElementById('length-slider').value);
-  const charset = getCharset();
-  if (!charset) {
-    document.getElementById('pw-output').textContent = tx[lang].errorNoChars;
+  if (!getSets().length) {
+    document.getElementById('pw-output').textContent = noCharsMessage();
     currentPassword = '';
+    document.getElementById('strength-label').textContent = '—';
+    [1,2,3,4].forEach(i => document.getElementById('sb'+i).style.background = 'var(--border)');
     return;
   }
   currentPassword = generateOne(length);
@@ -416,36 +443,78 @@ function generate() {
   updateStrengthLabel();
 }
 
+// Pano: modern API, olmazsa eski yöntem. Başarıyı true/false döner.
+function copyText(txt) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(txt).then(() => true).catch(() => legacyCopy(txt));
+  }
+  return Promise.resolve(legacyCopy(txt));
+}
+function legacyCopy(txt) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = txt; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, txt.length);
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch (e) { return false; }
+}
+
 function copyPassword() {
   if (!currentPassword) return;
-  navigator.clipboard.writeText(currentPassword).then(() => {
+  copyText(currentPassword).then(ok => {
     const btn = document.getElementById('copy-btn');
-    btn.textContent = tx[lang].copied;
+    btn.textContent = ok ? tx[lang].copied : tx[lang].copyFail;
     setTimeout(() => btn.textContent = tx[lang].copyBtn, 2000);
   });
 }
 
 function generateBulk(n) {
   const length = parseInt(document.getElementById('length-slider').value);
-  const charset = getCharset();
-  if (!charset) return;
+  if (!getSets().length) { document.getElementById('pw-output').textContent = noCharsMessage(); return; }
   bulkPasswords = Array.from({length:n}, () => generateOne(length));
   const list = document.getElementById('bulk-list');
   list.style.display = 'block';
-  list.innerHTML = bulkPasswords.map((pw,i) => `<div>${i+1}. ${pw}</div>`).join('');
+  list.textContent = '';
+  bulkPasswords.forEach((pw, i) => {
+    const row = document.createElement('div');
+    row.textContent = (i+1) + '. ' + pw;   // textContent: < > & bozulmaz
+    list.appendChild(row);
+  });
 }
 
 function copyBulk() {
   if (!bulkPasswords.length) return;
-  navigator.clipboard.writeText(bulkPasswords.join('\n')).then(() => {
+  copyText(bulkPasswords.join('\n')).then(ok => {
     const btn = document.getElementById('bulk-copy-btn');
-    btn.textContent = tx[lang].bulkCopied;
+    btn.textContent = ok ? tx[lang].bulkCopied : tx[lang].copyFail;
     setTimeout(() => btn.textContent = tx[lang].bulkCopy, 2000);
   });
 }
 
+// Dil (TR/EN)
+function setLang(l) {
+  lang = l;
+  localStorage.setItem('tektik-lang', l);
+  document.documentElement.setAttribute('lang', l);
+  const t = tx[l];
+  const set = (id, v, html) => { const el = document.getElementById(id); if (el) { if (html) el.innerHTML = v; else el.textContent = v; } };
+  set('hero-tag', t.heroTag); set('hero-h1', t.heroH1, true); set('hero-sub', t.heroSub);
+  set('card-label', t.cardLabel); set('length-label', t.lengthLabel); set('exclude-label', t.excludeLabel);
+  set('gen-btn', t.genBtn); set('bulk-label', t.bulkLabel);
+  set('bulk5', t.bulk5); set('bulk10', t.bulk10); set('bulk20', t.bulk20); set('bulk-copy-btn', t.bulkCopy);
+  set('lbl-upper', t.lblUpper); set('lbl-lower', t.lblLower); set('lbl-numbers', t.lblNumbers);
+  set('lbl-symbols', t.lblSymbols); set('lbl-noambig', t.lblNoambig);
+  set('footer-text', t.footerText);
+  document.getElementById('exclude-input').placeholder = t.excludePlaceholder;
+  document.getElementById('btn-tr').classList.toggle('active', l === 'tr');
+  document.getElementById('btn-en').classList.toggle('active', l === 'en');
+  generate();
+}
+
 // Init
-generate();
+if (lang === 'en') setLang('en'); else generate();
 </script>
 
 </body>
