@@ -2,7 +2,6 @@
 <html lang="tr" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Hashtag Oluşturucu — Instagram, Twitter, TikTok | tektik.la</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -323,22 +322,6 @@ function copyAll(){
 }
 
 </script>
-
-<script>
-  // Telegram Mini App init
-  if (window.Telegram && window.Telegram.WebApp) {
-    const tg = window.Telegram.WebApp;
-    tg.expand(); // Tam ekran aç
-    tg.ready();  // Telegram'a hazır olduğumuzu bildir
-    
-    // Back button - alt sayfalarda geri dön
-    if (window.location.pathname !== '/') {
-      tg.BackButton.show();
-      tg.BackButton.onClick(() => window.history.back());
-    }
-  }
-</script>
-
 
 <script>
 (function(){

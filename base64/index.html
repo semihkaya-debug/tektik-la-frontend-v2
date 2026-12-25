@@ -2,7 +2,6 @@
 <html lang="tr" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Base64 Encode ve Decode — Ücretsiz Online | tektik.la</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -235,22 +234,6 @@ function copyMini(id) {
 </script>
 
 <script>
-  // Telegram Mini App init
-  if (window.Telegram && window.Telegram.WebApp) {
-    const tg = window.Telegram.WebApp;
-    tg.expand(); // Tam ekran aç
-    tg.ready();  // Telegram'a hazır olduğumuzu bildir
-    
-    // Back button - alt sayfalarda geri dön
-    if (window.location.pathname !== '/') {
-      tg.BackButton.show();
-      tg.BackButton.onClick(() => window.history.back());
-    }
-  }
-</script>
-
-
-<script>
 (function(){
   var _lang = localStorage.getItem('tektik-lang') || 'tr';
   var _tr_h1 = null, _tr_sub = null;
@@ -294,7 +277,7 @@ function copyMini(id) {
 
 <script>
 (function(){
-  var _trLabels = [("Base64"e Kodla", "Encode to Base64"), ("Base64"ten Çöz", "Decode from Base64"), ("Kopyala", "Copy"), ("Temizle", "Clear"), ("Giriş", "Input"), ("Çıkış", "Output")];
+  var _trLabels = [("Base64'e Kodla", "Encode to Base64"), ("Base64'ten Çöz", "Decode from Base64"), ("Kopyala", "Copy"), ("Temizle", "Clear"), ("Giriş", "Input"), ("Çıkış", "Output")];
   var _trPhs = [("Metin veya Base64 girin", "Enter text or Base64")];
 
   function _applyDomLang(lang) {

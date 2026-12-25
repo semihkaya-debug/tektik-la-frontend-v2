@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ücretsiz CV Oluşturucu — PDF İndir | tektik.la</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
@@ -372,7 +371,7 @@ let theme=localStorage.getItem('tektik-theme')||'dark';
 document.documentElement.setAttribute('data-theme',theme);
 function toggleTheme(){theme=theme==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',theme);localStorage.setItem('tektik-theme',theme);}
 
-if(window.Telegram&&window.Telegram.WebApp){const tg=window.Telegram.WebApp;tg.expand();tg.ready();if(window.location.pathname!=='/'){tg.BackButton.show();tg.BackButton.onClick(()=>window.history.back());}}
+
 
 let currentTemplate='modern';
 let skills=[];

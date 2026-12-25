@@ -342,22 +342,6 @@ setStatus(true, 'Hazır');
 </script>
 
 <script>
-  // Telegram Mini App init
-  if (window.Telegram && window.Telegram.WebApp) {
-    const tg = window.Telegram.WebApp;
-    tg.expand(); // Tam ekran aç
-    tg.ready();  // Telegram'a hazır olduğumuzu bildir
-    
-    // Back button - alt sayfalarda geri dön
-    if (window.location.pathname !== '/') {
-      tg.BackButton.show();
-      tg.BackButton.onClick(() => window.history.back());
-    }
-  }
-</script>
-
-
-<script>
 (function(){
   var _lang = localStorage.getItem('tektik-lang') || 'tr';
   var _tr_h1 = null, _tr_sub = null;

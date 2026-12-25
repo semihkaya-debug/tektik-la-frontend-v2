@@ -2,7 +2,6 @@
 <html lang="tr" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Yüzde Hesaplama Aracı — İndirim, KDV, Artış | tektik.la</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -201,22 +200,6 @@ let theme=localStorage.getItem('tektik-theme')||'dark';
 let lang = localStorage.getItem('tektik-lang') || 'tr';
 document.documentElement.setAttribute('data-theme',theme);
 
-;
-  const en={
-    heroTag:'percentage calculator',
-    heroH1:'percentage<br><em>calculator</em>',
-    heroSub:'Discount, VAT, increase, ratio and more. Instant results.',
-    t1:'What is X% of Y?', d1:'e.g. 18% of 200 = 36', l1a:'Number', l1b:'Percentage', rl1:'Result',
-    t2:'X is what percent of Y?', d2:'e.g. 36 is 18% of 200', l2a:'Small Number', l2b:'Large Number', rl2:'Ratio',
-    t3:'Discounted Price', d3:'e.g. $500 product, 20% off = $400', l3a:'Original Price', l3b:'Discount Rate', rl3a:'Discount Amount', rl3b:'Discounted Price',
-    t4:'Increase / Decrease', d4:'e.g. 100 to 150 = 50% increase', l4a:'Initial', l4b:'Final', rl4:'Change',
-    t5:'VAT Calculator', d5:'Add or remove VAT from price', l5a:'Price', l5b:'VAT Rate', rl5a:'VAT Amount', rl5b:'Price Incl. VAT',
-    t6:'Goal Percentage', d6:'e.g. Target 500, 80% done = 400', l6a:'Goal Value', l6b:'Completed %', rl6:'Completed Value',
-    footerText:'© 2025 — All tools free',
-  };
-  const t=l==='tr'?tr:en;
-  Object.keys(t).forEach(k=>{ const el=document.getElementById(k); if(el){ if(k.startsWith('heroH')) el.innerHTML=t[k]; else el.textContent=t[k]; }});
-}
 
 function toggleTheme(){ theme=theme==='dark'?'light':'dark'; document.documentElement.setAttribute('data-theme',theme); localStorage.setItem('tektik-theme',theme); }
 
@@ -239,22 +222,6 @@ function calc5(){ const a=val('c5a'),b=val('c5b'); const tax=a*b/100; set('rv5a'
 function calc6(){ const a=val('c6a'),b=val('c6b'); set('rv6',fmt(a*b/100)); }
 
 </script>
-
-<script>
-  // Telegram Mini App init
-  if (window.Telegram && window.Telegram.WebApp) {
-    const tg = window.Telegram.WebApp;
-    tg.expand(); // Tam ekran aç
-    tg.ready();  // Telegram'a hazır olduğumuzu bildir
-    
-    // Back button - alt sayfalarda geri dön
-    if (window.location.pathname !== '/') {
-      tg.BackButton.show();
-      tg.BackButton.onClick(() => window.history.back());
-    }
-  }
-</script>
-
 
 <script>
 (function(){
