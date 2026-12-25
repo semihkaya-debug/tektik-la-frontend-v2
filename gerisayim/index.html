@@ -47,9 +47,9 @@
   /* COUNTDOWN DISPLAY */
   .countdown-display { display:none; }
   .countdown-display.show { display:block; }
-  .event-title { text-align:center; font-size:clamp(28px,4vw,52px); font-weight:800; letter-spacing:-2px; margin-bottom:10px; line-height:1.1; }
+  .event-title { text-align:center; font-size:clamp(28px,4vw,52px); font-weight:800; letter-spacing:-2px; margin-bottom:10px; line-height:1.1; overflow-wrap:anywhere; }
   .event-subtitle { text-align:center; font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); margin-bottom:36px; letter-spacing:1px; text-transform:uppercase; }
-  .time-grid { display:grid; grid-template-columns:repeat(6,1fr); gap:10px; margin-bottom:24px; }
+  .time-grid { display:grid; grid-template-columns:repeat(var(--n,6),1fr); gap:10px; margin-bottom:24px; }
   .time-box { background:var(--bg3); border:1px solid var(--border); border-radius:14px; padding:20px 8px 14px; text-align:center; position:relative; }
   .time-num { font-family:'Space Mono',monospace; font-size:clamp(24px,4vw,44px); font-weight:700; color:var(--accent); line-height:1; margin-bottom:8px; transition:color 0.3s; }
   .time-num.tick { color:var(--text); }
@@ -86,7 +86,7 @@
   footer p { font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); }
   @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
   @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.02)} }
-  @media(max-width:600px) { header{padding:16px 20px} .hero,.main{padding-left:20px;padding-right:20px} h1{letter-spacing:-3px} .card{padding:24px} .time-grid{grid-template-columns:repeat(3,1fr)} .share-row{flex-direction:column} }
+  @media(max-width:600px) { header{padding:16px 20px} .hero,.main{padding-left:20px;padding-right:20px} h1{letter-spacing:-3px} .card{padding:24px} .time-grid{grid-template-columns:repeat(var(--m,3),1fr)} .share-row{flex-direction:column} }
   .seo-section{max-width:860px;margin:0 auto;padding:40px 40px 60px;border-top:1px solid var(--border);text-align:left}
   .seo-h2{font-size:clamp(18px,2.5vw,24px);font-weight:800;letter-spacing:-0.5px;margin-bottom:12px;color:var(--text)}
   .seo-desc{font-size:14px;color:var(--text2);line-height:1.8;margin-bottom:24px}
@@ -130,52 +130,53 @@
 </header>
 
   <div class="hero">
-    <div class="hero-tag" id="hero-tag">geri sayım</div>
-    <h1 id="hero-h1">özel<br><em>geri sayım</em></h1>
-    <p class="hero-sub" id="hero-sub">Etkinlik, doğum günü, düğün için geri sayım oluştur.</p>
+    <div class="hero-tag" id="hero-tag" data-i="heroTag">geri sayım</div>
+    <h1 id="hero-h1" data-i="heroH1" data-html>özel<br><em>geri sayım</em></h1>
+    <p class="hero-sub" id="hero-sub" data-i="heroSub">Etkinlik, doğum günü, düğün için geri sayım oluştur.</p>
   </div>
 
   <div class="main">
 
     <!-- SETUP CARD -->
     <div class="card" id="setup-card">
-      <div class="card-label" id="lbl-setup">Etkinliği Ayarla</div>
+      <div class="card-label" id="lbl-setup" data-i="lblSetup">Etkinliği Ayarla</div>
 
       <div class="field">
-        <div class="field-label" id="lbl-event-name">Etkinlik Adı</div>
-        <input type="text" id="f-event" placeholder="Doğum Günüm 🎂">
+        <div class="field-label" id="lbl-event-name" data-i="lblEventName">Etkinlik Adı</div>
+        <input type="text" id="f-event" maxlength="60" placeholder="Doğum Günüm 🎂">
       </div>
 
       <div class="field">
-        <div class="field-label" id="lbl-target">Hedef Tarih & Saat</div>
-        <input type="datetime-local" id="f-target">
+        <div class="field-label" id="lbl-target" data-i="lblTarget">Hedef Tarih & Saat</div>
+        <input type="datetime-local" id="f-target" max="2099-12-31T23:59">
       </div>
 
       <div class="field">
-        <div class="field-label" id="lbl-presets-label">Hızlı Seç</div>
+        <div class="field-label" id="lbl-presets-label" data-i="lblPresets">Hızlı Seç</div>
         <div class="presets" id="presets-row"></div>
       </div>
 
-      <button class="btn-primary" onclick="startCountdown()" id="start-btn">▶ Geri Sayımı Başlat</button>
+      <div id="notice" role="alert" style="display:none;margin-bottom:14px;font-family:'Space Mono',monospace;font-size:12px;color:#ff6b6b"></div>
+      <button class="btn-primary" onclick="startCountdown()" id="start-btn" data-i="startBtn">▶ Geri Sayımı Başlat</button>
     </div>
 
     <!-- COUNTDOWN CARD -->
     <div class="card countdown-display" id="countdown-card">
-      <div style="text-align:center;font-family:'Space Mono',monospace;font-size:10px;color:var(--accent);letter-spacing:3px;text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;justify-content:center;gap:8px"><span style="width:20px;height:1px;background:var(--accent);display:inline-block"></span><span id="display-event-label">GERİ SAYIM</span><span style="width:20px;height:1px;background:var(--accent);display:inline-block"></span></div>
+      <div style="text-align:center;font-family:'Space Mono',monospace;font-size:10px;color:var(--accent);letter-spacing:3px;text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;justify-content:center;gap:8px"><span style="width:20px;height:1px;background:var(--accent);display:inline-block"></span><span id="display-event-label" data-i="countdownLabel">GERİ SAYIM</span><span style="width:20px;height:1px;background:var(--accent);display:inline-block"></span></div>
       <div class="event-title" id="display-event-title">Etkinlik</div>
       <div class="event-subtitle" id="display-event-subtitle">—</div>
       <div class="progress-bar-wrap"><div class="progress-bar" id="progress-bar" style="width:0%"></div></div>
       <div class="time-grid">
-        <div class="time-box"><div class="time-num" id="t-years">00</div><div class="time-label" id="tl-years">Yıl</div></div>
-        <div class="time-box"><div class="time-num" id="t-months">00</div><div class="time-label" id="tl-months">Ay</div></div>
-        <div class="time-box"><div class="time-num" id="t-days">00</div><div class="time-label" id="tl-days">Gün</div></div>
-        <div class="time-box"><div class="time-num" id="t-hours">00</div><div class="time-label" id="tl-hours">Saat</div></div>
-        <div class="time-box"><div class="time-num" id="t-mins">00</div><div class="time-label" id="tl-mins">Dakika</div></div>
-        <div class="time-box"><div class="time-num" id="t-secs">00</div><div class="time-label" id="tl-secs">Saniye</div></div>
+        <div class="time-box"><div class="time-num" id="t-years">00</div><div class="time-label" id="tl-years" data-i="tlYears">Yıl</div></div>
+        <div class="time-box"><div class="time-num" id="t-months">00</div><div class="time-label" id="tl-months" data-i="tlMonths">Ay</div></div>
+        <div class="time-box"><div class="time-num" id="t-days">00</div><div class="time-label" id="tl-days" data-i="tlDays">Gün</div></div>
+        <div class="time-box"><div class="time-num" id="t-hours">00</div><div class="time-label" id="tl-hours" data-i="tlHours">Saat</div></div>
+        <div class="time-box"><div class="time-num" id="t-mins">00</div><div class="time-label" id="tl-mins" data-i="tlMins">Dakika</div></div>
+        <div class="time-box"><div class="time-num" id="t-secs">00</div><div class="time-label" id="tl-secs" data-i="tlSecs">Saniye</div></div>
       </div>
       <div class="share-row">
-        <button class="btn-ghost" onclick="copyLink()" id="share-btn">🔗 Linki Kopyala</button>
-        <button class="btn-ghost" onclick="resetCountdown()" id="reset-btn">↺ Sıfırla</button>
+        <button class="btn-ghost" onclick="copyLink()" id="share-btn" data-i="shareBtn">🔗 Linki Kopyala</button>
+        <button class="btn-ghost" onclick="resetCountdown()" id="reset-btn" data-i="resetBtn">↺ Sıfırla</button>
       </div>
     </div>
 
@@ -184,7 +185,7 @@
       <div class="finished-emoji">🎉</div>
       <div class="finished-title" id="finished-title">Zaman Doldu!</div>
       <div class="finished-sub" id="finished-sub">Etkinlik başladı.</div>
-      <button class="btn-ghost" onclick="resetCountdown()" id="finished-reset-btn" style="margin-top:24px;max-width:240px;margin-left:auto;margin-right:auto">↺ Yeni Geri Sayım</button>
+      <button class="btn-ghost" onclick="resetCountdown()" id="finished-reset-btn" data-i="finishedResetBtn" style="margin-top:24px;max-width:240px;margin-left:auto;margin-right:auto">↺ Yeni Geri Sayım</button>
     </div>
 
   </div>
@@ -194,20 +195,20 @@
 <div style="max-width:860px;margin:0 auto;padding:0 40px 40px;border-top:none">
   <a href="/blog/online-geri-sayim-sayaci-kullanimi" style="display:inline-flex;align-items:center;gap:8px;font-family:'Space Mono',monospace;font-size:12px;color:var(--text2);text-decoration:none;border:1px solid var(--border);border-radius:8px;padding:10px 16px;transition:all 0.2s" onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text2)'">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-    Geri Sayım Sayacı Kullanımı
+    <span data-i="blogLink">Geri Sayım Sayacı Kullanımı</span>
   </a>
 </div>
 <div class="seo-section">
-<h2 class="seo-h2">Özel Günlerin İçin Canlı Geri Sayım Başlat</h2>
-<p class="seo-desc">Doğum günleri, sınavlar veya tatiller için tektik.la geri sayım aracı ile anlık takip et. Tarihini seçip geri sayımı başlatman yeterli. Oluşturduğun geri sayım linkini arkadaşlarınla paylaşabilirsin.</p>
+<h2 class="seo-h2" data-i="seoH2">Özel Günlerin İçin Canlı Geri Sayım Başlat</h2>
+<p class="seo-desc" data-i="seoDesc">Doğum günleri, sınavlar veya tatiller için tektik.la geri sayım aracı ile anlık takip et. Tarihini seçip geri sayımı başlatman yeterli. Oluşturduğun geri sayım linkini arkadaşlarınla paylaşabilirsin.</p>
 </div>
 <div class="share-bar">
-    <span class="share-label">Paylaş</span>
+    <span class="share-label" data-i="shareLabel">Paylaş</span>
     <a class="share-btn x" href="https://twitter.com/intent/tweet?text=Geri sayım sayacı — tektik.la%0A%0Ahttps%3A%2F%2Ftektik.la%2Fgerisayim&via=tektik_la" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.742l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg> Twitter</a>
     <a class="share-btn wa" href="https://wa.me/?text=Geri sayım sayacı — tektik.la%0Ahttps%3A%2F%2Ftektik.la%2Fgerisayim" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> WhatsApp</a>
     <a class="share-btn tg" href="https://t.me/share/url?url=https://tektik.la/gerisayim&text=Geri sayım sayacı — tektik.la" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg> Telegram</a>
     <a class="share-btn rd" href="https://www.reddit.com/submit?url=https%3A//tektik.la/gerisayim&title=Geri%20Say%C4%B1m%20%E2%80%94%20tektik.la%20%C3%BCcretsiz%20online%20ara%C3%A7" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.701zM9.25 12C8.561 12 8 12.562 8 13.25c0 .687.561 1.248 1.25 1.248.687 0 1.248-.561 1.248-1.249 0-.688-.561-1.249-1.249-1.249zm5.5 0c-.687 0-1.248.561-1.248 1.25 0 .687.561 1.248 1.249 1.248.688 0 1.249-.561 1.249-1.249 0-.687-.562-1.249-1.25-1.249zm-5.466 3.99a.327.327 0 0 0-.231.094.33.33 0 0 0 0 .463c.842.842 2.484.913 2.961.913.477 0 2.105-.056 2.961-.913a.361.361 0 0 0 .029-.463.33.33 0 0 0-.464 0c-.547.533-1.684.73-2.512.73-.828 0-1.979-.196-2.512-.73a.326.326 0 0 0-.232-.095z"/></svg> Reddit</a>
-    <button class="share-btn cp" onclick="navigator.clipboard.writeText('https://tektik.la/gerisayim').then(()=>{this.textContent='✓ Kopyalandı!';setTimeout(()=>this.textContent='🔗 Linki Kopyala',2000)})">🔗 Linki Kopyala</button>
+    <button class="share-btn cp" data-i="shareBtn" onclick="copyPageLink(this)">🔗 Linki Kopyala</button>
   </div>
     <footer>
     <p>tektik.la</p>
@@ -215,214 +216,305 @@
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
       info@tektik.la
     </a>
-    <p>© 2025 — Tüm araçlar ücretsiz</p>
+    <p data-i="footerText">© 2026 — Tüm araçlar ücretsiz</p>
   </footer>
 </div>
 
 <script>
-let theme=localStorage.getItem('tektik-theme')||'dark';
+let theme = localStorage.getItem('tektik-theme') || 'dark';
+let lang = localStorage.getItem('tektik-lang') === 'en' ? 'en' : 'tr';
 let soundOn = localStorage.getItem('tektik-sound') !== 'off';
+document.documentElement.setAttribute('data-theme', theme);
+const $ = id => document.getElementById(id);
+const TR_TITLE = document.title;
+const TR_META = (document.querySelector('meta[name="description"]')||{}).content || '';
 
+/* ---------- Tarih hesapları ---------- */
+function nextDate(month, day) {
+  const now = new Date(), d = new Date(now.getFullYear(), month-1, day, 0, 0, 0);
+  if (d <= now) d.setFullYear(d.getFullYear()+1);
+  return d;
+}
+function addDays(n) { const d = new Date(); d.setDate(d.getDate()+n); return d; }
+function addMonths(a, n) {
+  const r = new Date(a.getTime()), day = r.getDate();
+  r.setDate(1); r.setMonth(r.getMonth()+n);
+  const last = new Date(r.getFullYear(), r.getMonth()+1, 0).getDate();
+  r.setDate(Math.min(day, last));
+  return r;
+}
+function addCalDays(a, n) { const r = new Date(a.getTime()); r.setDate(r.getDate()+n); return r; }
+// Takvime uygun fark: yıl, ay, gün, saat, dakika, saniye (yaz/kış saati geçişinde de tutarlı)
+function calcDiff(nowMs, targetMs) {
+  const a = new Date(nowMs), t = new Date(targetMs);
+  let n = (t.getFullYear()-a.getFullYear())*12 + (t.getMonth()-a.getMonth());
+  if (n < 0) n = 0;
+  while (n > 0 && addMonths(a, n).getTime() > targetMs) n--;
+  const base = addMonths(a, n);
+  let d = Math.max(0, Math.floor((targetMs - base.getTime()) / 86400000));
+  while (d > 0 && addCalDays(base, d).getTime() > targetMs) d--;
+  while (addCalDays(base, d+1).getTime() <= targetMs) d++;
+  const rem = targetMs - addCalDays(base, d).getTime();
+  return { y: Math.floor(n/12), m: n%12, d: d, h: Math.floor(rem/3600000), mi: Math.floor((rem%3600000)/60000), s: Math.floor((rem%60000)/1000) };
+}
+function toLocalInputVal(d) { const pad = n => String(n).padStart(2,'0'); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+const pad2 = n => String(n).padStart(2,'0');
+
+/* ---------- Dil ---------- */
+const tx = {
+  tr: {
+    heroTag:'geri sayım', heroH1:'özel<br><em>geri sayım</em>', heroSub:'Etkinlik, doğum günü, düğün için geri sayım oluştur.',
+    lblSetup:'Etkinliği Ayarla', lblEventName:'Etkinlik Adı', lblTarget:'Hedef Tarih & Saat', lblPresets:'Hızlı Seç',
+    startBtn:'▶ Geri Sayımı Başlat', countdownLabel:'GERİ SAYIM',
+    tlYears:'Yıl', tlMonths:'Ay', tlDays:'Gün', tlHours:'Saat', tlMins:'Dakika', tlSecs:'Saniye',
+    shareBtn:'🔗 Linki Kopyala', linkCopied:'✓ Kopyalandı', copyFail:'Kopyalanamadı', resetBtn:'↺ Sıfırla', finishedResetBtn:'↺ Yeni Geri Sayım',
+    finishedTitle:'Zaman Doldu!', blogLink:'Geri Sayım Sayacı Kullanımı',
+    seoH2:'Özel Günlerin İçin Canlı Geri Sayım Başlat',
+    seoDesc:'Doğum günleri, sınavlar veya tatiller için tektik.la geri sayım aracı ile anlık takip et. Tarihini seçip geri sayımı başlatman yeterli. Oluşturduğun geri sayım linkini arkadaşlarınla paylaşabilirsin.',
+    shareLabel:'Paylaş', footerText:'© 2026 — Tüm araçlar ücretsiz',
+    eventPlaceholder:'Doğum Günüm 🎂', soundTitle:'Ses aç/kapat',
+    noDate:'Lütfen bir hedef tarih seç.', pastDate:'Bu tarih geçmişte kaldı. Lütfen ileri bir tarih seç.',
+    subtitleFn:d => `${d} tarihine kadar`,
+    finishedSubReached:n => `${n} başladı.`, finishedSubPast:(n,d) => `${n} — ${d} tarihinde başladı.`,
+    units:['y','ay','g','sa'],
+    presets:[
+      {label:'Yeni Yıl 🎆', fn:()=>nextDate(1,1)}, {label:'1 Hafta', fn:()=>addDays(7)}, {label:'1 Ay', fn:()=>addMonths(new Date(),1)},
+      {label:'100 Gün', fn:()=>addDays(100)}, {label:'Yaz Başı ☀️', fn:()=>nextDate(6,21)}
+    ],
+    title:TR_TITLE, meta:TR_META
+  },
+  en: {
+    heroTag:'countdown', heroH1:'event<br><em>countdown</em>', heroSub:'Create shareable countdowns for events, birthdays and deadlines.',
+    lblSetup:'Set Up Event', lblEventName:'Event Name', lblTarget:'Target Date & Time', lblPresets:'Quick Select',
+    startBtn:'▶ Start Countdown', countdownLabel:'COUNTDOWN',
+    tlYears:'Years', tlMonths:'Months', tlDays:'Days', tlHours:'Hours', tlMins:'Minutes', tlSecs:'Seconds',
+    shareBtn:'🔗 Copy Link', linkCopied:'✓ Copied', copyFail:'Could not copy', resetBtn:'↺ Reset', finishedResetBtn:'↺ New Countdown',
+    finishedTitle:"Time's Up!", blogLink:'How to Use the Countdown Timer',
+    seoH2:'Start a Live Countdown for Your Special Days',
+    seoDesc:'Track birthdays, exams or holidays live with the tektik.la countdown tool. Just pick a date and start. You can share the countdown link with your friends.',
+    shareLabel:'Share', footerText:'© 2026 — All tools free',
+    eventPlaceholder:'My Birthday 🎂', soundTitle:'Sound on/off',
+    noDate:'Please pick a target date.', pastDate:'That date is in the past. Please pick a future date.',
+    subtitleFn:d => `Counting down to ${d}`,
+    finishedSubReached:n => `${n} has started.`, finishedSubPast:(n,d) => `${n} — started on ${d}.`,
+    units:['y','mo','d','h'],
+    presets:[
+      {label:'New Year 🎆', fn:()=>nextDate(1,1)}, {label:'1 Week', fn:()=>addDays(7)}, {label:'1 Month', fn:()=>addMonths(new Date(),1)},
+      {label:'100 Days', fn:()=>addDays(100)}, {label:'Summer ☀️', fn:()=>nextDate(6,21)}
+    ],
+    title:'Countdown Timer — Events and Birthdays | tektik.la', meta:'Free online countdown timer. Create a shareable countdown for birthdays, events and deadlines.'
+  }
+};
+
+/* ---------- Ses, titreşim ---------- */
+let audioCtx = null;
+function unlockAudio() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  } catch (e) {}
+}
+function renderSound() { $('sound-btn').textContent = soundOn ? '🔔' : '🔕'; }
 function toggleSound() {
   soundOn = !soundOn;
   localStorage.setItem('tektik-sound', soundOn ? 'on' : 'off');
-  document.getElementById('sound-btn').textContent = soundOn ? '🔔' : '🔕';
+  renderSound();
+  if (soundOn) { unlockAudio(); playAlarm(); }
 }
-
 function playAlarm() {
   if (!soundOn) return;
   try {
-    const ctx = new AudioContext();
+    unlockAudio();
+    const ctx = audioCtx; if (!ctx) return;
     [523, 659, 784, 1046].forEach(function(freq, i) {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
       osc.connect(gain); gain.connect(ctx.destination);
-      osc.frequency.value = freq;
-      osc.type = 'sine';
-      const t = ctx.currentTime + i * 0.22;
+      osc.frequency.value = freq; osc.type = 'sine';
+      const t = ctx.currentTime + 0.05 + i * 0.22;
       gain.gain.setValueAtTime(0, t);
       gain.gain.linearRampToValueAtTime(0.4, t + 0.05);
       gain.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
       osc.start(t); osc.stop(t + 0.2);
     });
-  } catch(e) {}
-}
-const lang = 'tr';
-document.documentElement.setAttribute('data-theme',theme);
-
-let countdownInterval=null;
-let targetTime=null;
-let startTime=null;
-let eventName='';
-
-const tx={
-  tr:{
-    heroTag:'geri sayım', heroH1:'özel<br><em>geri sayım</em>', heroSub:'Etkinlik, doğum günü, düğün için geri sayım oluştur.',
-    lblSetup:'Etkinliği Ayarla', lblEventName:'Etkinlik Adı', lblTarget:'Hedef Tarih & Saat',
-    lblPresetsLabel:'Hızlı Seç', startBtn:'▶ Geri Sayımı Başlat',
-    tlDays:'Gün', tlHours:'Saat', tlMins:'Dakika', tlSecs:'Saniye',
-    shareBtn:'🔗 Linki Kopyala', linkCopied:'✓ Kopyalandı', resetBtn:'↺ Sıfırla',
-    finishedTitle:'Zaman Doldu!', finishedSub:'Etkinlik başladı.',
-    finishedResetBtn:'↺ Yeni Geri Sayım', footerText:'© 2025 — Tüm araçlar ücretsiz',
-    eventPlaceholder:'Doğum Günüm 🎂',
-    presets:[
-      {label:'Yeni Yıl 🎆', fn:()=>nextDate(1,1)},
-      {label:'1 Hafta', fn:()=>addDays(7)},
-      {label:'1 Ay', fn:()=>addDays(30)},
-      {label:'100 Gün', fn:()=>addDays(100)},
-      {label:'Yaz Başı ☀️', fn:()=>nextDate(6,21)},
-    ],
-    subtitleFn:(d)=>`${d} tarihine kadar`,
-  },
-  en:{
-    heroTag:'countdown', heroH1:'event<br><em>countdown</em>', heroSub:'Create shareable countdowns for events, birthdays and deadlines.',
-    lblSetup:'Set Up Event', lblEventName:'Event Name', lblTarget:'Target Date & Time',
-    lblPresetsLabel:'Quick Select', startBtn:'▶ Start Countdown',
-    tlDays:'Days', tlHours:'Hours', tlMins:'Minutes', tlSecs:'Seconds',
-    tlYears:'Years', tlMonths:'Months',
-    shareBtn:'🔗 Copy Link', linkCopied:'✓ Copied', resetBtn:'↺ Reset',
-    finishedTitle:"Time's Up!", finishedSub:'The event has started.',
-    finishedResetBtn:'↺ New Countdown', footerText:'© 2025 — All tools free',
-    eventPlaceholder:'My Birthday 🎂',
-    presets:[
-      {label:'New Year 🎆', fn:()=>nextDate(1,1)},
-      {label:'1 Week', fn:()=>addDays(7)},
-      {label:'1 Month', fn:()=>addDays(30)},
-      {label:'100 Days', fn:()=>addDays(100)},
-      {label:'Summer ☀️', fn:()=>nextDate(6,21)},
-    ],
-    subtitleFn:(d)=>`Counting down to ${d}`,
-  }
-};
-
-function nextDate(month,day){
-  const now=new Date(), d=new Date(now.getFullYear(),month-1,day,0,0,0);
-  if(d<=now) d.setFullYear(d.getFullYear()+1);
-  return d;
-}
-function addDays(n){ const d=new Date(); d.setDate(d.getDate()+n); return d; }
-
-function toLocalInputVal(d){ const pad=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; }
-
-function renderPresets(){
-  const t=tx[lang];
-  document.getElementById('presets-row').innerHTML=t.presets.map((p,i)=>
-    `<button class="preset-btn" onclick="applyPreset(${i})">${p.label}</button>`
-  ).join('');
+  } catch (e) {}
 }
 
-function applyPreset(i){
-  const d=tx[lang].presets[i].fn();
-  document.getElementById('f-target').value=toLocalInputVal(d);
+/* ---------- Durum ---------- */
+let view = 'setup';          // setup | running | finished
+let finishedKind = 'reached'; // reached | past
+let timer = null;
+let targetTime = 0, startTime = 0, eventName = '', targetVal = '';
+
+function notice(msg) { const n = $('notice'); n.textContent = msg || ''; n.style.display = msg ? 'block' : 'none'; }
+function localeStr() { return lang === 'tr' ? 'tr-TR' : 'en-GB'; }
+function dateText() { return new Date(targetTime).toLocaleDateString(localeStr(), {day:'numeric', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit'}); }
+
+function renderRunningTexts() {
+  $('display-event-title').textContent = eventName;
+  $('display-event-subtitle').textContent = tx[lang].subtitleFn(dateText());
+}
+function renderFinishedTexts() {
+  const t = tx[lang];
+  $('finished-title').textContent = t.finishedTitle;
+  $('finished-sub').textContent = finishedKind === 'reached' ? t.finishedSubReached(eventName) : t.finishedSubPast(eventName, dateText());
 }
 
-function toggleTheme(){ theme=theme==='dark'?'light':'dark'; document.documentElement.setAttribute('data-theme',theme); localStorage.setItem('tektik-theme',theme); }
-document.getElementById('sound-btn').textContent = soundOn ? '🔔' : '🔕';
-
-function startCountdown(){
-  const targetVal=document.getElementById('f-target').value;
-  if(!targetVal) return;
-  targetTime=new Date(targetVal).getTime();
-  startTime=Date.now();
-  eventName=document.getElementById('f-event').value||tx[lang].eventPlaceholder;
-
-  if(targetTime<=Date.now()){ showFinished(); return; }
-
-  document.getElementById('setup-card').style.display='none';
-  document.getElementById('countdown-card').classList.add('show');
-  document.getElementById('display-event-title').textContent=eventName;
-
-  const locale=lang==='tr'?'tr-TR':'en-GB';
-  const dateStr=new Date(targetVal).toLocaleDateString(locale,{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
-  document.getElementById('display-event-subtitle').textContent=tx[lang].subtitleFn(dateStr);
-
-  tick();
-  countdownInterval=setInterval(tick,1000);
-
-  // Save to URL
-  const params=new URLSearchParams({e:encodeURIComponent(eventName),t:targetVal});
-  history.replaceState(null,'',`?${params}`);
+function renderPresets() {
+  $('presets-row').innerHTML = tx[lang].presets.map((p, i) => `<button class="preset-btn" onclick="applyPreset(${i})">${p.label}</button>`).join('');
 }
+function applyPreset(i) { $('f-target').value = toLocalInputVal(tx[lang].presets[i].fn()); notice(''); }
 
-function tick(){
-  const now=Date.now();
-  const diff=targetTime-now;
-  if(diff<=0){ clearInterval(countdownInterval); showFinished(); return; }
-
-  const nowDate = new Date(now);
-  const targetDate = new Date(targetTime);
-
-  let years = targetDate.getFullYear() - nowDate.getFullYear();
-  let months = targetDate.getMonth() - nowDate.getMonth();
-  let days = targetDate.getDate() - nowDate.getDate();
-
-  if (days < 0) { months--; days += new Date(nowDate.getFullYear(), nowDate.getMonth()+1, 0).getDate(); }
-  if (months < 0) { years--; months += 12; }
-
-  const remainAfterMonths = targetTime - new Date(nowDate.getFullYear() + years, nowDate.getMonth() + months, nowDate.getDate(), nowDate.getHours(), nowDate.getMinutes(), nowDate.getSeconds()).getTime();
-  const remDays = Math.floor(remainAfterMonths / 86400000);
-  const hours = Math.floor((diff % 86400000) / 3600000);
-  const mins = Math.floor((diff % 3600000) / 60000);
-  const secs = Math.floor((diff % 60000) / 1000);
-
-  const pad=n=>String(n).padStart(2,'0');
-  setTime('t-years', pad(years));
-  setTime('t-months', pad(months));
-  setTime('t-days', pad(remDays));
-  setTime('t-hours', pad(hours));
-  setTime('t-mins', pad(mins));
-  setTime('t-secs', pad(secs));
-
-  const elapsed=now-startTime;
-  const total=targetTime-startTime;
-  const pct=Math.min(100,Math.max(0,(elapsed/total)*100));
-  document.getElementById('progress-bar').style.width=pct+'%';
-}
-
-function setTime(id,val){
-  const el=document.getElementById(id);
-  if(el.textContent!==val){
-    el.textContent=val;
-    el.classList.add('tick');
-    setTimeout(()=>el.classList.remove('tick'),300);
-  }
-}
-
-function showFinished(){
-  playAlarm();
-  document.getElementById('countdown-card').classList.remove('show');
-  document.getElementById('setup-card').style.display='none';
-  document.getElementById('finished-card').classList.add('show');
-}
-
-function resetCountdown(){
-  clearInterval(countdownInterval);
-  document.getElementById('countdown-card').classList.remove('show');
-  document.getElementById('finished-card').classList.remove('show');
-  document.getElementById('setup-card').style.display='block';
-  history.replaceState(null,'',window.location.pathname);
-}
-
-function copyLink(){
-  navigator.clipboard.writeText(window.location.href).then(()=>{
-    const btn=document.getElementById('share-btn');
-    btn.textContent=tx[lang].linkCopied;
-    setTimeout(()=>btn.textContent=tx[lang].shareBtn,2000);
+function applyLang() {
+  const t = tx[lang];
+  document.querySelectorAll('[data-i]').forEach(el => {
+    const v = t[el.dataset.i];
+    if (v == null) return;
+    if (el.hasAttribute('data-html')) el.innerHTML = v; else el.textContent = v;
   });
+  $('f-event').placeholder = t.eventPlaceholder;
+  $('sound-btn').title = t.soundTitle;
+  const m = document.querySelector('meta[name="description"]'); if (m) m.content = t.meta;
+  document.documentElement.lang = lang;
+  $('btn-tr').classList.toggle('active', lang === 'tr');
+  $('btn-en').classList.toggle('active', lang === 'en');
+  renderPresets();
+  if (view === 'running') { renderRunningTexts(); tick(); }
+  else if (view === 'finished') { renderFinishedTexts(); }
+  else { document.title = t.title; notice(''); }
+}
+function setLang(l) { lang = l === 'en' ? 'en' : 'tr'; localStorage.setItem('tektik-lang', lang); applyLang(); }
+function toggleTheme() { theme = theme === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', theme); localStorage.setItem('tektik-theme', theme); }
+
+/* ---------- Geri sayım ---------- */
+function startCountdown(fromUrl, createdMs) {
+  const val = $('f-target').value;
+  if (!val) { notice(tx[lang].noDate); return; }
+  const ms = new Date(val).getTime();
+  if (isNaN(ms)) { notice(tx[lang].noDate); return; }
+  unlockAudio();
+  eventName = ($('f-event').value || '').trim().slice(0, 60) || tx[lang].eventPlaceholder;
+  targetTime = ms; targetVal = val;
+  if (ms <= Date.now()) {
+    if (!fromUrl) { notice(tx[lang].pastDate); return; }
+    finishedKind = 'past';
+    showFinished(false);
+    return;
+  }
+  notice('');
+  startTime = (createdMs && createdMs < Date.now()) ? createdMs : Date.now();
+  view = 'running';
+  $('setup-card').style.display = 'none';
+  $('finished-card').classList.remove('show');
+  $('countdown-card').classList.add('show');
+  renderRunningTexts();
+  tick();
+  clearInterval(timer);
+  timer = setInterval(tick, 500);
+  if (!fromUrl) {
+    const params = new URLSearchParams({ e: eventName, t: val, s: String(startTime), v: '2' });
+    history.replaceState(null, '', '?' + params);
+  }
 }
 
-// Load from URL params
-const params=new URLSearchParams(window.location.search);
-if(params.get('e')&&params.get('t')){
-  document.getElementById('f-event').value=decodeURIComponent(params.get('e'));
-  document.getElementById('f-target').value=params.get('t');
-  setTimeout(startCountdown,100);
+function unitText(p) {
+  const u = tx[lang].units;
+  if (p.y) return `${p.y}${u[0]} ${p.m}${u[1]}`;
+  if (p.m) return `${p.m}${u[1]} ${p.d}${u[2]}`;
+  if (p.d) return `${p.d}${u[2]} ${p.h}${u[3]}`;
+  return `${pad2(p.h)}:${pad2(p.mi)}:${pad2(p.s)}`;
 }
 
-// Default: set target to tomorrow
-const tmrw=new Date(); tmrw.setDate(tmrw.getDate()+1); tmrw.setHours(0,0,0,0);
-if(!params.get('t')) document.getElementById('f-target').value=toLocalInputVal(tmrw);
+function tick() {
+  if (view !== 'running') return;
+  const now = Date.now();
+  if (targetTime - now <= 0) { finishedKind = 'reached'; showFinished(true); return; }
+  const p = calcDiff(now, targetTime);
+  const showYM = p.y > 0 || p.m > 0;
+  $('t-years').parentNode.style.display = showYM ? '' : 'none';
+  $('t-months').parentNode.style.display = showYM ? '' : 'none';
+  const grid = document.querySelector('.time-grid');
+  grid.style.setProperty('--n', showYM ? 6 : 4);
+  grid.style.setProperty('--m', showYM ? 3 : 4);
+  setTime('t-years', pad2(p.y)); setTime('t-months', pad2(p.m)); setTime('t-days', pad2(p.d));
+  setTime('t-hours', pad2(p.h)); setTime('t-mins', pad2(p.mi)); setTime('t-secs', pad2(p.s));
+  const total = targetTime - startTime;
+  const pct = total > 0 ? Math.min(100, Math.max(0, ((now - startTime) / total) * 100)) : 0;
+  $('progress-bar').style.width = pct + '%';
+  document.title = unitText(p) + ' — ' + eventName + ' | tektik.la';
+}
+function setTime(id, val) {
+  const el = $(id);
+  if (el.textContent !== val) {
+    el.textContent = val;
+    el.classList.add('tick');
+    setTimeout(() => el.classList.remove('tick'), 300);
+  }
+}
 
+function showFinished(withAlert) {
+  clearInterval(timer);
+  view = 'finished';
+  $('countdown-card').classList.remove('show');
+  $('setup-card').style.display = 'none';
+  renderFinishedTexts();
+  $('finished-card').classList.add('show');
+  document.title = '🎉 ' + eventName + ' | tektik.la';
+  if (withAlert) {
+    playAlarm();
+    try { if (navigator.vibrate) navigator.vibrate([250, 120, 250, 120, 400]); } catch (e) {}
+  }
+}
+
+function resetCountdown() {
+  clearInterval(timer);
+  view = 'setup';
+  $('countdown-card').classList.remove('show');
+  $('finished-card').classList.remove('show');
+  $('setup-card').style.display = 'block';
+  notice('');
+  document.title = tx[lang].title;
+  history.replaceState(null, '', window.location.pathname);
+}
+
+document.addEventListener('visibilitychange', () => { if (!document.hidden && view === 'running') tick(); });
+['f-event', 'f-target'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); startCountdown(); } }));
+$('f-target').addEventListener('input', () => notice(''));
+
+/* ---------- Kopyalama ---------- */
+function copyText(text, btn, resetLabel) {
+  const done = ok => { btn.textContent = ok ? tx[lang].linkCopied : tx[lang].copyFail; setTimeout(() => { btn.textContent = resetLabel(); }, 2000); };
+  const legacy = () => {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => done(true)).catch(() => done(legacy()));
+  else done(legacy());
+}
+function copyLink() { copyText(window.location.href, $('share-btn'), () => tx[lang].shareBtn); }
+function copyPageLink(btn) { copyText('https://tektik.la/gerisayim', btn, () => tx[lang].shareBtn); }
+
+/* ---------- Başlangıç ---------- */
+renderSound();
+renderPresets();
+const params = new URLSearchParams(window.location.search);
+let autoStart = false, createdMs = 0;
+if (params.get('e') && params.get('t') && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(params.get('t')) && !isNaN(new Date(params.get('t')).getTime())) {
+  let name = params.get('e');
+  if (params.get('v') !== '2') { try { name = decodeURIComponent(name); } catch (e) {} } // eski linkler çift kodlanmıştı
+  $('f-event').value = name.slice(0, 60);
+  $('f-target').value = params.get('t');
+  createdMs = parseInt(params.get('s'), 10) || 0;
+  autoStart = true;
+}
+if (!$('f-target').value) { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(0, 0, 0, 0); $('f-target').value = toLocalInputVal(d); }
+applyLang();
+if (autoStart) startCountdown(true, createdMs);
 </script>
 
 </body>
