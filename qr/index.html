@@ -541,9 +541,12 @@ function syncColorTxt(type,val){
 
 function saveBlob(text,type,filename){
   const blob=new Blob([text],{type:type});
+  const url=URL.createObjectURL(blob);
   const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);a.download=filename;a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  a.href=url;a.download=filename;a.style.display='none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(url);},4000);
 }
 
 function download(format){
@@ -560,26 +563,31 @@ function download(format){
   }
 }
 
-// Gerçek vektör SVG (baskıya uygun). Kütüphane yoksa eski yönteme (gömülü PNG) düşer.
-function downloadSVG(name,canvas){
-  const darkColor=document.getElementById('f-color-dark').value;
-  const lightColor=document.getElementById('f-color-light').value;
-  const ec=currentMode==='gelismis'?document.getElementById('f-ec').value:'H';
-  if(typeof QRCode!=='undefined'&&QRCode.toString){
-    QRCode.toString(getData(),{type:'svg',margin:4,errorCorrectionLevel:ec,color:{dark:darkColor,light:lightColor}},function(err,svg){
-      if(err||!svg)return;
-      svg=svg.replace('<svg ','<svg width="'+currentSize+'" height="'+currentSize+'" ');
-      if(logoData&&currentMode==='gelismis'){
-        const m=svg.match(/viewBox="0 0 (\d+) (\d+)"/);
-        if(m){const N=+m[1],sz=N*0.22,x=(N-sz)/2,pad=1;
-          svg=svg.replace('</svg>','<rect x="'+(x-pad).toFixed(2)+'" y="'+(x-pad).toFixed(2)+'" width="'+(sz+2*pad).toFixed(2)+'" height="'+(sz+2*pad).toFixed(2)+'" rx="1.5" fill="#ffffff"/><image href="'+logoData+'" x="'+x.toFixed(2)+'" y="'+x.toFixed(2)+'" width="'+sz.toFixed(2)+'" height="'+sz.toFixed(2)+'"/></svg>');}
-      }
-      saveBlob(svg,'image/svg+xml',name+'.svg');
-    });
-    return;
+// Gerçek vektör SVG (baskıya uygun), eş zamanlı üretilir; kütüphane yoksa gömülü PNG'ye düşer.
+function buildQrSVG(data,ec,dark,light,size){
+  const q=QRCode.create(data,{errorCorrectionLevel:ec});
+  const n=q.modules.size,bits=q.modules.data,m=4,N=n+m*2;
+  let d='';
+  for(let r=0;r<n;r++){let c=0;while(c<n){if(bits[r*n+c]){let e=c;while(e<n&&bits[r*n+e])e++;d+='M'+(c+m)+' '+(r+m)+'h'+(e-c)+'v1h-'+(e-c)+'z';c=e;}else c++;}}
+  let svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 '+N+' '+N+'" shape-rendering="crispEdges"><rect width="'+N+'" height="'+N+'" fill="'+light+'"/><path fill="'+dark+'" d="'+d+'"/>';
+  if(logoData&&currentMode==='gelismis'){
+    const sz=N*0.22,x=(N-sz)/2,pad=1;
+    svg+='<rect x="'+(x-pad).toFixed(2)+'" y="'+(x-pad).toFixed(2)+'" width="'+(sz+2*pad).toFixed(2)+'" height="'+(sz+2*pad).toFixed(2)+'" rx="1.5" fill="#ffffff"/><image href="'+logoData+'" x="'+x.toFixed(2)+'" y="'+x.toFixed(2)+'" width="'+sz.toFixed(2)+'" height="'+sz.toFixed(2)+'"/>';
   }
-  const size=currentSize;
-  saveBlob('<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'"><image href="'+canvas.toDataURL()+'" width="'+size+'" height="'+size+'"/></svg>','image/svg+xml',name+'.svg');
+  return svg+'</svg>';
+}
+
+function downloadSVG(name,canvas){
+  const dark=document.getElementById('f-color-dark').value;
+  const light=document.getElementById('f-color-light').value;
+  const ec=currentMode==='gelismis'?document.getElementById('f-ec').value:'H';
+  let svg=null;
+  try{ if(typeof QRCode!=='undefined'&&typeof QRCode.create==='function') svg=buildQrSVG(getData(),ec,dark,light,currentSize); }catch(e){ svg=null; }
+  if(!svg){
+    const size=currentSize;
+    svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'"><image href="'+canvas.toDataURL()+'" width="'+size+'" height="'+size+'"/></svg>';
+  }
+  saveBlob(svg,'image/svg+xml',name+'.svg');
 }
 
 // Init
