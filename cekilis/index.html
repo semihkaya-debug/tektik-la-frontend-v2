@@ -252,7 +252,8 @@ const STORE_KEY='tektik-cekilis';
 function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 // Kriptografik olarak güvenli, taraflı olmayan (rejection sampling) rastgele sayı: 0..n-1
 function rnd(n){const lim=Math.floor(4294967296/n)*n,a=new Uint32Array(1);do{crypto.getRandomValues(a);}while(a[0]>=lim);return a[0]%n;}
-function keyOf(n){return String(n).toLowerCase();}
+// Aynı kişi kontrolü: Türkçe büyük/küçük harf (İ/ı), baştaki @ ve fazla boşluk yok sayılır
+function keyOf(n){return String(n).trim().replace(/^@+/,'').replace(/\s+/g,' ').toLocaleLowerCase('tr-TR').replace(/ı/g,'i').normalize('NFC');}
 function rawLines(){return document.getElementById('names-input').value.split('\n').map(n=>n.trim()).filter(n=>n);}
 function curMode(){return document.querySelector('input[name="dup-mode"]:checked').value;}
 function buildPeople(lines){const m=new Map();lines.forEach(n=>{const k=keyOf(n);if(m.has(k))m.get(k).count++;else m.set(k,{name:n,count:1,key:k});});return [...m.values()];}
