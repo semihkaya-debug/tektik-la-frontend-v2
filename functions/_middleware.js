@@ -3,7 +3,7 @@
 // ============================================
 // Bu dosya HER request'i yakalar ve karar verir:
 // - Bilinen path mı? → normal serve et
-// - Slug mı? → profile.html serve et
+// - Bilinmeyen slug? → normal 404 (bio link özelliği kaldırıldı)
 
 import { validateUrl, supabaseHeaders } from './_lib/guard.js';
 
