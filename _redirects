@@ -22,29 +22,44 @@
 /foto             /foto/index.html            200
 /gerisayim        /gerisayim/index.html       200
 /gorsel           /gorsel/index.html          200
-/gradient         /gradient/index.html        200
 /hashtag          /hashtag/index.html         200
 /json             /json/index.html            200
 /kelime           /kelime/index.html          200
 /kosullar         /kosullar/index.html        200
-/lorem            /lorem/index.html           200
 /markdown         /markdown/index.html        200
 /metin            /metin/index.html           200
 /pomodoro         /pomodoro/index.html        200
 /qr               /qr/index.html              200
-/regex            /regex/index.html           200
-/renk             /renk/index.html            200
 /saat             /saat/index.html            200
 /tarih            /tarih/index.html           200
 /turkce           /turkce/index.html          200
 /yuzde            /yuzde/index.html           200
 /kdv              /kdv/index.html             200
 /svg-converter    /svg-converter/index.html   200
+/html-encode      /html-encode/index.html     200
+/whitespace       /whitespace/index.html      200
+/uuid             /uuid/index.html            200
+/binary           /binary/index.html          200
 
 # ---- Statik sayfalar ----
 /destek           /destek/index.html          200
 
 # ---- Eski URL yönlendirmeleri ----
+/instagram-font   /metin/          301
+/instagram-font/  /metin/          301
+/lorem            /metin/          301
+/lorem/           /metin/          301
+/renk             /renk-tonu/      301
+/renk/            /renk-tonu/      301
+/gradient         /renk-tonu/      301
+/gradient/        /renk-tonu/      301
+/regex            /json/           301
+/regex/           /json/           301
+/btk              /                301
+/btk/             /                301
+/fis              /fatura/         301
+/fis/             /fatura/         301
+/qr-kod-olusturucu /qr/            301
 /barkod           /qr/?mod=barkod             301
 /barkod/          /qr/?mod=barkod             301
 
@@ -102,7 +117,6 @@
 /blog/turkce-karakter-sorunu-ve-cozumu   /blog/turkce-karakter-sorunu-ve-cozumu/index.html   200
 /blog/ucretsiz-online-fatura-olusturma-rehberi   /blog/ucretsiz-online-fatura-olusturma-rehberi/index.html   200
 /blog/uyumlu-renk-paleti-olusturma   /blog/uyumlu-renk-paleti-olusturma/index.html   200
-/instagram-font   /instagram-font/index.html   200
 /ip   /ip/index.html   200
 /qr-menu   /qr-menu/index.html   200
 /blog/linktree-alternatifi-2026   /blog/linktree-alternatifi-2026/index.html   200
