@@ -188,7 +188,10 @@ footer a:hover{color:var(--accent);}
 .t-klasik .ed,.t-klasik .li{font-family:Arial,sans-serif;}
 .t-klasik .li{font-size:10px;color:#374151;}
 /* Şablon seçici önizlemeleri + renk */
-.template-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:0;}
+.template-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:0;}
+.template-btn{min-width:0;}
+.form-col,.preview-col{min-width:0;}
+.preview-wrap{overflow:hidden;}
 .tp-box{--acc:#2563eb;height:56px;border-radius:6px;overflow:hidden;background:#fff;display:flex;border:1px solid var(--border);}
 .tp-box.col{flex-direction:column;}
 .tp-box i{display:block;height:3px;background:#d1d5db;margin:0 0 4px;border-radius:2px;}
@@ -202,7 +205,7 @@ footer a:hover{color:var(--accent);}
 .adot{width:26px;height:26px;border-radius:50%;border:2px solid var(--border);cursor:pointer;padding:0;}
 .adot.active{border-color:var(--text);}
 .accent-row input[type=color]{width:32px;height:26px;border:none;background:none;padding:0;cursor:pointer;}
-@media(max-width:600px){.template-grid{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:600px){.template-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
 @media(max-width:860px){.main{grid-template-columns:1fr}.preview-col{position:static}header{padding:16px 20px}.hero,.main{padding-left:20px;padding-right:20px}.card{padding:20px}}
   .seo-section{max-width:860px;margin:0 auto;padding:40px 40px 60px;border-top:1px solid var(--border);text-align:left}
   .seo-h2{font-size:clamp(18px,2.5vw,24px);font-weight:800;letter-spacing:-0.5px;margin-bottom:12px;color:var(--text)}
