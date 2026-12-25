@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ücretsiz QR Menü Oluşturucu — Kafe & Restoran | tektik.la</title>
-<script>document.documentElement.setAttribute('data-theme', localStorage.getItem('tektik-theme') || 'dark');if(/^#m=/.test(location.hash))document.documentElement.classList.add('view-mode');</script>
+<script>document.documentElement.setAttribute('data-theme', localStorage.getItem('tektik-theme') || 'dark');if(/^#m=/.test(location.hash)||/^\/m\/[a-z0-9]{6,12}\/?$/.test(location.pathname))document.documentElement.classList.add('view-mode');</script>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<meta name="description" content="Kafe ve restoranınız için ücretsiz QR menü oluşturun. Üye olmak yok, veritabanı yok, reklam yok. Menünüz tamamen linkin içinde saklanır.">
+<meta name="description" content="Kafe ve restoranınız için ücretsiz QR menü oluşturun. Üye olmak yok, reklam yok. Sabit QR kodu bir kez basın, fiyatları istediğiniz zaman güncelleyin.">
 <meta name="keywords" content="qr menü oluşturucu, dijital menü, kafe menü qr kod, restoran dijital menü, ücretsiz qr menü, online menü oluştur">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://tektik.la/qr-menu">
 <meta property="og:title" content="Ücretsiz QR Menü Oluşturucu | tektik.la">
-<meta property="og:description" content="Kafe ve restoranınız için ücretsiz QR menü oluşturun. Üye olmak yok, veritabanı yok, reklam yok.">
+<meta property="og:description" content="Kafe ve restoranınız için ücretsiz QR menü oluşturun. Üye olmak yok, reklam yok. Sabit QR, güncellenebilir menü.">
 <meta property="og:url" content="https://tektik.la/qr-menu">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://tektik.la/og-image.png">
@@ -332,7 +332,7 @@ html.view-mode body{padding:0;margin:0;}
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-GFPX2NXXR8');</script>
 
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"Ücretsiz QR Menü Oluşturucu","description":"Kafe ve restoranınız için ücretsiz QR menü oluşturun. Üye olmak yok, veritabanı yok, reklam yok.","url":"https://tektik.la/qr-menu","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"},"publisher":{"@type":"Organization","name":"tektik.la","url":"https://tektik.la"}}
+{"@context":"https://schema.org","@type":"WebApplication","name":"Ücretsiz QR Menü Oluşturucu","description":"Kafe ve restoranınız için ücretsiz QR menü oluşturun. Üye olmak yok, reklam yok. Sabit QR, güncellenebilir menü.","url":"https://tektik.la/qr-menu","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"},"publisher":{"@type":"Organization","name":"tektik.la","url":"https://tektik.la"}}
 </script>
 </head>
 <body>
@@ -353,7 +353,7 @@ html.view-mode body{padding:0;margin:0;}
 
   <div class="tool-tag">— QR MENÜ</div>
   <h1 class="tool-title">dijital menün<br><em>hazır saniyede</em></h1>
-  <p class="tool-desc">Kafe, restoran veya işletmen için QR menü oluştur. Üye olmak yok, sunucu yok, reklam yok.</p>
+  <p class="tool-desc">Kafe, restoran veya işletmen için QR menü oluştur. Üye olmak yok, reklam yok. QR bir kez basılır, menü istediğin zaman güncellenir.</p>
 
   <div class="tabs">
     <button class="tab-btn active" id="tab-edit-btn" onclick="switchTab('edit')">① Menüyü Düzenle</button>
@@ -361,9 +361,11 @@ html.view-mode body{padding:0;margin:0;}
   </div>
 
   <!-- DÜZENLEME EKRANI -->
+  <div id="top-notice"></div>
+
   <div id="screen-edit">
     <div class="notice-box">
-      <strong>Verileriniz sunucularımıza gitmez.</strong> Menünüz tamamen oluşturulan linkin içinde saklanır. Taslağınız bu tarayıcıda otomatik kaydedilir. Menüyü değiştirirseniz yeni bir link ve QR oluşur; eski QR eski menüyü göstermeye devam eder.
+      <strong>Önce taslağı hazırla, sonra “Yayınla”.</strong> Yayınlayınca kısa ve sabit bir QR alırsın; fiyat değiştirdiğinde basılı QR aynı kalır, menü güncellenir. Hesap gerekmez: sana özel bir düzenleme linki verilir, onu sakla. Taslağın bu tarayıcıda otomatik kaydedilir.
     </div>
 
     <div class="tool-card" style="margin-bottom:16px;">
@@ -425,6 +427,9 @@ var THEMES = {
 };
 var ACCENTS = ['#e8590c', '#2f9e44', '#1971c2', '#c2255c', '#6741d9', '#0b7285'];
 var DRAFT_KEY = 'tektik-qrmenu-draft';
+var CLOUD_KEY = 'tektik-qrmenu-cloud';
+var cloud = null;          // { code, secret } yayınlanmış menü
+var lastPublished = '';    // son yayınlanan içeriğin özeti
 var MAX_URL = 2953;      // QR (L seviyesi) üst sınırı
 var state = { bizName: '', bizDesc: '', theme: 'a', accent: ACCENTS[0], categories: [] };
 var catIdCounter = 0, itemIdCounter = 0;
@@ -456,6 +461,45 @@ function dataObj(compact) {
 }
 function buildHash() { return b64e(dataObj(true)); }
 function buildMenuUrl() { return window.location.origin + '/qr-menu#m=' + buildHash(); }
+function cloudUrl() { return window.location.origin + '/m/' + cloud.code; }
+function editLinkUrl() { return window.location.origin + '/qr-menu#k=' + cloud.code + '.' + cloud.secret; }
+function qrUrl() { return cloud ? cloudUrl() : buildMenuUrl(); }
+function pubKey() { return JSON.stringify(dataObj(true)); }
+function saveCloud() {
+  try {
+    if (cloud) localStorage.setItem(CLOUD_KEY, JSON.stringify({ code: cloud.code, secret: cloud.secret, pub: lastPublished }));
+    else localStorage.removeItem(CLOUD_KEY);
+  } catch (e) {}
+}
+function readCloud() {
+  try {
+    var c = JSON.parse(localStorage.getItem(CLOUD_KEY) || 'null');
+    if (c && /^[a-z0-9]{6,12}$/.test(c.code) && /^[\w-]{20,64}$/.test(c.secret)) return c;
+  } catch (e) {}
+  return null;
+}
+function notice(msg) {
+  var el = document.getElementById('top-notice');
+  if (el) el.innerHTML = msg ? '<div class="url-too-long" style="margin-bottom:14px;">' + esc(msg) + '</div>' : '';
+}
+function api(method, body) {
+  return fetch('/api/menu', { method: method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    .then(function(r) {
+      return r.json().catch(function() { return {}; }).then(function(j) {
+        if (!r.ok) throw new Error(j.error || 'Bir hata oluştu, tekrar dene.');
+        return j;
+      });
+    });
+}
+function fetchMenu(code) {
+  return fetch('/api/menu?c=' + encodeURIComponent(code)).then(function(r) {
+    if (!r.ok) throw new Error(r.status === 404 ? 'notfound' : 'error');
+    return r.json();
+  }).then(function(j) {
+    if (!j || !j.data) throw new Error('error');
+    return j.data;
+  });
+}
 
 function loadFrom(p) {
   if (!p || typeof p !== 'object' || typeof p.n !== 'string') return false;
@@ -488,7 +532,46 @@ function applyToEditor() {
   renderLook();
 }
 
+function newState() {
+  state = { bizName: '', bizDesc: '', theme: 'a', accent: ACCENTS[0], categories: [] };
+  catIdCounter = 0; itemIdCounter = 0;
+  addCategory('Sıcak İçecekler');
+  addItem(state.categories[0].id, 'Türk Kahvesi', '40 ₺');
+  addItem(state.categories[0].id, 'Latte', '65 ₺');
+  addCategory('Yiyecekler');
+  addItem(state.categories[1].id, 'Tost', '80 ₺');
+  renderLook();
+}
+
+function openCloudEditor(code, secret, fallbackToDraft) {
+  fetchMenu(code).then(function(data) {
+    if (!loadFrom(data)) throw new Error('error');
+    cloud = { code: code, secret: secret };
+    lastPublished = pubKey();
+    saveCloud();
+    applyToEditor();
+    saveDraft();
+    switchTab('preview');
+  }).catch(function(e) {
+    if (fallbackToDraft) return;
+    notice(e && e.message === 'notfound'
+      ? 'Bu düzenleme linkine ait menü bulunamadı. Yayından kaldırılmış olabilir.'
+      : 'Menü şu an açılamadı. Biraz sonra tekrar dene.');
+  });
+}
+
 function init() {
+  var pm = /^\/m\/([a-z0-9]{6,12})\/?$/.exec(window.location.pathname);
+  if (pm) { loadCloudViewer(pm[1]); return 'view'; }
+
+  var km = /^#k=([a-z0-9]{6,12})\.([\w-]{20,64})$/.exec(window.location.hash);
+  if (km) {
+    newState();
+    history.replaceState(null, '', window.location.pathname);   // gizli kod adres çubuğunda kalmasın
+    openCloudEditor(km[1], km[2], false);
+    return 'cloud';
+  }
+
   var m = /^#([me])=([\w-]+)$/.exec(window.location.hash);
   if (m) {
     try {
@@ -502,18 +585,18 @@ function init() {
   } else if (/^#m=/.test(window.location.hash)) {
     showViewerError(); return 'view';
   }
+  var saved = readCloud();
   try {
     var draft = localStorage.getItem(DRAFT_KEY);
-    if (draft && loadFrom(JSON.parse(draft)) && state.categories.length) { applyToEditor(); return 'draft'; }
+    if (draft && loadFrom(JSON.parse(draft)) && state.categories.length) {
+      cloud = saved;
+      lastPublished = (saved && typeof saved.pub === 'string') ? saved.pub : '';
+      applyToEditor();
+      return 'draft';
+    }
   } catch (e) {}
-  state = { bizName: '', bizDesc: '', theme: 'a', accent: ACCENTS[0], categories: [] };
-  catIdCounter = 0; itemIdCounter = 0;
-  addCategory('Sıcak İçecekler');
-  addItem(state.categories[0].id, 'Türk Kahvesi', '40 ₺');
-  addItem(state.categories[0].id, 'Latte', '65 ₺');
-  addCategory('Yiyecekler');
-  addItem(state.categories[1].id, 'Tost', '80 ₺');
-  renderLook();
+  newState();
+  if (saved) openCloudEditor(saved.code, saved.secret, true);
   return 'new';
 }
 
@@ -634,7 +717,7 @@ function menuInner(viewer) {
 
   var foot = '<div class="mv-foot">' +
     '<a href="https://tektik.la/qr-menu" target="_blank" rel="noopener">tektik.la ile ücretsiz oluşturuldu</a>' +
-    (viewer ? '<br><a href="#" onclick="return editFromView()" style="font-weight:400;">✏️ Menüyü düzenle</a>' : '') +
+    (viewer && viewData ? '<br><a href="#" onclick="return editFromView()" style="font-weight:400;">✏️ Menüyü düzenle</a>' : '') +
     '</div>';
 
   return '<div class="mv-head"><div class="mv-biz">' + esc(state.bizName || 'İşletme Adı') + '</div>' +
@@ -656,18 +739,38 @@ function showViewer() {
   var meta = document.querySelector('meta[name="theme-color"]');
   if (!meta) { meta = document.createElement('meta'); meta.name = 'theme-color'; document.head.appendChild(meta); }
   meta.content = t.bg;
-  var robots = document.createElement('meta'); robots.name = 'robots'; robots.content = 'noindex'; document.head.appendChild(robots);
+  var robots = document.querySelector('meta[name="robots"]');
+  if (!robots) { robots = document.createElement('meta'); robots.name = 'robots'; document.head.appendChild(robots); }
+  robots.content = 'noindex';
 }
 
-function showViewerError() {
+function loadCloudViewer(code) {
+  var v = document.getElementById('menu-view');
+  v.className = 'mv';
+  v.setAttribute('style', themeStyle());
+  v.innerHTML = '<div class="mv-page"><div class="mv-head"><div class="mv-biz">Menü yükleniyor…</div></div></div>';
+  document.documentElement.classList.add('view-mode');
+  fetchMenu(code).then(function(data) {
+    if (!loadFrom(data)) throw new Error('error');
+    showViewer();
+  }).catch(function(e) {
+    showViewerError(e && e.message === 'notfound'
+      ? 'Bu menü bulunamadı. Yayından kaldırılmış olabilir.'
+      : 'Menü şu an açılamadı. Biraz sonra tekrar dene.');
+  });
+}
+
+function showViewerError(msg) {
   var v = document.getElementById('menu-view');
   v.className = 'mv';
   v.setAttribute('style', themeStyle());
   v.innerHTML = '<div class="mv-page"><div class="mv-head"><div class="mv-biz">Menü açılamadı</div>' +
-    '<div class="mv-desc">Bu link eksik veya bozuk. Menü sahibinden QR kodu yeniden istemeyi dene.</div></div>' +
+    '<div class="mv-desc">' + esc(msg || 'Bu link eksik veya bozuk. Menü sahibinden QR kodu yeniden istemeyi dene.') + '</div></div>' +
     '<div class="mv-foot"><a href="/qr-menu">Kendi QR menünü oluştur</a></div></div>';
   document.documentElement.classList.add('view-mode');
   document.body.style.background = THEMES.a.bg;
+  var rb = document.querySelector('meta[name="robots"]');
+  if (rb) rb.content = 'noindex';
 }
 
 function editFromView() {
@@ -690,45 +793,165 @@ function renderPreview() {
 /* ---------- QR ---------- */
 function qrLevel(len) { return len <= 900 ? QRCode.CorrectLevel.M : QRCode.CorrectLevel.L; }
 
-function renderQR() {
-  var url = buildMenuUrl();
-  var section = document.getElementById('qr-section');
-
+function legacyBlock(url) {
   if (url.length > MAX_URL) {
-    section.innerHTML =
-      '<div class="qr-result">' +
-        '<div class="qr-result-title">— QR KOD</div>' +
-        '<div class="url-too-long">Menünüz çok uzun, QR kod oluşturulamıyor (' + url.length + ' / ' + MAX_URL + ' karakter). Ürün sayısını veya isim uzunluklarını azaltmayı deneyin.</div>' +
-      '</div>';
-    return;
+    return '<div class="url-too-long">Menünüz çok uzun, bu yöntemle QR oluşturulamıyor (' + url.length + ' / ' + MAX_URL + ' karakter). Yayınla seçeneğini kullanın.</div>';
   }
-
   var dense = url.length > 1200
-    ? '<div class="url-too-long" style="border-color:var(--accent);color:var(--accent);">Menü uzun olduğu için QR çok yoğun. Basılı kodu en az 5 cm yapın ve baskıdan önce telefonla deneyin.</div>' : '';
+    ? '<div class="url-too-long" style="border-color:var(--accent);color:var(--accent);">Menü uzun olduğu için QR çok yoğun. Yayınla seçeneği çok daha sade bir QR verir.</div>' : '';
+  return '<div id="qrcode-container"></div>' + dense +
+    '<div class="url-display" id="url-display"></div>' +
+    '<div class="qr-btns">' +
+      '<button class="btn-primary" id="copy-menu-btn" onclick="copyMenuUrl()">Linki Kopyala</button>' +
+      '<button class="btn-ghost" onclick="downloadQR()">QR İndir (baskı kalitesi)</button>' +
+    '</div>' +
+    '<p style="font-family:\'Space Mono\',monospace;font-size:11px;color:var(--text2);text-align:center;margin-top:12px;line-height:1.6;">' +
+      'Bu QR değişmez: menüyü düzenlersen yeni link/QR çıkar. Güncellenebilir QR için yukarıdan yayınla.</p>';
+}
 
-  section.innerHTML =
-    '<div class="qr-result">' +
-      '<div class="qr-result-title">— QR KOD & LİNK</div>' +
-      '<div id="qrcode-container"></div>' + dense +
-      '<div class="url-display" id="url-display"></div>' +
-      '<div class="qr-btns">' +
-        '<button class="btn-primary" id="copy-menu-btn" onclick="copyMenuUrl()">Linki Kopyala</button>' +
-        '<button class="btn-ghost" onclick="downloadQR()">QR İndir (baskı kalitesi)</button>' +
-      '</div>' +
-      '<p style="font-family:\'Space Mono\',monospace;font-size:11px;color:var(--text2);text-align:center;margin-top:12px;line-height:1.6;">' +
-        '<a href="' + esc(url) + '" target="_blank" rel="noopener" style="color:var(--accent);">Menüyü müşteri gözüyle aç ↗</a><br>' +
-        'QR kodu bastırın, masaya koyun. Müşteri okutunca yalnızca menüyü görür.</p>' +
-    '</div>';
-  document.getElementById('url-display').textContent = url;
-
-  new QRCode(document.getElementById('qrcode-container'), {
+function drawQR(url) {
+  var box = document.getElementById('qrcode-container');
+  if (!box || url.length > MAX_URL) return;
+  new QRCode(box, {
     text: url, width: 200, height: 200,
     colorDark: '#000000', colorLight: '#ffffff',
     correctLevel: qrLevel(url.length)
   });
-
-  history.replaceState(null, '', '#e=' + buildHash());
+  var disp = document.getElementById('url-display');
+  if (disp) disp.textContent = url;
 }
+
+function renderQR() {
+  var section = document.getElementById('qr-section');
+
+  if (!cloud) {
+    var url = buildMenuUrl();
+    section.innerHTML =
+      '<div class="qr-result">' +
+        '<div class="qr-result-title">— SABİT QR (ÖNERİLEN)</div>' +
+        '<p style="font-family:\'Space Mono\',monospace;font-size:12px;color:var(--text2);line-height:1.7;margin-bottom:14px;">' +
+          'Menünü yayınla: kısa bir link ve sade bir QR alırsın. Fiyat değiştirdiğinde basılı QR aynı kalır, menü güncellenir.</p>' +
+        '<div class="qr-btns"><button class="btn-primary" id="publish-btn" onclick="publishMenu()">Yayınla ve QR Oluştur</button></div>' +
+        '<div id="pub-msg" style="margin-top:10px;"></div>' +
+      '</div>' +
+      '<div class="qr-result" style="margin-top:16px;">' +
+        '<div class="qr-result-title">— YAYINLAMADAN: UZUN QR</div>' +
+        legacyBlock(url) +
+      '</div>';
+    drawQR(url);
+    history.replaceState(null, '', '#e=' + buildHash());
+    return;
+  }
+
+  var link = cloudUrl();
+  var dirty = pubKey() !== lastPublished;
+  var status = dirty
+    ? '<div class="url-too-long" style="border-color:var(--accent);color:var(--accent);margin-bottom:12px;">● Yayınlanmamış değişiklik var. Güncelle’ye basınca QR aynı kalır, menü yenilenir.</div>'
+    : '<p style="font-family:\'Space Mono\',monospace;font-size:12px;color:var(--text2);text-align:center;margin-bottom:12px;">✓ Yayında, güncel</p>';
+
+  section.innerHTML =
+    '<div class="qr-result">' +
+      '<div class="qr-result-title">— QR KOD & LİNK</div>' +
+      status +
+      '<div id="qrcode-container"></div>' +
+      '<div class="url-display" id="url-display"></div>' +
+      '<div class="qr-btns" style="margin-bottom:8px;">' +
+        '<button class="btn-primary" id="update-btn" onclick="updateMenu()">' + (dirty ? 'Değişiklikleri Yayınla' : 'Menüyü Güncelle') + '</button>' +
+      '</div>' +
+      '<div class="qr-btns">' +
+        '<button class="btn-ghost" id="copy-menu-btn" onclick="copyMenuUrl()">Linki Kopyala</button>' +
+        '<button class="btn-ghost" onclick="downloadQR()">QR İndir (baskı kalitesi)</button>' +
+      '</div>' +
+      '<div id="pub-msg" style="margin-top:10px;"></div>' +
+      '<p style="font-family:\'Space Mono\',monospace;font-size:11px;color:var(--text2);text-align:center;margin-top:12px;line-height:1.6;">' +
+        '<a href="' + esc(link) + '" target="_blank" rel="noopener" style="color:var(--accent);">Menüyü müşteri gözüyle aç ↗</a><br>' +
+        'QR kodu bir kez bastırın, masaya koyun. Fiyat değişince buradan güncelleyin, QR değişmez.</p>' +
+    '</div>' +
+    '<div class="qr-result" style="margin-top:16px;">' +
+      '<div class="qr-result-title">— GİZLİ DÜZENLEME LİNKİ</div>' +
+      '<p style="font-family:\'Space Mono\',monospace;font-size:12px;color:var(--text2);line-height:1.7;margin-bottom:12px;">' +
+        'Menüyü başka telefondan veya bilgisayardan düzenlemek için bu linki kaydet (notlarına, kendine mesaj at). Kaybedersen menüyü güncelleyemezsin. Kimseyle paylaşma.</p>' +
+      '<div class="url-display" id="edit-link-display"></div>' +
+      '<div class="qr-btns">' +
+        '<button class="btn-ghost" id="copy-edit-btn" onclick="copyEditLink()">Düzenleme Linkini Kopyala</button>' +
+        '<button class="btn-ghost" onclick="unpublishMenu()">Yayından Kaldır</button>' +
+      '</div>' +
+    '</div>';
+  document.getElementById('edit-link-display').textContent = editLinkUrl();
+  drawQR(link);
+  history.replaceState(null, '', window.location.pathname);
+}
+
+function setBusy(id, busy, label) {
+  var b = document.getElementById(id);
+  if (!b) return;
+  b.disabled = busy;
+  if (label) b.textContent = label;
+}
+function pubMsg(text, isErr) {
+  var el = document.getElementById('pub-msg');
+  if (!el) return;
+  el.innerHTML = text ? '<div class="url-too-long"' + (isErr ? '' : ' style="border-color:var(--accent);color:var(--accent);"') + '>' + esc(text) + '</div>' : '';
+}
+
+function publishMenu() {
+  state.bizName = document.getElementById('biz-name').value;
+  state.bizDesc = document.getElementById('biz-desc').value;
+  setBusy('publish-btn', true, 'Yayınlanıyor…');
+  api('POST', { data: dataObj(true) }).then(function(j) {
+    cloud = { code: j.code, secret: j.secret };
+    lastPublished = pubKey();
+    saveCloud();
+    renderQR();
+    pubMsg('Yayınlandı! QR’ı indirip bastırabilirsin. Düzenleme linkini de kaydetmeyi unutma.', false);
+  }).catch(function(e) {
+    setBusy('publish-btn', false, 'Yayınla ve QR Oluştur');
+    pubMsg(e.message || 'Yayınlanamadı, tekrar dene.', true);
+  });
+}
+window.publishMenu = publishMenu;
+
+function updateMenu() {
+  if (!cloud) return;
+  state.bizName = document.getElementById('biz-name').value;
+  state.bizDesc = document.getElementById('biz-desc').value;
+  setBusy('update-btn', true, 'Güncelleniyor…');
+  api('PUT', { code: cloud.code, secret: cloud.secret, data: dataObj(true) }).then(function() {
+    lastPublished = pubKey();
+    saveCloud();
+    renderQR();
+    pubMsg('Menü güncellendi. Aynı QR artık yeni menüyü gösteriyor.', false);
+  }).catch(function(e) {
+    setBusy('update-btn', false, 'Değişiklikleri Yayınla');
+    pubMsg(e.message || 'Güncellenemedi, tekrar dene.', true);
+  });
+}
+window.updateMenu = updateMenu;
+
+function unpublishMenu() {
+  if (!cloud) return;
+  if (!confirm('Menü yayından kalkacak: bastırdığın QR artık menü göstermeyecek. Bu geri alınamaz. Devam edilsin mi?')) return;
+  api('DELETE', { code: cloud.code, secret: cloud.secret }).then(function() {
+    cloud = null; lastPublished = '';
+    saveCloud();
+    renderQR();
+    pubMsg('Menü yayından kaldırıldı. Taslağın bu tarayıcıda duruyor.', false);
+  }).catch(function(e) {
+    pubMsg(e.message || 'Kaldırılamadı, tekrar dene.', true);
+  });
+}
+window.unpublishMenu = unpublishMenu;
+
+function copyEditLink() {
+  if (!cloud) return;
+  copyText(editLinkUrl()).then(function(ok) {
+    var b = document.getElementById('copy-edit-btn');
+    if (!b) return;
+    b.textContent = ok ? '✓ Kopyalandı!' : 'Kopyalanamadı, linke basılı tutun';
+    setTimeout(function() { b.textContent = 'Düzenleme Linkini Kopyala'; }, 2200);
+  });
+}
+window.copyEditLink = copyEditLink;
 
 function copyText(txt) {
   if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -748,7 +971,7 @@ function legacyCopy(txt) {
 }
 
 function copyMenuUrl() {
-  copyText(buildMenuUrl()).then(function(ok) {
+  copyText(qrUrl()).then(function(ok) {
     var b = document.getElementById('copy-menu-btn');
     if (!b) return;
     b.textContent = ok ? '✓ Kopyalandı!' : 'Kopyalanamadı, linke basılı tutun';
@@ -766,7 +989,7 @@ function fileSlug(name) {
 
 // Baskıya uygun: 1024 px QR + etrafında sessiz bölge (beyaz çerçeve)
 function downloadQR() {
-  var url = buildMenuUrl();
+  var url = qrUrl();
   if (url.length > MAX_URL) return;
   var holder = document.createElement('div');
   new QRCode(holder, {
@@ -816,13 +1039,14 @@ function switchTab(tab) {
 window.switchTab = switchTab;
 
 function resetAll() {
-  if (!confirm('Menüyü sıfırlamak istediğinizden emin misiniz?')) return;
+  if (!confirm(cloud ? 'Taslak sıfırlanacak ve bu tarayıcı yayındaki menüyle bağını kaybedecek. Yayındaki menü silinmez, ama düzenleme linkini kaydetmediysen ona bir daha erişemezsin. Devam edilsin mi?' : 'Menüyü sıfırlamak istediğinizden emin misiniz?')) return;
   state = { bizName: '', bizDesc: '', theme: 'a', accent: ACCENTS[0], categories: [] };
   catIdCounter = 0;
   itemIdCounter = 0;
   document.getElementById('biz-name').value = '';
   document.getElementById('biz-desc').value = '';
   try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+  cloud = null; lastPublished = ''; saveCloud();
   addCategory('Yeni Kategori');
   renderLook();
   history.replaceState(null, '', window.location.pathname);

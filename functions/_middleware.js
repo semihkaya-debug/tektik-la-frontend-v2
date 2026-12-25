@@ -12,7 +12,7 @@ const RESERVED = new Set([
   'functions', 'gerisayim', 'gorsel', 'gradient',
   'hashtag', 'hesap', 'home', 'iletisim', 'index',
   'json', 'kelime', 'kosullar', 'login', 'logout', 'lorem', 'markdown',
-  'metin', 'password', 'pomodoro', 'profile', 'qr', 'r', 'register',
+  'm', 'metin', 'password', 'pomodoro', 'profile', 'qr', 'r', 'register',
   'regex', 'renk', 'renk-tonu', 'saat', 'settings', 'sifre',
   'signup', 'static', 'tarih', 'turkce', 'www', 'yuzde', 'barkod', 'gizlilik', 'kvkk', 'iade', 'sozlesme',
   'destek', 'yardim', 'hakkimizda', 'about', 'contact', 'help', 'support',

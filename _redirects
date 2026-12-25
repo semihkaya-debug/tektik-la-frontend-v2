@@ -127,6 +127,8 @@
 /blog/uyumlu-renk-paleti-olusturma   /blog/uyumlu-renk-paleti-olusturma/index.html   200
 /ip   /ip/index.html   200
 /qr-menu   /qr-menu/index.html   200
+/m/*       /qr-menu/index.html   200
+/m         /qr-menu              301
 
 # ---- DK 2026 (Dünya Kupası maç takvimi) ----
 /dk2026   /dk2026/index.html   200
