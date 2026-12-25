@@ -32,6 +32,9 @@
   "description": "Ücretsiz online KDV hesaplama aracı. KDV dahil/hariç, tevkifatlı hesaplama."
 }
 </script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "KDV oranları neye göre belirlenir?", "acceptedAnswer": {"@type": "Answer", "text": "KDV oranları ürün/hizmet kategorisine göre Hazine ve Maliye Bakanlığı tarafından belirlenir. Temel gıda ürünleri %1, bazı kıyafet ve gıda dışı ürünler %10, çoğu mal ve hizmet %20 KDV'ye tabidir."}}, {"@type": "Question", "name": "Tevkifat ne demek?", "acceptedAnswer": {"@type": "Answer", "text": "Tevkifat, alıcının (genelde kurumlar) satıcıya ödemesi gereken KDV'nin bir kısmını satıcıya ödemeyip doğrudan vergi dairesine yatırması anlamına gelir. Örneğin 9/10 tevkifatta KDV'nin 10'da 9'u alıcı tarafından vergi dairesine, 10'da 1'i satıcıya ödenir."}}, {"@type": "Question", "name": "KDV tutarı nasıl hesaplanır?", "acceptedAnswer": {"@type": "Answer", "text": "KDV hariç tutar × (KDV oranı / 100) = KDV tutarı. Örneğin 1.000 ₺ × (20/100) = 200 ₺ KDV. Bu durumda KDV dahil toplam tutar 1.200 ₺ olur."}}, {"@type": "Question", "name": "KDV dahil tutardan KDV nasıl çıkarılır?", "acceptedAnswer": {"@type": "Answer", "text": "KDV dahil tutarı (1 + KDV oranı/100) sayısına bölersin. Örneğin 1.200 ₺ ÷ 1,20 = 1.000 ₺ (KDV hariç). KDV miktarı: 1.200 - 1.000 = 200 ₺."}}, {"@type": "Question", "name": "Bu araç güvenli mi?", "acceptedAnswer": {"@type": "Answer", "text": "Tüm hesaplama tarayıcında yapılır. Girdiğin tutarlar sunucumuza gönderilmez, kaydedilmez."}}]}
+</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-GFPX2NXXR8"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-GFPX2NXXR8");</script>
 <script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script","wb02k6uw73");</script>
@@ -175,7 +178,7 @@
 
       <div class="input-group">
         <label class="input-label" for="amount" id="lbl-amount">Tutar (₺)</label>
-        <input type="number" class="num-input" id="amount" placeholder="0,00" step="0.01" min="0" inputmode="decimal">
+        <input type="number" class="num-input" id="amount" placeholder="0,00" step="0.01" min="0" inputmode="decimal" onkeydown="if(event.key==='-'||event.key==='e'||event.key==='E')event.preventDefault()">
       </div>
 
       <div class="input-group">
@@ -207,6 +210,7 @@
           <button class="tev-btn" data-tev="5/10" onclick="setTevkifat('5/10')">5/10</button>
           <button class="tev-btn" data-tev="7/10" onclick="setTevkifat('7/10')">7/10</button>
           <button class="tev-btn active" data-tev="9/10" onclick="setTevkifat('9/10')">9/10</button>
+          <button class="tev-btn" data-tev="10/10" onclick="setTevkifat('10/10')">10/10</button>
         </div>
       </div>
 
@@ -215,35 +219,42 @@
           <span class="result-label" id="res-label-1">KDV Hariç</span>
           <div>
             <span class="result-value" id="res-net">0,00 ₺</span>
-            <button class="copy-row-btn" onclick="copyVal('res-net', this)">KOPYA</button>
+            <button class="copy-row-btn" onclick="copyVal('res-net', this)" data-i18n-copy>KOPYA</button>
           </div>
         </div>
         <div class="result-row">
           <span class="result-label" id="res-label-2">KDV Tutarı</span>
           <div>
             <span class="result-value" id="res-kdv">0,00 ₺</span>
-            <button class="copy-row-btn" onclick="copyVal('res-kdv', this)">KOPYA</button>
+            <button class="copy-row-btn" onclick="copyVal('res-kdv', this)" data-i18n-copy>KOPYA</button>
           </div>
         </div>
         <div class="result-row tev-row" id="row-tevkifat-payable" style="display:none;">
           <span class="result-label" id="res-label-3">Tevkif Edilen</span>
           <div>
             <span class="result-value" id="res-tev-amount">0,00 ₺</span>
-            <button class="copy-row-btn" onclick="copyVal('res-tev-amount', this)">KOPYA</button>
+            <button class="copy-row-btn" onclick="copyVal('res-tev-amount', this)" data-i18n-copy>KOPYA</button>
           </div>
         </div>
         <div class="result-row tev-row" id="row-tevkifat-remain" style="display:none;">
           <span class="result-label" id="res-label-4">Müşteriden Alınacak KDV</span>
           <div>
             <span class="result-value" id="res-tev-remain">0,00 ₺</span>
-            <button class="copy-row-btn" onclick="copyVal('res-tev-remain', this)">KOPYA</button>
+            <button class="copy-row-btn" onclick="copyVal('res-tev-remain', this)" data-i18n-copy>KOPYA</button>
+          </div>
+        </div>
+        <div class="result-row tev-row" id="row-tevkifat-collect" style="display:none;">
+          <span class="result-label" id="res-label-6">Müşteriden Tahsil Edilecek Toplam</span>
+          <div>
+            <span class="result-value" id="res-tev-collect">0,00 ₺</span>
+            <button class="copy-row-btn" onclick="copyVal('res-tev-collect', this)" data-i18n-copy>KOPYA</button>
           </div>
         </div>
         <div class="result-row highlight">
           <span class="result-label" id="res-label-5">KDV Dahil Toplam</span>
           <div>
             <span class="result-value" id="res-total">0,00 ₺</span>
-            <button class="copy-row-btn" onclick="copyVal('res-total', this)">KOPYA</button>
+            <button class="copy-row-btn" onclick="copyVal('res-total', this)" data-i18n-copy>KOPYA</button>
           </div>
         </div>
       </div>
@@ -264,7 +275,7 @@
       </div>
       <div class="faq-item">
         <div class="faq-q" id="faq-q2">Tevkifat ne demek?</div>
-        <div class="faq-a" id="faq-a2">Tevkifat, alıcının (genelde kurumlar) satıcıya ödemesi gereken KDV'nin bir kısmını ödememekle, doğrudan vergi dairesine yatırması anlamına gelir. Serbest meslek erbabı (SMM), inşaat, danışmanlık gibi alanlarda yaygındır. Örneğin 9/10 tevkifatta KDV'nin 9'da 9'u alıcı tarafından vergi dairesine, 1/10'u satıcıya ödenir.</div>
+        <div class="faq-a" id="faq-a2">Tevkifat, alıcının (genelde kurumlar) satıcıya ödemesi gereken KDV'nin bir kısmını ödememekle, doğrudan vergi dairesine yatırması anlamına gelir. Serbest meslek erbabı (SMM), inşaat, danışmanlık gibi alanlarda yaygındır. Örneğin 9/10 tevkifatta KDV'nin 10'da 9'u alıcı tarafından vergi dairesine, 10'da 1'i satıcıya ödenir.</div>
       </div>
       <div class="faq-item">
         <div class="faq-q" id="faq-q3">KDV tutarı nasıl hesaplanır?</div>
@@ -283,8 +294,8 @@
 
   <div class="share-bar">
     <span class="share-label" id="lbl-share">Paylaş</span>
-    <a class="share-btn" href="https://twitter.com/intent/tweet?text=Ücretsiz KDV hesaplama — tektik.la%0A%0Ahttps%3A%2F%2Ftektik.la%2Fkdv&via=tektik_la" target="_blank" rel="noopener">𝕏 Twitter</a>
-    <a class="share-btn" href="https://wa.me/?text=Ücretsiz KDV hesaplama aracı — tektik.la%0Ahttps%3A%2F%2Ftektik.la%2Fkdv" target="_blank" rel="noopener">WhatsApp</a>
+    <a class="share-btn" href="https://twitter.com/intent/tweet?text=%C3%9Ccretsiz%20KDV%20hesaplama%20%E2%80%94%20tektik.la%0A%0Ahttps%3A%2F%2Ftektik.la%2Fkdv&via=tektik_la" target="_blank" rel="noopener">𝕏 Twitter</a>
+    <a class="share-btn" href="https://wa.me/?text=%C3%9Cretsiz%20KDV%20hesaplama%20arac%C4%B1%20%E2%80%94%20tektik.la%0Ahttps%3A%2F%2Ftektik.la%2Fkdv" target="_blank" rel="noopener">WhatsApp</a>
     <button class="share-btn" onclick="copyShare(this)">🔗 Linki Kopyala</button>
   </div>
 
@@ -325,6 +336,7 @@ const tx = {
     'res-label-3': 'Tevkif Edilen',
     'res-label-4': 'Müşteriden Alınacak KDV',
     'res-label-5': 'KDV Dahil Toplam',
+    'res-label-6': 'Müşteriden Tahsil Edilecek Toplam',
     'seo-h2': 'KDV Hesaplama <em>Nedir?</em>',
     'seo-h3': 'Sıkça Sorulan <em>Sorular</em>',
     'lbl-share': 'Paylaş',
@@ -351,6 +363,7 @@ const tx = {
     'res-label-3': 'Withheld',
     'res-label-4': 'VAT to Collect',
     'res-label-5': 'Gross (Incl. VAT)',
+    'res-label-6': 'Total to Collect from Customer',
     'seo-h2': 'What is <em>VAT?</em>',
     'seo-h3': 'Frequently Asked <em>Questions</em>',
     'lbl-share': 'Share',
@@ -359,6 +372,32 @@ const tx = {
   }
 };
 
+// SEO / SSS metinleri (TR varsayılan sayfadan alınır, EN buradan)
+const seoTR = {};
+const seoEN = {
+  'seo-p1': '<strong>Value Added Tax (VAT, "KDV")</strong> is a consumption tax added to sales of goods and services in Turkey. The current rates are <strong>1%, 10% and 20%</strong>: 1% for basic necessities such as staple food, 10% for some non-food items, and the <strong>20%</strong> standard rate for most goods and services.',
+  'seo-p2': 'With tektik.la\'s <strong>free VAT calculator</strong> you can add VAT to any amount, strip VAT from a VAT-inclusive price, or see the seller\'s and buyer\'s shares in withholding (tevkifat) sales instantly.',
+  'seo-p3': '<strong>Adding VAT to a net amount:</strong> 100 ₺ × 1.20 = 120 ₺ (incl. VAT)<br><strong>Finding the net from a gross amount:</strong> 120 ₺ ÷ 1.20 = 100 ₺ (excl. VAT)',
+  'faq-q1': 'How are VAT rates determined?',
+  'faq-a1': 'VAT rates are set by the Turkish Ministry of Treasury and Finance by product/service category. Staple foods are taxed at 1%, some clothing and non-food items at 10%, and most goods and services at 20%.',
+  'faq-q2': 'What is withholding (tevkifat)?',
+  'faq-a2': 'Under withholding, the buyer (usually a company) does not pay part of the VAT to the seller and pays it directly to the tax office instead. For example, with 9/10 withholding, 9/10 of the VAT goes from the buyer to the tax office and 1/10 to the seller.',
+  'faq-q3': 'How is the VAT amount calculated?',
+  'faq-a3': 'Net amount × (VAT rate / 100) = VAT amount. For example 1,000 ₺ × (20/100) = 200 ₺ VAT, so the total including VAT is 1,200 ₺.',
+  'faq-q4': 'How do I remove VAT from a VAT-inclusive amount?',
+  'faq-a4': 'Divide the VAT-inclusive amount by (1 + VAT rate/100). For example 1,200 ₺ ÷ 1.20 = 1,000 ₺ (excl. VAT). The VAT is 1,200 - 1,000 = 200 ₺.',
+  'faq-q5': 'Is this tool safe?',
+  'faq-a5': 'All calculations run in your browser. The amounts you enter are never sent to our servers or stored. tektik.la needs no signup and has no ads.'
+};
+function applySeo(lang) {
+  Object.keys(seoEN).forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (!(id in seoTR)) seoTR[id] = el.innerHTML;
+    el.innerHTML = lang === 'en' ? seoEN[id] : seoTR[id];
+  });
+}
+
 function setLang(lang) {
   document.documentElement.setAttribute('lang', lang);
   localStorage.setItem('tektik-lang', lang);
@@ -366,7 +405,7 @@ function setLang(lang) {
   document.getElementById('lang-en').classList.toggle('active', lang === 'en');
   const t = tx[lang];
   // Update text
-  ['hero-tag','lbl-mode','tab-add','tab-sub','lbl-amount','lbl-rate','custom-rate-label','lbl-tevkifat','lbl-tevkifat-help','lbl-tevkifat-rate','res-label-2','res-label-3','res-label-4','res-label-5','lbl-share'].forEach(id => {
+  ['hero-tag','lbl-mode','tab-add','tab-sub','lbl-amount','lbl-rate','custom-rate-label','lbl-tevkifat','lbl-tevkifat-help','lbl-tevkifat-rate','res-label-2','res-label-3','res-label-4','res-label-5','res-label-6','lbl-share'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.textContent = t[id];
   });
@@ -375,6 +414,8 @@ function setLang(lang) {
   document.getElementById('custom-rate-btn').textContent = t['custom-rate-btn'];
   document.getElementById('seo-h2').innerHTML = t['seo-h2'];
   document.getElementById('seo-h3').innerHTML = t['seo-h3'];
+  document.querySelectorAll('[data-i18n-copy]').forEach(b => { if (!b.classList.contains('copied')) b.textContent = t['copy']; });
+  applySeo(lang);
   document.getElementById('res-label-1').textContent = mode === 'add' ? t['res-label-1-add'] : t['res-label-1-sub'];
 }
 
@@ -429,40 +470,45 @@ function setTevkifat(t) {
 }
 
 // ====== CALCULATE ======
+// Tüm hesap kuruş (tam sayı) üzerinden yapılır; hariç + KDV = dahil her zaman tutar.
+let lastCalc = null;
 function calculate() {
-  const amountStr = document.getElementById('amount').value;
-  const amount = parseFloat(amountStr) || 0;
+  let amount = parseFloat(document.getElementById('amount').value);
+  if (!isFinite(amount) || amount < 0) amount = 0;
   let r = rate;
-  if (r === 'custom') {
-    r = parseFloat(document.getElementById('custom-rate-input').value) || 0;
-  }
-  if (r < 0) r = 0;
+  if (r === 'custom') r = parseFloat(document.getElementById('custom-rate-input').value);
+  if (!isFinite(r) || r < 0) r = 0;
+  if (r > 100) r = 100;
 
-  let net, kdv, total;
+  const cents = Math.round(amount * 100);
+  let netC, kdvC, totalC;
   if (mode === 'add') {
-    // KDV Hariç -> Dahil
-    net = amount;
-    kdv = amount * r / 100;
-    total = amount + kdv;
+    netC = cents;
+    kdvC = Math.round(netC * r / 100);
+    totalC = netC + kdvC;
   } else {
-    // KDV Dahil -> Hariç
-    total = amount;
-    net = amount / (1 + r / 100);
-    kdv = total - net;
+    totalC = cents;
+    netC = Math.round(totalC / (1 + r / 100));
+    kdvC = totalC - netC;
   }
 
-  document.getElementById('res-net').textContent = fmtTL(net);
-  document.getElementById('res-kdv').textContent = fmtTL(kdv);
-  document.getElementById('res-total').textContent = fmtTL(total);
+  const show = (id, c) => {
+    const el = document.getElementById(id);
+    el.textContent = fmtTL(c / 100);
+    el.dataset.raw = fmtPlain(c / 100);
+  };
+  show('res-net', netC);
+  show('res-kdv', kdvC);
+  show('res-total', totalC);
 
   if (tevkifatOn) {
-    // Tevkifat oranını parse et: "9/10" -> 0.9
     const parts = tevkifat.split('/');
     const tevRatio = parts.length === 2 ? parseFloat(parts[0]) / parseFloat(parts[1]) : 0;
-    const withheld = kdv * tevRatio;
-    const remainingKdv = kdv - withheld;
-    document.getElementById('res-tev-amount').textContent = fmtTL(withheld);
-    document.getElementById('res-tev-remain').textContent = fmtTL(remainingKdv);
+    const withheldC = Math.round(kdvC * tevRatio);
+    const remainC = kdvC - withheldC;
+    show('res-tev-amount', withheldC);
+    show('res-tev-remain', remainC);
+    show('res-tev-collect', netC + remainC);
   }
 }
 
@@ -470,15 +516,29 @@ function fmtTL(n) {
   if (!isFinite(n)) n = 0;
   return n.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
 }
+// Muhasebe programına yapıştırmak için: binlik ayraç yok, ondalık virgül, simge yok
+function fmtPlain(n) {
+  if (!isFinite(n)) n = 0;
+  return n.toFixed(2).replace('.', ',');
+}
 
 function copyVal(id, btn) {
-  const txt = document.getElementById(id).textContent;
-  navigator.clipboard.writeText(txt).then(() => {
+  const el = document.getElementById(id);
+  const txt = el.dataset.raw || el.textContent;
+  const done = () => {
     const orig = btn.textContent;
     btn.textContent = '✓';
     btn.classList.add('copied');
     setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1500);
-  });
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(done).catch(() => {});
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) {}
+    document.body.removeChild(ta);
+  }
 }
 
 function copyShare(btn) {
