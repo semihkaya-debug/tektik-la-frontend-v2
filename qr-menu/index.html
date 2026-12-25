@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ücretsiz QR Menü Oluşturucu — Kafe & Restoran | tektik.la</title>
-<script>document.documentElement.setAttribute('data-theme', localStorage.getItem('tektik-theme') || 'dark');</script>
+<script>document.documentElement.setAttribute('data-theme', localStorage.getItem('tektik-theme') || 'dark');if(/^#m=/.test(location.hash))document.documentElement.classList.add('view-mode');</script>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <meta name="description" content="Kafe ve restoranınız için ücretsiz QR menü oluşturun. Üye olmak yok, veritabanı yok, reklam yok. Menünüz tamamen linkin içinde saklanır.">
 <meta name="keywords" content="qr menü oluşturucu, dijital menü, kafe menü qr kod, restoran dijital menü, ücretsiz qr menü, online menü oluştur">
@@ -299,6 +299,32 @@
   .item-row { grid-template-columns: 1fr 80px 36px; }
   .qr-btns { flex-direction: column; }
 }
+/* ---- MENÜ GÖRÜNÜMÜ (müşteri + önizleme) ---- */
+.mv{background:var(--mv-bg);color:var(--mv-text);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;}
+.mv-head{padding:30px 20px 18px;text-align:center;border-bottom:1px solid var(--mv-line);}
+.mv-biz{font-size:26px;font-weight:800;letter-spacing:-0.5px;line-height:1.2;word-break:break-word;}
+.mv-desc{font-size:13px;color:var(--mv-sub);margin-top:6px;line-height:1.5;word-break:break-word;}
+.mv-body{padding:6px 20px 22px;}
+.mv-cat{font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--mv-accent);margin:24px 0 4px;padding-bottom:6px;border-bottom:2px solid var(--mv-accent);}
+.mv-item{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:12px 0;border-bottom:1px solid var(--mv-line);font-size:15px;line-height:1.35;}
+.mv-item-name{word-break:break-word;}
+.mv-price{font-weight:700;white-space:nowrap;flex-shrink:0;}
+.mv-empty{text-align:center;color:var(--mv-sub);font-size:13px;padding:24px 0;}
+.mv-foot{text-align:center;padding:16px 14px 26px;font-size:11px;color:var(--mv-sub);line-height:1.8;}
+.mv-foot a{color:var(--mv-accent);text-decoration:none;font-weight:600;}
+.preview-phone.mv{background:var(--mv-bg);border-color:var(--mv-line);}
+#menu-view{display:none;}
+html.view-mode #menu-view{display:block;}
+html.view-mode body>header,html.view-mode body>main,html.view-mode body>footer,html.view-mode .grid-bg{display:none !important;}
+html.view-mode body{padding:0;margin:0;}
+.mv-page{max-width:560px;margin:0 auto;min-height:100vh;}
+/* görünüm seçici */
+.look-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.look-btn{background:transparent;border:1px solid var(--border);border-radius:8px;color:var(--text2);font-family:'Space Mono',monospace;font-size:12px;padding:8px 14px;cursor:pointer;}
+.look-btn.active{border-color:var(--accent);color:var(--accent);}
+.swatch{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;box-shadow:0 0 0 1px var(--border);}
+.swatch.active{border-color:var(--bg);box-shadow:0 0 0 2px var(--accent);}
+
 </style>
 
 <script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script","wb02k6uw73");</script>
@@ -310,6 +336,7 @@
 </script>
 </head>
 <body>
+<div id="menu-view"></div>
 <div class="grid-bg"></div>
 
 <header>
@@ -336,7 +363,7 @@
   <!-- DÜZENLEME EKRANI -->
   <div id="screen-edit">
     <div class="notice-box">
-      <strong>Verileriniz sunucularımıza gitmez.</strong> Menünüz tamamen oluşturulan linkin içinde saklanır. Link değişmediği sürece menünüz kalıcıdır.
+      <strong>Verileriniz sunucularımıza gitmez.</strong> Menünüz tamamen oluşturulan linkin içinde saklanır. Taslağınız bu tarayıcıda otomatik kaydedilir. Menüyü değiştirirseniz yeni bir link ve QR oluşur; eski QR eski menüyü göstermeye devam eder.
     </div>
 
     <div class="tool-card" style="margin-bottom:16px;">
@@ -348,6 +375,14 @@
         <div>
           <label class="field-label">Kısa açıklama <span style="opacity:0.5">(opsiyonel)</span></label>
           <input type="text" class="tool-input" id="biz-desc" placeholder="Adres, slogan, telefon vb." maxlength="100" oninput="onDataChange()" />
+        </div>
+        <div>
+          <label class="field-label">Görünüm</label>
+          <div class="look-row">
+            <button type="button" class="look-btn" id="theme-a" onclick="setTheme('a')">☀ Açık</button>
+            <button type="button" class="look-btn" id="theme-k" onclick="setTheme('k')">● Koyu</button>
+            <span id="swatches" style="display:flex;gap:8px;margin-left:6px;"></span>
+          </div>
         </div>
       </div>
     </div>
@@ -384,52 +419,108 @@
 <script>
 (function() {
 
-var state = {
-  bizName: '',
-  bizDesc: '',
-  categories: []
+var THEMES = {
+  a: { bg: '#fffdf8', text: '#1b1b1b', sub: '#6b6f76', line: '#ece6da' },
+  k: { bg: '#15171a', text: '#f1f3f5', sub: '#9aa0a6', line: '#2b2f35' }
 };
+var ACCENTS = ['#e8590c', '#2f9e44', '#1971c2', '#c2255c', '#6741d9', '#0b7285'];
+var DRAFT_KEY = 'tektik-qrmenu-draft';
+var MAX_URL = 2953;      // QR (L seviyesi) üst sınırı
+var state = { bizName: '', bizDesc: '', theme: 'a', accent: ACCENTS[0], categories: [] };
+var catIdCounter = 0, itemIdCounter = 0;
+var viewData = '';
 
-var catIdCounter = 0;
-var itemIdCounter = 0;
+/* ---------- Kodlama (UTF-8 → base64url) ---------- */
+function b64e(obj) {
+  var bytes = new TextEncoder().encode(JSON.stringify(obj));
+  var bin = '';
+  for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function b64d(str) {
+  str = str.replace(/-/g, '+').replace(/_/g, '/');
+  while (str.length % 4) str += '=';
+  var bin = atob(str), bytes = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+function clip(v, max) { return String(v == null ? '' : v).slice(0, max); }
+
+function dataObj(compact) {
+  var cats = state.categories.map(function(cat) {
+    var items = cat.items.filter(function(i) { return !compact || i.name; })
+      .map(function(i) { return { n: i.name, p: i.price }; });
+    return { n: cat.name, i: items };
+  }).filter(function(c) { return !compact || c.i.length; });
+  return { v: 1, n: state.bizName, d: state.bizDesc, t: state.theme, a: state.accent, c: cats };
+}
+function buildHash() { return b64e(dataObj(true)); }
+function buildMenuUrl() { return window.location.origin + '/qr-menu#m=' + buildHash(); }
+
+function loadFrom(p) {
+  if (!p || typeof p !== 'object' || typeof p.n !== 'string') return false;
+  state.bizName = clip(p.n, 60);
+  state.bizDesc = clip(p.d, 100);
+  state.theme = p.t === 'k' ? 'k' : 'a';
+  state.accent = /^#[0-9a-f]{6}$/i.test(p.a || '') ? p.a : ACCENTS[0];
+  catIdCounter = 0; itemIdCounter = 0;
+  state.categories = (Array.isArray(p.c) ? p.c : []).slice(0, 60).map(function(cat) {
+    return {
+      id: ++catIdCounter,
+      name: clip(cat && cat.n, 60),
+      items: (Array.isArray(cat && cat.i) ? cat.i : []).slice(0, 300).map(function(item) {
+        return { id: ++itemIdCounter, name: clip(item && item.n, 80), price: clip(item && item.p, 30) };
+      })
+    };
+  });
+  return true;
+}
+
+function saveDraft() {
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify(dataObj(false))); } catch (e) {}
+}
+
+/* ---------- Başlangıç ---------- */
+function applyToEditor() {
+  document.getElementById('biz-name').value = state.bizName;
+  document.getElementById('biz-desc').value = state.bizDesc;
+  renderCategories();
+  renderLook();
+}
 
 function init() {
-  // URL hash'ten yükle
-  if (window.location.hash && window.location.hash.length > 1) {
+  var m = /^#([me])=([\w-]+)$/.exec(window.location.hash);
+  if (m) {
     try {
-      var decoded = decodeURIComponent(window.location.hash.slice(1));
-      var parsed = JSON.parse(atob(decoded));
-      if (parsed && parsed.n !== undefined) {
-        state.bizName = parsed.n || '';
-        state.bizDesc = parsed.d || '';
-        state.categories = (parsed.c || []).map(function(cat) {
-          return {
-            id: ++catIdCounter,
-            name: cat.n || '',
-            items: (cat.i || []).map(function(item) {
-              return { id: ++itemIdCounter, name: item.n || '', price: item.p || '' };
-            })
-          };
-        });
-        document.getElementById('biz-name').value = state.bizName;
-        document.getElementById('biz-desc').value = state.bizDesc;
-        renderCategories();
-        return;
+      if (loadFrom(b64d(m[2]))) {
+        if (m[1] === 'm') { viewData = m[2]; showViewer(); return 'view'; }
+        applyToEditor();
+        return 'edit';
       }
-    } catch(e) {}
+    } catch (e) {}
+    if (m[1] === 'm') { showViewerError(); return 'view'; }
+  } else if (/^#m=/.test(window.location.hash)) {
+    showViewerError(); return 'view';
   }
-  // Varsayılan başlangıç
+  try {
+    var draft = localStorage.getItem(DRAFT_KEY);
+    if (draft && loadFrom(JSON.parse(draft)) && state.categories.length) { applyToEditor(); return 'draft'; }
+  } catch (e) {}
+  state = { bizName: '', bizDesc: '', theme: 'a', accent: ACCENTS[0], categories: [] };
+  catIdCounter = 0; itemIdCounter = 0;
   addCategory('Sıcak İçecekler');
   addItem(state.categories[0].id, 'Türk Kahvesi', '40 ₺');
   addItem(state.categories[0].id, 'Latte', '65 ₺');
   addCategory('Yiyecekler');
   addItem(state.categories[1].id, 'Tost', '80 ₺');
+  renderLook();
+  return 'new';
 }
 
+/* ---------- Düzenleme ---------- */
 function addCategory(name) {
-  var cat = { id: ++catIdCounter, name: name || '', items: [] };
-  state.categories.push(cat);
-  renderCategories();
+  state.categories.push({ id: ++catIdCounter, name: name || '', items: [] });
+  renderCategories(); saveDraft();
 }
 window.addCategory = addCategory;
 
@@ -437,12 +528,13 @@ function addItem(catId, name, price) {
   var cat = state.categories.find(function(c) { return c.id === catId; });
   if (!cat) return;
   cat.items.push({ id: ++itemIdCounter, name: name || '', price: price || '' });
-  renderCategories();
+  renderCategories(); saveDraft();
 }
+window.addItem = addItem;
 
 function delCategory(catId) {
   state.categories = state.categories.filter(function(c) { return c.id !== catId; });
-  renderCategories();
+  renderCategories(); saveDraft();
 }
 window.delCategory = delCategory;
 
@@ -450,7 +542,7 @@ function delItem(catId, itemId) {
   var cat = state.categories.find(function(c) { return c.id === catId; });
   if (!cat) return;
   cat.items = cat.items.filter(function(i) { return i.id !== itemId; });
-  renderCategories();
+  renderCategories(); saveDraft();
 }
 window.delItem = delItem;
 
@@ -463,9 +555,9 @@ function renderCategories() {
     block.className = 'category-block';
     var itemsHtml = cat.items.map(function(item) {
       return '<div class="item-row">' +
-        '<input class="item-input" type="text" placeholder="Ürün adı" value="' + esc(item.name) + '" ' +
+        '<input class="item-input" type="text" placeholder="Ürün adı" maxlength="80" value="' + esc(item.name) + '" ' +
           'oninput="updateItem(' + cat.id + ',' + item.id + ',\'name\',this.value)" />' +
-        '<input class="item-input" type="text" placeholder="Fiyat" value="' + esc(item.price) + '" ' +
+        '<input class="item-input" type="text" placeholder="Fiyat" maxlength="30" value="' + esc(item.price) + '" ' +
           'oninput="updateItem(' + cat.id + ',' + item.id + ',\'price\',this.value)" />' +
         '<button class="del-btn" onclick="delItem(' + cat.id + ',' + item.id + ')" aria-label="Sil">×</button>' +
         '</div>';
@@ -473,7 +565,7 @@ function renderCategories() {
 
     block.innerHTML =
       '<div class="cat-header">' +
-        '<input class="cat-name-input" type="text" placeholder="Kategori adı" value="' + esc(cat.name) + '" ' +
+        '<input class="cat-name-input" type="text" placeholder="Kategori adı" maxlength="60" value="' + esc(cat.name) + '" ' +
           'oninput="updateCat(' + cat.id + ',this.value)" />' +
         '<button class="del-btn" onclick="delCategory(' + cat.id + ')" aria-label="Kategoriyi sil">×</button>' +
       '</div>' +
@@ -485,7 +577,7 @@ function renderCategories() {
 
 function updateCat(catId, val) {
   var cat = state.categories.find(function(c) { return c.id === catId; });
-  if (cat) cat.name = val;
+  if (cat) { cat.name = val; saveDraft(); }
 }
 window.updateCat = updateCat;
 
@@ -493,124 +585,215 @@ function updateItem(catId, itemId, field, val) {
   var cat = state.categories.find(function(c) { return c.id === catId; });
   if (!cat) return;
   var item = cat.items.find(function(i) { return i.id === itemId; });
-  if (item) item[field] = val;
+  if (item) { item[field] = val; saveDraft(); }
 }
 window.updateItem = updateItem;
 
 function onDataChange() {
   state.bizName = document.getElementById('biz-name').value;
   state.bizDesc = document.getElementById('biz-desc').value;
+  saveDraft();
 }
 window.onDataChange = onDataChange;
 
-function buildHash() {
-  var data = {
-    n: state.bizName,
-    d: state.bizDesc,
-    c: state.categories.map(function(cat) {
-      return {
-        n: cat.name,
-        i: cat.items.map(function(item) {
-          return { n: item.name, p: item.price };
-        })
-      };
-    })
-  };
-  return btoa(encodeURIComponent(JSON.stringify(data)));
+function renderLook() {
+  document.getElementById('theme-a').classList.toggle('active', state.theme === 'a');
+  document.getElementById('theme-k').classList.toggle('active', state.theme === 'k');
+  var box = document.getElementById('swatches');
+  box.innerHTML = '';
+  ACCENTS.forEach(function(c) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'swatch' + (c === state.accent ? ' active' : '');
+    b.style.background = c;
+    b.setAttribute('aria-label', 'Vurgu rengi ' + c);
+    b.onclick = function() { setAccent(c); };
+    box.appendChild(b);
+  });
+}
+function setTheme(t) { state.theme = t; renderLook(); saveDraft(); }
+function setAccent(c) { state.accent = c; renderLook(); saveDraft(); }
+window.setTheme = setTheme;
+window.setAccent = setAccent;
+
+/* ---------- Menü görünümü ---------- */
+function themeStyle() {
+  var t = THEMES[state.theme] || THEMES.a;
+  return '--mv-bg:' + t.bg + ';--mv-text:' + t.text + ';--mv-sub:' + t.sub + ';--mv-line:' + t.line + ';--mv-accent:' + state.accent + ';';
 }
 
-function buildMenuUrl() {
-  return window.location.origin + '/qr-menu#' + buildHash();
+function menuInner(viewer) {
+  var cats = state.categories.map(function(cat) {
+    var items = cat.items.filter(function(i) { return i.name; }).map(function(item) {
+      return '<div class="mv-item"><span class="mv-item-name">' + esc(item.name) + '</span>' +
+        (item.price ? '<span class="mv-price">' + esc(item.price) + '</span>' : '') + '</div>';
+    }).join('');
+    if (!items) return '';
+    return (cat.name ? '<div class="mv-cat">' + esc(cat.name) + '</div>' : '') + items;
+  }).join('');
+
+  var foot = '<div class="mv-foot">' +
+    '<a href="https://tektik.la/qr-menu" target="_blank" rel="noopener">tektik.la ile ücretsiz oluşturuldu</a>' +
+    (viewer ? '<br><a href="#" onclick="return editFromView()" style="font-weight:400;">✏️ Menüyü düzenle</a>' : '') +
+    '</div>';
+
+  return '<div class="mv-head"><div class="mv-biz">' + esc(state.bizName || 'İşletme Adı') + '</div>' +
+    (state.bizDesc ? '<div class="mv-desc">' + esc(state.bizDesc) + '</div>' : '') + '</div>' +
+    '<div class="mv-body">' + (cats || '<p class="mv-empty">Henüz ürün eklenmedi.</p>') + '</div>' + foot;
 }
+
+function showViewer() {
+  var t = THEMES[state.theme] || THEMES.a;
+  var v = document.getElementById('menu-view');
+  v.className = 'mv';
+  v.setAttribute('style', themeStyle());
+  v.innerHTML = '<div class="mv-page">' + menuInner(true) + '</div>';
+  document.documentElement.classList.add('view-mode');
+  document.documentElement.style.background = t.bg;
+  document.body.style.background = t.bg;
+  document.body.style.color = t.text;
+  document.title = (state.bizName || 'Menü') + ' — Menü';
+  var meta = document.querySelector('meta[name="theme-color"]');
+  if (!meta) { meta = document.createElement('meta'); meta.name = 'theme-color'; document.head.appendChild(meta); }
+  meta.content = t.bg;
+  var robots = document.createElement('meta'); robots.name = 'robots'; robots.content = 'noindex'; document.head.appendChild(robots);
+}
+
+function showViewerError() {
+  var v = document.getElementById('menu-view');
+  v.className = 'mv';
+  v.setAttribute('style', themeStyle());
+  v.innerHTML = '<div class="mv-page"><div class="mv-head"><div class="mv-biz">Menü açılamadı</div>' +
+    '<div class="mv-desc">Bu link eksik veya bozuk. Menü sahibinden QR kodu yeniden istemeyi dene.</div></div>' +
+    '<div class="mv-foot"><a href="/qr-menu">Kendi QR menünü oluştur</a></div></div>';
+  document.documentElement.classList.add('view-mode');
+  document.body.style.background = THEMES.a.bg;
+}
+
+function editFromView() {
+  history.replaceState(null, '', '#e=' + viewData);
+  location.reload();
+  return false;
+}
+window.editFromView = editFromView;
 
 function renderPreview() {
   state.bizName = document.getElementById('biz-name').value;
   state.bizDesc = document.getElementById('biz-desc').value;
-
   var preview = document.getElementById('menu-preview');
-  var catsHtml = state.categories.filter(function(c) { return c.name || c.items.length; }).map(function(cat) {
-    var itemsHtml = cat.items.filter(function(i) { return i.name; }).map(function(item) {
-      return '<div class="preview-item">' +
-        '<span class="preview-item-name">' + esc(item.name) + '</span>' +
-        '<span class="preview-item-price">' + esc(item.price) + '</span>' +
-        '</div>';
-    }).join('');
-    if (!itemsHtml) return '';
-    return '<div class="preview-cat-title">' + esc(cat.name) + '</div>' + itemsHtml;
-  }).join('');
-
-  preview.innerHTML =
-    '<div class="preview-header">' +
-      '<div class="preview-biz-name">' + esc(state.bizName || 'İşletme Adı') + '</div>' +
-      (state.bizDesc ? '<div class="preview-biz-desc">' + esc(state.bizDesc) + '</div>' : '') +
-    '</div>' +
-    '<div class="preview-body">' + (catsHtml || '<p style="font-family:\'Space Mono\',monospace;font-size:12px;color:var(--text2);text-align:center;padding:20px 0;">Henüz ürün eklenmedi.</p>') + '</div>' +
-    '<div class="preview-footer">tektik.la ile ücretsiz oluşturuldu</div>';
-
+  preview.className = 'preview-phone mv';
+  preview.setAttribute('style', themeStyle());
+  preview.innerHTML = menuInner(false);
   renderQR();
 }
+
+/* ---------- QR ---------- */
+function qrLevel(len) { return len <= 900 ? QRCode.CorrectLevel.M : QRCode.CorrectLevel.L; }
 
 function renderQR() {
   var url = buildMenuUrl();
   var section = document.getElementById('qr-section');
 
-  if (url.length > 2953) {
+  if (url.length > MAX_URL) {
     section.innerHTML =
       '<div class="qr-result">' +
         '<div class="qr-result-title">— QR KOD</div>' +
-        '<div class="url-too-long">Menünüz çok uzun, QR kod oluşturulamıyor. Ürün sayısını veya isim uzunluklarını azaltmayı deneyin.</div>' +
+        '<div class="url-too-long">Menünüz çok uzun, QR kod oluşturulamıyor (' + url.length + ' / ' + MAX_URL + ' karakter). Ürün sayısını veya isim uzunluklarını azaltmayı deneyin.</div>' +
       '</div>';
     return;
   }
 
+  var dense = url.length > 1200
+    ? '<div class="url-too-long" style="border-color:var(--accent);color:var(--accent);">Menü uzun olduğu için QR çok yoğun. Basılı kodu en az 5 cm yapın ve baskıdan önce telefonla deneyin.</div>' : '';
+
   section.innerHTML =
     '<div class="qr-result">' +
       '<div class="qr-result-title">— QR KOD & LİNK</div>' +
-      '<div id="qrcode-container"></div>' +
-      '<div class="url-display" id="url-display">' + url + '</div>' +
+      '<div id="qrcode-container"></div>' + dense +
+      '<div class="url-display" id="url-display"></div>' +
       '<div class="qr-btns">' +
-        '<button class="btn-primary" onclick="copyMenuUrl()">Linki Kopyala</button>' +
-        '<button class="btn-ghost" onclick="downloadQR()">QR İndir</button>' +
+        '<button class="btn-primary" id="copy-menu-btn" onclick="copyMenuUrl()">Linki Kopyala</button>' +
+        '<button class="btn-ghost" onclick="downloadQR()">QR İndir (baskı kalitesi)</button>' +
       '</div>' +
-      '<p style="font-family:\'Space Mono\',monospace;font-size:11px;color:var(--text2);text-align:center;margin-top:12px;line-height:1.6;">Bu link değişmediği sürece menünüz kalıcıdır.<br>QR kodu bastırın, masaya koyun, bitti.</p>' +
+      '<p style="font-family:\'Space Mono\',monospace;font-size:11px;color:var(--text2);text-align:center;margin-top:12px;line-height:1.6;">' +
+        '<a href="' + esc(url) + '" target="_blank" rel="noopener" style="color:var(--accent);">Menüyü müşteri gözüyle aç ↗</a><br>' +
+        'QR kodu bastırın, masaya koyun. Müşteri okutunca yalnızca menüyü görür.</p>' +
     '</div>';
+  document.getElementById('url-display').textContent = url;
 
-  var container = document.getElementById('qrcode-container');
-  new QRCode(container, {
-    text: url,
-    width: 200,
-    height: 200,
-    colorDark: '#000000',
-    colorLight: '#ffffff',
-    correctLevel: QRCode.CorrectLevel.M
+  new QRCode(document.getElementById('qrcode-container'), {
+    text: url, width: 200, height: 200,
+    colorDark: '#000000', colorLight: '#ffffff',
+    correctLevel: qrLevel(url.length)
   });
 
-  // URL'i hash'e yaz
-  history.replaceState(null, '', '#' + buildHash());
+  history.replaceState(null, '', '#e=' + buildHash());
+}
+
+function copyText(txt) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(txt).then(function() { return true; }).catch(function() { return legacyCopy(txt); });
+  }
+  return Promise.resolve(legacyCopy(txt));
+}
+function legacyCopy(txt) {
+  try {
+    var ta = document.createElement('textarea');
+    ta.value = txt; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, txt.length);
+    var ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch (e) { return false; }
 }
 
 function copyMenuUrl() {
-  var url = buildMenuUrl();
-  navigator.clipboard.writeText(url).then(function() {
-    var btns = document.querySelectorAll('.qr-btns .btn-primary');
-    btns.forEach(function(b) {
-      b.textContent = '✓ Kopyalandı!';
-      setTimeout(function() { b.textContent = 'Linki Kopyala'; }, 2000);
-    });
+  copyText(buildMenuUrl()).then(function(ok) {
+    var b = document.getElementById('copy-menu-btn');
+    if (!b) return;
+    b.textContent = ok ? '✓ Kopyalandı!' : 'Kopyalanamadı, linke basılı tutun';
+    setTimeout(function() { b.textContent = 'Linki Kopyala'; }, 2200);
   });
 }
 window.copyMenuUrl = copyMenuUrl;
 
+function fileSlug(name) {
+  var map = { 'ç':'c','ğ':'g','ı':'i','ö':'o','ş':'s','ü':'u','â':'a','î':'i','û':'u' };
+  var s = String(name || '').toLowerCase().replace(/[çğıöşüâîû]/g, function(c) { return map[c]; })
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+  return s || 'menu';
+}
+
+// Baskıya uygun: 1024 px QR + etrafında sessiz bölge (beyaz çerçeve)
 function downloadQR() {
-  var canvas = document.querySelector('#qrcode-container canvas');
-  if (!canvas) return;
-  var link = document.createElement('a');
-  link.download = (state.bizName || 'menu') + '-qr.png';
-  link.href = canvas.toDataURL('image/png');
-  link.click();
+  var url = buildMenuUrl();
+  if (url.length > MAX_URL) return;
+  var holder = document.createElement('div');
+  new QRCode(holder, {
+    text: url, width: 1024, height: 1024,
+    colorDark: '#000000', colorLight: '#ffffff',
+    correctLevel: qrLevel(url.length)
+  });
+  var src = holder.querySelector('canvas');
+  if (!src) return;
+  var margin = 96, out = document.createElement('canvas');
+  out.width = out.height = 1024 + margin * 2;
+  var ctx = out.getContext('2d');
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, out.width, out.height);
+  ctx.drawImage(src, margin, margin);
+  var name = fileSlug(state.bizName) + '-qr-menu.png';
+  out.toBlob(function(blob) {
+    if (!blob) return;
+    var u = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = u; a.download = name; a.style.display = 'none';
+    document.body.appendChild(a); a.click();
+    setTimeout(function() { document.body.removeChild(a); URL.revokeObjectURL(u); }, 4000);
+  }, 'image/png');
 }
 window.downloadQR = downloadQR;
 
+/* ---------- Sekmeler / sıfırla / yardımcılar ---------- */
 function switchTab(tab) {
   var editBtn = document.getElementById('tab-edit-btn');
   var previewBtn = document.getElementById('tab-preview-btn');
@@ -634,18 +817,20 @@ window.switchTab = switchTab;
 
 function resetAll() {
   if (!confirm('Menüyü sıfırlamak istediğinizden emin misiniz?')) return;
-  state = { bizName: '', bizDesc: '', categories: [] };
+  state = { bizName: '', bizDesc: '', theme: 'a', accent: ACCENTS[0], categories: [] };
   catIdCounter = 0;
   itemIdCounter = 0;
   document.getElementById('biz-name').value = '';
   document.getElementById('biz-desc').value = '';
+  try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
   addCategory('Yeni Kategori');
+  renderLook();
   history.replaceState(null, '', window.location.pathname);
 }
 window.resetAll = resetAll;
 
 function esc(str) {
-  return (str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+  return String(str == null ? '' : str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
 }
 
 function toggleTheme() {
@@ -655,17 +840,8 @@ function toggleTheme() {
 }
 window.toggleTheme = toggleTheme;
 
-window.addItem = function(catId, name, price) {
-  var cat = state.categories.find(function(c) { return c.id === catId; });
-  if (!cat) return;
-  cat.items.push({ id: ++itemIdCounter, name: name || '', price: price || '' });
-  renderCategories();
-};
-
-init();
-  if (window.location.hash && window.location.hash.length > 1) {
-    switchTab('preview');
-  }
+var mode = init();
+if (mode === 'edit') switchTab('preview');
 
 })();
 </script>
