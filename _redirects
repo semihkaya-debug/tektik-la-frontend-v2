@@ -14,6 +14,9 @@
 /password         /password/index.html        200
 /renk-tonu        /renk-tonu/index.html       200
 /gorsel-kirp      /gorsel                     301
+/gorsel-kirp/    /gorsel                     301
+/sifre.html       /sifre                      301
+/cekilis.html     /cekilis                    301
 /hesap            /hesap/index.html           200
 /base64           /base64/index.html          200
 /cekilis          /cekilis/index.html         200
