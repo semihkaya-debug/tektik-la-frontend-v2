@@ -104,6 +104,8 @@ footer a:hover{color:var(--accent);}
   .seo-faq-a{font-size:13px;color:var(--text2);line-height:1.7}
     .header-inner { max-width: 860px; margin: 0 auto; width: 100%; padding: 16px 40px; display: flex; align-items: center; justify-content: space-between; }
 </style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-GFPX2NXXR8"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-GFPX2NXXR8");</script>
 <script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script","wb02k6uw73");</script>
 </head>
 <body>
@@ -135,6 +137,8 @@ footer a:hover{color:var(--accent);}
   </div>
   <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp" multiple style="display:none" onchange="handleFiles(this.files)">
 
+  <div id="notice" style="display:none;margin-bottom:16px;padding:12px 14px;border:1px solid var(--warn,#f5a623);border-radius:10px;font-size:13px;line-height:1.5;color:var(--warn,#f5a623)"></div>
+
   <!-- AYARLAR -->
   <div class="card" id="settings-card" style="display:none">
     <div class="card-label">Sıkıştırma Ayarları</div>
@@ -142,6 +146,7 @@ footer a:hover{color:var(--accent);}
       <div class="setting-item">
         <div class="setting-label">Kalite <span class="setting-val" id="quality-val">80%</span></div>
         <input type="range" id="quality" min="10" max="100" value="80" oninput="document.getElementById('quality-val').textContent=this.value+'%'">
+        <div id="quality-note" style="display:none;font-size:11px;color:var(--text2);margin-top:6px">PNG kayıpsızdır, kalite ayarı etkilemez. Boyutu küçültmek için JPEG/WebP veya yeniden boyutlandırmayı kullan.</div>
       </div>
       <div class="setting-item">
         <div class="setting-label">Format</div>
@@ -202,7 +207,7 @@ footer a:hover{color:var(--accent);}
   <span class="share-label">Paylaş</span>
   <a class="share-btn x" href="https://twitter.com/intent/tweet?text=S%C4%B1n%C4%B1rs%C4%B1z%20%C3%BCcretsiz%20foto%C4%9Fraf%20s%C4%B1k%C4%B1%C5%9Ft%C4%B1r%C4%B1c%C4%B1%21%20TinyPNG%20alternati%C5%9Fi%20%40tektik_la&url=https%3A%2F%2Ftektik.la%2Ffoto" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.742l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg> Twitter</a>
   <a class="share-btn wa" href="https://wa.me/?text=S%C4%B1n%C4%B1rs%C4%B1z%20%C3%BCcretsiz%20foto%C4%9Fraf%20s%C4%B1k%C4%B1%C5%9Ft%C4%B1r%C4%B1c%C4%B1%3A%20https%3A%2F%2Ftektik.la%2Ffoto" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> WhatsApp</a>
-  <a class="share-btn tg" href="https://t.me/share/url?url=https://tektik.la/foto&text=Sınırsız ücretsiz fotoğraf sıkıştırıcı" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg> Telegram</a>
+  <a class="share-btn tg" href="https://t.me/share/url?url=https%3A%2F%2Ftektik.la%2Ffoto&text=S%C4%B1n%C4%B1rs%C4%B1z%20%C3%BCcretsiz%20foto%C4%9Fraf%20s%C4%B1k%C4%B1%C5%9Ft%C4%B1r%C4%B1c%C4%B1" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg> Telegram</a>
     <a class="share-btn rd" href="https://www.reddit.com/submit?url=https%3A//tektik.la/foto&title=Foto%C4%9Fraf%20S%C4%B1k%C4%B1%C5%9Ft%C4%B1r%C4%B1c%C4%B1%20%E2%80%94%20tektik.la%20%C3%BCcretsiz%20online%20ara%C3%A7" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.701zM9.25 12C8.561 12 8 12.562 8 13.25c0 .687.561 1.248 1.25 1.248.687 0 1.248-.561 1.248-1.249 0-.688-.561-1.249-1.249-1.249zm5.5 0c-.687 0-1.248.561-1.248 1.25 0 .687.561 1.248 1.249 1.248.688 0 1.249-.561 1.249-1.249 0-.687-.562-1.249-1.25-1.249zm-5.466 3.99a.327.327 0 0 0-.231.094.33.33 0 0 0 0 .463c.842.842 2.484.913 2.961.913.477 0 2.105-.056 2.961-.913a.361.361 0 0 0 .029-.463.33.33 0 0 0-.464 0c-.547.533-1.684.73-2.512.73-.828 0-1.979-.196-2.512-.73a.326.326 0 0 0-.232-.095z"/></svg> Reddit</a>
   <button class="share-btn cp" onclick="navigator.clipboard.writeText('https://tektik.la/foto').then(()=>{this.textContent='✓ Kopyalandı!';setTimeout(()=>this.textContent='🔗 Linki Kopyala',2000)})">🔗 Linki Kopyala</button>
 </div>
@@ -213,7 +218,7 @@ footer a:hover{color:var(--accent);}
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
       info@tektik.la
     </a>
-    <p>© 2025 — Tüm araçlar ücretsiz</p>
+    <p>© 2026 — Tüm araçlar ücretsiz</p>
   </footer>
 </div>
 
@@ -232,6 +237,7 @@ let outputScale=100;
 function setFormat(fmt){
   outputFormat=fmt;
   document.querySelectorAll('[data-fmt]').forEach(b=>b.classList.toggle('active',b.dataset.fmt===fmt));
+  document.getElementById('quality-note').style.display=fmt==='png'?'block':'none';
 }
 function setScale(s){
   outputScale=s;
@@ -246,11 +252,21 @@ function onDrop(e){
   handleFiles(e.dataTransfer.files);
 }
 
+function notify(msg){
+  const n=document.getElementById('notice');
+  if(!msg){n.style.display='none';n.textContent='';return;}
+  n.textContent=msg;n.style.display='block';
+}
+function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
 function handleFiles(newFiles){
   const valid=['image/jpeg','image/png','image/webp'];
+  const skipped=[];
   Array.from(newFiles).forEach(f=>{
-    if(valid.includes(f.type)) files.push(f);
+    if(valid.includes(f.type)) files.push(f); else skipped.push(f.name);
   });
+  notify(skipped.length?'Desteklenmeyen dosya atlandı (sadece JPEG, PNG, WebP): '+skipped.slice(0,3).join(', ')+(skipped.length>3?' ve '+(skipped.length-3)+' dosya daha':''):'');
+  document.getElementById('file-input').value='';
   if(files.length>0){
     document.getElementById('settings-card').style.display='';
     document.getElementById('drop-zone').style.display='none';
@@ -269,21 +285,32 @@ async function compressFile(file){
   return new Promise((resolve, reject)=>{
     const img=new Image();
     const url=URL.createObjectURL(file);
-    img.onerror=()=>{ URL.revokeObjectURL(url); reject(new Error('Resim yüklenemedi: '+file.name)); };
+    img.onerror=()=>{ URL.revokeObjectURL(url); reject(new Error('Resim açılamadı: '+file.name)); };
     img.onload=()=>{
-      const w=Math.round(img.naturalWidth*(outputScale/100));
-      const h=Math.round(img.naturalHeight*(outputScale/100));
+      const w=Math.max(1,Math.round(img.naturalWidth*(outputScale/100)));
+      const h=Math.max(1,Math.round(img.naturalHeight*(outputScale/100)));
       const canvas=document.createElement('canvas');
       canvas.width=w; canvas.height=h;
       const ctx=canvas.getContext('2d');
+      // JPEG şeffaflığı desteklemez: beyaz zemin (yoksa şeffaf alanlar siyah olur)
+      if(outputFormat==='jpeg'){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,h);}
       ctx.drawImage(img,0,0,w,h);
-      // PNG için kalite parametresi geçersiz, webp/jpeg için geçerli
-      const mime=outputFormat==='jpg'?'image/jpeg':'image/'+outputFormat;
+      const mime='image/'+outputFormat;
       const quality=outputFormat==='png'?undefined:parseInt(document.getElementById('quality').value)/100;
+      // Küçük önizleme (tam çözünürlükte data URL üretmeyiz)
+      const tk=160/Math.max(w,h),tw=Math.max(1,Math.round(w*Math.min(1,tk))),th=Math.max(1,Math.round(h*Math.min(1,tk)));
+      const tc=document.createElement('canvas');tc.width=tw;tc.height=th;
+      const tctx=tc.getContext('2d');
+      if(outputFormat==='jpeg'){tctx.fillStyle='#ffffff';tctx.fillRect(0,0,tw,th);}
+      tctx.drawImage(canvas,0,0,tw,th);
+      const thumb=tc.toDataURL('image/jpeg',0.7);
       canvas.toBlob(blob=>{
         URL.revokeObjectURL(url);
-        if(!blob){ reject(new Error('Dönüştürme başarısız')); return; }
-        resolve({file,blob,originalSize:file.size,compressedSize:blob.size,w,h,thumb:canvas.toDataURL(mime,0.3)});
+        if(!blob){ reject(new Error('Dönüştürülemedi (görsel çok büyük olabilir): '+file.name)); return; }
+        // Tarayıcı istenen formatı üretemezse (ör. Safari'de WebP) gerçek türü kullan
+        const real=blob.type||mime;
+        const ext=real==='image/jpeg'?'jpg':real.replace('image/','');
+        resolve({file,blob,originalSize:file.size,compressedSize:blob.size,w,h,thumb,ext,fellBack:real!==mime,wanted:outputFormat});
       },mime,quality);
     };
     img.src=url;
@@ -291,19 +318,28 @@ async function compressFile(file){
 }
 
 async function compressAll(){
-  if(files.length===0){ alert('Önce bir resim seçin'); return; }
+  if(files.length===0){ notify('Önce bir resim seç.'); return; }
   results=[];
+  notify('');
   document.getElementById('results-card').classList.remove('hidden');
   document.getElementById('results-grid').innerHTML='<div style="padding:20px;font-family:Space Mono,monospace;font-size:13px;color:var(--text2);">Sıkıştırılıyor...</div>';
 
+  const failed=[];
   for(const file of files){
     try {
-      const r=await compressFile(file);
-      results.push(r);
+      results.push(await compressFile(file));
     } catch(e) {
       console.error(e);
+      failed.push(e.message||file.name);
     }
   }
+
+  const msgs=[];
+  if(failed.length) msgs.push('İşlenemeyen dosya: '+failed.slice(0,3).join(' · ')+(failed.length>3?' …':''));
+  if(results.some(r=>r.fellBack)) msgs.push('Bu tarayıcı '+outputFormat.toUpperCase()+' üretemiyor, dosyalar '+results.find(r=>r.fellBack).ext.toUpperCase()+' olarak kaydedildi.');
+  const grew=results.filter(r=>r.compressedSize>=r.originalSize).length;
+  if(grew) msgs.push(grew+' dosya sıkıştırınca küçülmedi. Kaliteyi düşür, JPEG/WebP seç veya yeniden boyutlandır; orijinali de kullanabilirsin.');
+  notify(msgs.join('  '));
 
   if(results.length===0){
     document.getElementById('results-grid').innerHTML='<div style="padding:20px;color:#f66">Hiçbir dosya işlenemedi.</div>';
@@ -316,19 +352,17 @@ async function compressAll(){
 function renderResults(){
   document.getElementById('results-grid').innerHTML=results.map((r,i)=>{
     const saving=Math.round((1-r.compressedSize/r.originalSize)*100);
-    const ext=outputFormat==='jpeg'?'jpg':outputFormat;
-    const name=r.file.name.replace(/\.[^.]+$/,'.')+ext;
     return `<div class="result-card">
       <img class="result-thumb" src="${r.thumb}">
       <div class="result-info">
-        <div class="result-name">${r.file.name}</div>
+        <div class="result-name">${esc(r.file.name)}</div>
         <div class="result-sizes">
           <span>Önce: ${fmtSize(r.originalSize)}</span>
           <span>Sonra: ${fmtSize(r.compressedSize)}</span>
-          <span class="result-saving">${saving>0?'↓'+saving+'% küçüldü':'—'}</span>
+          <span class="result-saving">${saving>0?'↓'+saving+'% küçüldü':'⚠ küçülmedi'}</span>
           <span>${r.w}×${r.h}px</span>
         </div>
-        <div class="result-bar-wrap"><div class="result-bar" style="width:${100-saving}%"></div></div>
+        <div class="result-bar-wrap"><div class="result-bar" style="width:${Math.min(100,Math.max(0,100-saving))}%"></div></div>
       </div>
       <div class="result-actions">
         <button class="dl-btn" onclick="downloadOne(${i})">⬇ İndir</button>
@@ -349,18 +383,59 @@ function renderSummary(){
     <div class="pill">Kazanılan alan: <strong>${fmtSize(totalOrig-totalComp)} (${saving}%)</strong></div>`;
 }
 
-function downloadOne(i){
-  const r=results[i];
-  const ext=outputFormat==='jpeg'?'jpg':outputFormat;
-  const name=r.file.name.replace(/\.[^.]+$/,'')+'-sikistirilmis.'+ext;
+function outName(r,used){
+  let base=r.file.name.replace(/\.[^.]+$/,'')+'-sikistirilmis';
+  let name=base+'.'+r.ext;
+  if(used){let n=2;while(used.has(name)){name=base+'-'+n+'.'+r.ext;n++;}used.add(name);}
+  return name;
+}
+function saveFile(blob,name){
+  const url=URL.createObjectURL(blob);
   const a=document.createElement('a');
-  a.href=URL.createObjectURL(r.blob);
-  a.download=name;
-  a.click();
+  a.href=url;a.download=name;a.style.display='none';
+  document.body.appendChild(a);a.click();
+  setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(url);},4000);
+}
+function downloadOne(i){ const r=results[i]; saveFile(r.blob,outName(r)); }
+
+// Basit ZIP yazıcı (sıkıştırmasız/"store": görseller zaten sıkıştırılmış)
+const _crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=_crcT[(c^u8[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function buildZip(entries){
+  const enc=new TextEncoder(),parts=[],central=[];let offset=0;
+  const d=new Date(),dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1))&0xFFFF,dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate())&0xFFFF;
+  entries.forEach(e=>{
+    const nm=enc.encode(e.name),crc=crc32(e.data),sz=e.data.length;
+    const lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(8,0,true);
+    lh.setUint16(10,dt,true);lh.setUint16(12,dd,true);lh.setUint32(14,crc,true);lh.setUint32(18,sz,true);lh.setUint32(22,sz,true);
+    lh.setUint16(26,nm.length,true);lh.setUint16(28,0,true);
+    parts.push(new Uint8Array(lh.buffer),nm,e.data);
+    const ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(10,0,true);
+    ch.setUint16(12,dt,true);ch.setUint16(14,dd,true);ch.setUint32(16,crc,true);ch.setUint32(20,sz,true);ch.setUint32(24,sz,true);
+    ch.setUint16(28,nm.length,true);ch.setUint32(42,offset,true);
+    central.push(new Uint8Array(ch.buffer),nm);
+    offset+=30+nm.length+sz;
+  });
+  let csize=0;central.forEach(c=>csize+=c.length);
+  const end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);end.setUint16(8,entries.length,true);end.setUint16(10,entries.length,true);
+  end.setUint32(12,csize,true);end.setUint32(16,offset,true);
+  return new Blob([...parts,...central,new Uint8Array(end.buffer)],{type:'application/zip'});
 }
 
-function downloadAll(){
-  results.forEach((_,i)=>setTimeout(()=>downloadOne(i),i*200));
+async function downloadAll(){
+  if(results.length===0) return;
+  if(results.length===1){ downloadOne(0); return; }
+  const btn=document.getElementById('dl-all-btn'),old=btn.textContent;
+  btn.textContent='ZIP hazırlanıyor...';btn.disabled=true;
+  try{
+    const used=new Set(),entries=[];
+    for(const r of results){entries.push({name:outName(r,used),data:new Uint8Array(await r.blob.arrayBuffer())});}
+    saveFile(buildZip(entries),'tektik-sikistirilmis-gorseller.zip');
+  }catch(e){notify('ZIP hazırlanamadı, dosyaları tek tek indir.');}
+  btn.textContent=old;btn.disabled=false;
 }
 
 function clearAll(){
@@ -370,6 +445,7 @@ function clearAll(){
   document.getElementById('results-card').classList.add('hidden');
   document.getElementById('summary-card').classList.add('hidden');
   document.getElementById('file-input').value='';
+  notify('');
 }
 </script>
 
