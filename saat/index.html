@@ -117,16 +117,16 @@
   </div>
 </header>
   <div class="hero">
-    <div class="hero-tag" id="hero-tag">dünya saati</div>
-    <h1 id="hero-h1">dünya<br><em>saatleri</em></h1>
-    <p class="hero-sub" id="hero-sub">Farklı şehirlerin saatlerini karşılaştır. Dilediğin şehri ekle.</p>
+    <div class="hero-tag" id="hero-tag" data-i="heroTag">dünya saati</div>
+    <h1 id="hero-h1" data-i="heroH1" data-html>dünya<br><em>saatleri</em></h1>
+    <p class="hero-sub" id="hero-sub" data-i="heroSub">Farklı şehirlerin saatlerini karşılaştır. Dilediğin şehri ekle.</p>
   </div>
   <div class="main">
     <div class="clocks-grid" id="clocks-grid"></div>
     <div class="add-section">
-      <div class="add-label" id="add-label">Şehir Ekle</div>
+      <div class="add-label" id="add-label" data-i="addLabel">Şehir Ekle</div>
       <div class="city-search">
-        <input type="text" class="city-input" id="city-input" placeholder="Şehir ara..." oninput="searchCity(this.value)">
+        <input type="text" class="city-input" id="city-input" placeholder="Şehir ara..." autocomplete="off">
       </div>
       <div class="presets" id="presets-row"></div>
       <div class="search-results" id="search-results"></div>
@@ -138,20 +138,20 @@
 <div style="max-width:860px;margin:0 auto;padding:0 40px 40px;border-top:none">
   <a href="/blog/dunya-saat-dilimleri-ve-takibi" style="display:inline-flex;align-items:center;gap:8px;font-family:'Space Mono',monospace;font-size:12px;color:var(--text2);text-decoration:none;border:1px solid var(--border);border-radius:8px;padding:10px 16px;transition:all 0.2s" onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text2)'">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-    Dünya Saat Dilimleri ve Takibi
+    <span data-i="blogLink">Dünya Saat Dilimleri ve Takibi</span>
   </a>
 </div>
 <div class="seo-section">
-<h2 class="seo-h2">Şehirlerin Canlı Saatlerini Takip Et</h2>
-<p class="seo-desc">İstanbul'dan New York'a, Tokyo'dan Londra'ya kadar dünyanın her yerindeki güncel saati tektik.la/saat ile anlık olarak gör. Reklam izlemek zorunda kalmadan sevdiğin şehirleri listene ekleyebilirsin.</p>
+<h2 class="seo-h2" data-i="seoH2">Şehirlerin Canlı Saatlerini Takip Et</h2>
+<p class="seo-desc" data-i="seoDesc">İstanbul'dan New York'a, Tokyo'dan Londra'ya kadar dünyanın her yerindeki güncel saati tektik.la/saat ile anlık olarak gör. Reklam izlemek zorunda kalmadan sevdiğin şehirleri listene ekleyebilirsin.</p>
 </div>
 <div class="share-bar">
-    <span class="share-label">Paylaş</span>
+    <span class="share-label" data-i="shareLabel">Paylaş</span>
     <a class="share-btn x" href="https://twitter.com/intent/tweet?text=Dünya saati — tektik.la%0A%0Ahttps%3A%2F%2Ftektik.la%2Fsaat&via=tektik_la" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.742l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg> Twitter</a>
     <a class="share-btn wa" href="https://wa.me/?text=Dünya saati — tektik.la%0Ahttps%3A%2F%2Ftektik.la%2Fsaat" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> WhatsApp</a>
     <a class="share-btn tg" href="https://t.me/share/url?url=https://tektik.la/saat&text=Dünya saati — tektik.la" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg> Telegram</a>
     <a class="share-btn rd" href="https://www.reddit.com/submit?url=https%3A//tektik.la/saat&title=D%C3%BCnya%20Saati%20%E2%80%94%20tektik.la%20%C3%BCcretsiz%20online%20ara%C3%A7" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.701zM9.25 12C8.561 12 8 12.562 8 13.25c0 .687.561 1.248 1.25 1.248.687 0 1.248-.561 1.248-1.249 0-.688-.561-1.249-1.249-1.249zm5.5 0c-.687 0-1.248.561-1.248 1.25 0 .687.561 1.248 1.249 1.248.688 0 1.249-.561 1.249-1.249 0-.687-.562-1.249-1.25-1.249zm-5.466 3.99a.327.327 0 0 0-.231.094.33.33 0 0 0 0 .463c.842.842 2.484.913 2.961.913.477 0 2.105-.056 2.961-.913a.361.361 0 0 0 .029-.463.33.33 0 0 0-.464 0c-.547.533-1.684.73-2.512.73-.828 0-1.979-.196-2.512-.73a.326.326 0 0 0-.232-.095z"/></svg> Reddit</a>
-    <button class="share-btn cp" onclick="navigator.clipboard.writeText('https://tektik.la/saat').then(()=>{this.textContent='✓ Kopyalandı!';setTimeout(()=>this.textContent='🔗 Linki Kopyala',2000)})">🔗 Linki Kopyala</button>
+    <button class="share-btn cp" data-i="shareBtn" onclick="copyPageLink(this)">🔗 Linki Kopyala</button>
   </div>
     <footer>
     <p>tektik.la</p>
@@ -159,16 +159,19 @@
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
       info@tektik.la
     </a>
-    <p>© 2025 — Tüm araçlar ücretsiz</p>
+    <p data-i="footerText">© 2026 — Tüm araçlar ücretsiz</p>
   </footer>
 </div>
 <script>
-let theme=localStorage.getItem('tektik-theme')||'dark';
-let lang = 'tr';
-document.documentElement.setAttribute('data-theme',theme);
+let theme = localStorage.getItem('tektik-theme') || 'dark';
+let lang = localStorage.getItem('tektik-lang') === 'en' ? 'en' : 'tr';
+document.documentElement.setAttribute('data-theme', theme);
+const $ = id => document.getElementById(id);
+const TR_TITLE = document.title;
+const TR_META = (document.querySelector('meta[name="description"]')||{}).content || '';
 
 const CITIES = [
-  {id:'istanbul', flag:'🇹🇷', name:{tr:'İstanbul',en:'Istanbul'}, tz:'Europe/Istanbul'},
+  {id:'istanbul', flag:'🇹🇷', name:{tr:'İstanbul',en:'Istanbul'}, tz:'Europe/Istanbul', alias:['ankara','izmir','antalya','bursa','turkiye','turkey']},
   {id:'london', flag:'🇬🇧', name:{tr:'Londra',en:'London'}, tz:'Europe/London'},
   {id:'newyork', flag:'🇺🇸', name:{tr:'New York',en:'New York'}, tz:'America/New_York'},
   {id:'losangeles', flag:'🇺🇸', name:{tr:'Los Angeles',en:'Los Angeles'}, tz:'America/Los_Angeles'},
@@ -176,7 +179,7 @@ const CITIES = [
   {id:'berlin', flag:'🇩🇪', name:{tr:'Berlin',en:'Berlin'}, tz:'Europe/Berlin'},
   {id:'dubai', flag:'🇦🇪', name:{tr:'Dubai',en:'Dubai'}, tz:'Asia/Dubai'},
   {id:'tokyo', flag:'🇯🇵', name:{tr:'Tokyo',en:'Tokyo'}, tz:'Asia/Tokyo'},
-  {id:'beijing', flag:'🇨🇳', name:{tr:'Pekin',en:'Beijing'}, tz:'Asia/Shanghai'},
+  {id:'beijing', flag:'🇨🇳', name:{tr:'Pekin',en:'Beijing'}, tz:'Asia/Shanghai', alias:['shanghai','cin','china']},
   {id:'singapore', flag:'🇸🇬', name:{tr:'Singapur',en:'Singapore'}, tz:'Asia/Singapore'},
   {id:'sydney', flag:'🇦🇺', name:{tr:'Sidney',en:'Sydney'}, tz:'Australia/Sydney'},
   {id:'moscow', flag:'🇷🇺', name:{tr:'Moskova',en:'Moscow'}, tz:'Europe/Moscow'},
@@ -188,154 +191,233 @@ const CITIES = [
   {id:'saopaulo', flag:'🇧🇷', name:{tr:'São Paulo',en:'São Paulo'}, tz:'America/Sao_Paulo'},
   {id:'johannesburg', flag:'🇿🇦', name:{tr:'Johannesburg',en:'Johannesburg'}, tz:'Africa/Johannesburg'},
   {id:'cairo', flag:'🇪🇬', name:{tr:'Kahire',en:'Cairo'}, tz:'Africa/Cairo'},
-  {id:'mumbai', flag:'🇮🇳', name:{tr:'Mumbai',en:'Mumbai'}, tz:'Asia/Kolkata'},
+  {id:'mumbai', flag:'🇮🇳', name:{tr:'Mumbai',en:'Mumbai'}, tz:'Asia/Kolkata', alias:['delhi','kolkata','hindistan','india']},
   {id:'seoul', flag:'🇰🇷', name:{tr:'Seul',en:'Seoul'}, tz:'Asia/Seoul'},
   {id:'bangkok', flag:'🇹🇭', name:{tr:'Bangkok',en:'Bangkok'}, tz:'Asia/Bangkok'},
   {id:'jakarta', flag:'🇮🇩', name:{tr:'Cakarta',en:'Jakarta'}, tz:'Asia/Jakarta'},
   {id:'mexico', flag:'🇲🇽', name:{tr:'Mexico City',en:'Mexico City'}, tz:'America/Mexico_City'},
   {id:'riyadh', flag:'🇸🇦', name:{tr:'Riyad',en:'Riyadh'}, tz:'Asia/Riyadh'},
   {id:'tehran', flag:'🇮🇷', name:{tr:'Tahran',en:'Tehran'}, tz:'Asia/Tehran'},
-  {id:'athens', flag:'🇬🇷', name:{tr:'Atina',en:'Athens'}, tz:'Europe/Athens'},
+  {id:'athens', flag:'🇬🇷', name:{tr:'Atina',en:'Athens'}, tz:'Europe/Athens'}
 ];
-
-let activeCities = ['istanbul','london','newyork','tokyo','dubai','sydney'];
+const PRESETS = ['london','newyork','tokyo','dubai','paris','berlin','sydney','moscow'];
+const DEFAULT_CITIES = ['istanbul','london','newyork','tokyo','dubai','sydney'];
+const ALIAS_TZ = {'Asia/Calcutta':'Asia/Kolkata','Asia/Saigon':'Asia/Ho_Chi_Minh','Europe/Kiev':'Europe/Kyiv','Asia/Katmandu':'Asia/Kathmandu','Asia/Rangoon':'Asia/Yangon'};
+const normTz = tz => ALIAS_TZ[tz] || tz;
+const LOCAL_TZ = normTz((function(){ try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e) { return 'UTC'; } })());
+const STATIC_TZ = new Set(CITIES.map(c => c.tz));
+let ZONES = [];
+try { ZONES = (Intl.supportedValuesOf ? Intl.supportedValuesOf('timeZone') : []).filter(z => z.indexOf('/') > 0 && !/^(Etc|SystemV)\//.test(z)); } catch (e) {}
 
 const tx = {
-  tr:{ heroTag:'dünya saati', heroH1:'dünya<br><em>saatleri</em>', heroSub:'Farklı şehirlerin saatlerini karşılaştır. Dilediğin şehri ekle.', addLabel:'Şehir Ekle', placeholder:'Şehir ara...', localBadge:'Yerel', footerText:'© 2025 — Tüm araçlar ücretsiz', diffFn:(h)=>h===0?'Aynı saat':`${h>0?'+':''}${h}s fark` },
-  en:{ heroTag:'world clock', heroH1:'world<br><em>clocks</em>', heroSub:'Compare times across cities. Add any city you want.', addLabel:'Add City', placeholder:'Search city...', localBadge:'Local', footerText:'© 2025 — All tools free', diffFn:(h)=>h===0?'Same time':`${h>0?'+':''}${h}h diff` },
+  tr: {
+    heroTag:'dünya saati', heroH1:'dünya<br><em>saatleri</em>', heroSub:'Farklı şehirlerin saatlerini karşılaştır. Dilediğin şehri ekle.',
+    addLabel:'Şehir Ekle', placeholder:'Şehir ara...', localBadge:'Yerel', remove:'Kaldır', same:'Aynı saat', noResult:'Sonuç bulunamadı',
+    diffFn:(s,h,m) => s + [h ? h+'s' : '', m ? m+'dk' : ''].filter(Boolean).join(' ') + ' fark',
+    blogLink:'Dünya Saat Dilimleri ve Takibi', seoH2:'Şehirlerin Canlı Saatlerini Takip Et',
+    seoDesc:"İstanbul'dan New York'a, Tokyo'dan Londra'ya kadar dünyanın her yerindeki güncel saati tektik.la/saat ile anlık olarak gör. Reklam izlemek zorunda kalmadan sevdiğin şehirleri listene ekleyebilirsin.",
+    shareLabel:'Paylaş', shareBtn:'🔗 Linki Kopyala', copied:'✓ Kopyalandı!', copyFail:'Kopyalanamadı', footerText:'© 2026 — Tüm araçlar ücretsiz',
+    title:TR_TITLE, meta:TR_META, locale:'tr-TR'
+  },
+  en: {
+    heroTag:'world clock', heroH1:'world<br><em>clocks</em>', heroSub:'Compare times across cities. Add any city you want.',
+    addLabel:'Add City', placeholder:'Search city...', localBadge:'Local', remove:'Remove', same:'Same time', noResult:'No results',
+    diffFn:(s,h,m) => s + [h ? h+'h' : '', m ? m+'m' : ''].filter(Boolean).join(' ') + ' diff',
+    blogLink:'World Time Zones and Tracking', seoH2:'Track Live Times Across Cities',
+    seoDesc:'From Istanbul to New York, Tokyo to London, see the current time anywhere in the world live with tektik.la/saat. Add your favorite cities to your list without watching ads.',
+    shareLabel:'Share', shareBtn:'🔗 Copy Link', copied:'✓ Copied!', copyFail:'Could not copy', footerText:'© 2026 — All tools free',
+    title:'World Clock & Time Zones | tektik.la', meta:'Track current local times for cities worldwide. Free, no sign up, no ads.', locale:'en-GB'
+  }
 };
 
-const PRESETS = ['london','newyork','tokyo','dubai','paris','berlin','sydney','moscow'];
+/* ---------- Saat dilimi hesapları ---------- */
+const fmtCache = {};
+function fmt(key, tz, opts, locale) {
+  const k = key + '|' + tz + '|' + locale;
+  return fmtCache[k] || (fmtCache[k] = new Intl.DateTimeFormat(locale, Object.assign({ timeZone: tz }, opts)));
+}
+function tzInfo(tz, ms) {
+  const parts = fmt('p', tz, { hourCycle:'h23', year:'numeric', month:'numeric', day:'numeric', hour:'numeric', minute:'numeric', second:'numeric' }, 'en-US').formatToParts(ms);
+  const o = {};
+  parts.forEach(p => { o[p.type] = +p.value; });
+  const h = o.hour % 24;
+  const asUTC = Date.UTC(o.year, o.month-1, o.day, h, o.minute, o.second);
+  const p2 = n => String(n).padStart(2, '0');
+  return {
+    time: p2(h) + ':' + p2(o.minute) + ':' + p2(o.second),
+    day: h >= 6 && h < 20,
+    off: Math.round((asUTC - Math.floor(ms/1000)*1000) / 60000)
+  };
+}
+function dateStr(tz, ms) { return fmt('d', tz, { weekday:'short', day:'numeric', month:'short' }, tx[lang].locale).format(ms); }
+function diffText(d) {
+  if (d === 0) return tx[lang].same;
+  const a = Math.abs(d);
+  return tx[lang].diffFn(d > 0 ? '+' : '-', Math.floor(a/60), a % 60);
+}
+function validTz(tz) { try { new Intl.DateTimeFormat('en', { timeZone: tz }); return true; } catch (e) { return false; } }
+function zoneCity(tz) { return tz.split('/').pop().replace(/_/g, ' '); }
+function findCity(id) {
+  const c = CITIES.find(x => x.id === id);
+  if (c) return c;
+  if (typeof id === 'string' && id.indexOf('tz:') === 0) {
+    const tz = id.slice(3);
+    if (validTz(tz)) { const n = zoneCity(tz); return { id:id, flag:'🌐', name:{ tr:n, en:n }, tz:tz }; }
+  }
+  return null;
+}
+function localCity() {
+  const c = CITIES.find(x => normTz(x.tz) === LOCAL_TZ);
+  if (c) return c;
+  const n = zoneCity(LOCAL_TZ);
+  return { id:'local', flag:'📍', name:{ tr:n, en:n }, tz:LOCAL_TZ };
+}
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
 
-function toggleTheme(){ theme=theme==='dark'?'light':'dark'; document.documentElement.setAttribute('data-theme',theme); localStorage.setItem('tektik-theme',theme); }
+/* ---------- Liste (tarayıcıda kalıcı) ---------- */
+function loadCities() {
+  try {
+    const a = JSON.parse(localStorage.getItem('tektik-saat-cities') || 'null');
+    if (Array.isArray(a)) { const v = a.filter(id => typeof id === 'string' && findCity(id)); if (v.length || a.length === 0) return v; }
+  } catch (e) {}
+  return DEFAULT_CITIES.slice();
+}
+let activeCities = loadCities();
+function saveCities() { try { localStorage.setItem('tektik-saat-cities', JSON.stringify(activeCities)); } catch (e) {} }
 
-function getTimeInTZ(tz){
-  return new Date().toLocaleString('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
-}
-function getDateInTZ(tz){
-  return new Date().toLocaleDateString(lang==='tr'?'tr-TR':'en-GB',{timeZone:tz,weekday:'short',day:'numeric',month:'short'});
-}
-function getOffsetHours(tz){
-  const now=new Date();
-  const local=now.getTime();
-  const tzDate=new Date(now.toLocaleString('en-US',{timeZone:tz}));
-  const localDate=new Date(now.toLocaleString('en-US',{timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone}));
-  return Math.round((tzDate-localDate)/3600000);
-}
-function isDay(tz){
-  const h=parseInt(new Date().toLocaleString('en-GB',{timeZone:tz,hour:'2-digit',hour12:false}));
-  return h>=6&&h<20;
-}
-
-function renderClocks(){
-  const grid=document.getElementById('clocks-grid');
-  const localTZ=Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const localCity=CITIES.find(c=>c.tz===localTZ)||CITIES[0];
-  grid.innerHTML=activeCities.map(id=>{
-    const city=CITIES.find(c=>c.id===id);
-    if(!city) return '';
-    const isLocal=city.tz===localTZ;
-    const diff=getOffsetHours(city.tz);
-    const day=isDay(city.tz);
+/* ---------- Çizim ---------- */
+function renderClocks() {
+  const now = Date.now();
+  const loc = localCity();
+  const list = [loc].concat(activeCities.map(findCity).filter(c => c && normTz(c.tz) !== LOCAL_TZ));
+  $('clocks-grid').innerHTML = list.map((city, i) => {
+    const isLocal = i === 0;
+    const info = tzInfo(city.tz, now);
     return `
-      <div class="clock-card${isLocal?' local':''}">
-        ${isLocal?`<div class="clock-badge">${tx[lang].localBadge}</div>`:`<button class="remove-btn" onclick="removeCity('${id}')" title="Kaldır">✕</button>`}
-        <div class="clock-flag">${city.flag}${day?'☀️':'🌙'}</div>
-        <div class="clock-city">${city.name[lang]}</div>
-        <div class="clock-tz">${city.tz}</div>
-        <div class="clock-time" id="time-${id}">${getTimeInTZ(city.tz)}</div>
-        <div class="clock-date" id="date-${id}">${getDateInTZ(city.tz)}</div>
-        ${!isLocal?`<div class="clock-diff">${tx[lang].diffFn(diff)}</div>`:''}
+      <div class="clock-card${isLocal?' local':''}" data-tz="${esc(city.tz)}"${isLocal?' data-local="1"':''}>
+        ${isLocal ? `<div class="clock-badge" data-i="localBadge">${tx[lang].localBadge}</div>` : `<button class="remove-btn" data-remove="${esc(city.id)}" title="${tx[lang].remove}" aria-label="${tx[lang].remove}">✕</button>`}
+        <div class="clock-flag">${city.flag}<span class="dn">${info.day ? '☀️' : '🌙'}</span></div>
+        <div class="clock-city">${esc(city.name[lang])}</div>
+        <div class="clock-tz">${esc(city.tz)}</div>
+        <div class="clock-time">${info.time}</div>
+        <div class="clock-date">${esc(dateStr(city.tz, now))}</div>
+        ${isLocal ? '' : `<div class="clock-diff"></div>`}
       </div>`;
   }).join('');
+  tick();
 }
-
-function tick(){
-  activeCities.forEach(id=>{
-    const city=CITIES.find(c=>c.id===id);
-    if(!city) return;
-    const tel=document.getElementById('time-'+id);
-    const del=document.getElementById('date-'+id);
-    if(tel) tel.textContent=getTimeInTZ(city.tz);
-    if(del) del.textContent=getDateInTZ(city.tz);
+function tick() {
+  const now = Date.now();
+  const localOff = tzInfo(LOCAL_TZ, now).off;
+  Array.prototype.forEach.call($('clocks-grid').children, card => {
+    const tz = card.dataset.tz;
+    const info = tzInfo(tz, now);
+    card.querySelector('.clock-time').textContent = info.time;
+    card.querySelector('.clock-date').textContent = dateStr(tz, now);
+    card.querySelector('.dn').textContent = info.day ? '☀️' : '🌙';
+    const d = card.querySelector('.clock-diff');
+    if (d) d.textContent = diffText(info.off - localOff);
   });
 }
-
-function addCity(id){
-  if(!activeCities.includes(id)){ activeCities.push(id); renderClocks(); }
-  document.getElementById('city-input').value='';
-  document.getElementById('search-results').innerHTML='';
-}
-function removeCity(id){
-  activeCities=activeCities.filter(c=>c!==id); renderClocks();
-}
-
-function renderPresets(){
-  const row=document.getElementById('presets-row');
-  row.innerHTML=PRESETS.map(id=>{
-    const city=CITIES.find(c=>c.id===id);
-    if(!city) return '';
-    return `<button class="preset-btn" onclick="addCity('${id}')">${city.flag} ${city.name[lang]}</button>`;
+function renderPresets() {
+  $('presets-row').innerHTML = PRESETS.map(id => {
+    const c = findCity(id);
+    return c ? `<button class="preset-btn" data-add="${c.id}">${c.flag} ${esc(c.name[lang])}</button>` : '';
   }).join('');
 }
 
-function searchCity(q){
-  const results=document.getElementById('search-results');
-  if(!q.trim()){ results.innerHTML=''; return; }
-  const found=CITIES.filter(c=>
-    c.name.tr.toLowerCase().includes(q.toLowerCase())||
-    c.name.en.toLowerCase().includes(q.toLowerCase())||
-    c.tz.toLowerCase().includes(q.toLowerCase())
-  ).slice(0,5);
-  results.innerHTML=found.map(c=>`
-    <div class="search-item" onclick="addCity('${c.id}')">
+/* ---------- Ekle / kaldır / ara ---------- */
+function addCity(id) {
+  if (!findCity(id)) return;
+  if (!activeCities.includes(id)) { activeCities.push(id); saveCities(); renderClocks(); }
+  $('city-input').value = '';
+  $('search-results').innerHTML = '';
+  lastResults = [];
+}
+function removeCity(id) { activeCities = activeCities.filter(c => c !== id); saveCities(); renderClocks(); }
+
+function fold(s) {
+  return String(s).replace(/İ/g, 'i').replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/_/g, ' ');
+}
+let lastResults = [];
+function searchCity(q) {
+  const box = $('search-results');
+  const f = fold(q).trim();
+  lastResults = [];
+  if (!f) { box.innerHTML = ''; return; }
+  const taken = new Set(activeCities);
+  const scored = [];
+  CITIES.forEach(c => {
+    if (taken.has(c.id) || normTz(c.tz) === LOCAL_TZ) return;
+    const names = [c.name.tr, c.name.en, c.tz].concat(c.alias || []).map(fold);
+    const own = [c.name.tr, c.name.en].concat(c.alias || []).map(fold);
+    if (!names.some(n => n.includes(f))) return;
+    scored.push({ c:c, s: own.some(n => n.startsWith(f)) ? 0 : 1 });
+  });
+  ZONES.forEach(z => {
+    if (STATIC_TZ.has(normTz(z)) || normTz(z) === LOCAL_TZ || taken.has('tz:' + z)) return;
+    const city = fold(zoneCity(z));
+    if (!(city.includes(f) || fold(z).includes(f))) return;
+    const c = findCity('tz:' + z);
+    if (c) scored.push({ c:c, s: city.startsWith(f) ? 2 : 3 });
+  });
+  scored.sort((a, b) => a.s - b.s);
+  lastResults = scored.slice(0, 6).map(x => x.c);
+  box.innerHTML = lastResults.length ? lastResults.map(c => `
+    <div class="search-item" data-add="${esc(c.id)}">
       <span class="search-item-flag">${c.flag}</span>
-      <span class="search-item-name">${c.name[lang]}</span>
-      <span class="search-item-tz">${c.tz}</span>
-    </div>`).join('');
+      <span class="search-item-name">${esc(c.name[lang])}</span>
+      <span class="search-item-tz">${esc(c.tz)}</span>
+    </div>`).join('') : `<div class="search-item" style="cursor:default"><span class="search-item-name">${tx[lang].noResult}</span></div>`;
 }
 
-tick();
-setInterval(tick,1000);
-</script>
-
-<script>
-(function(){
-  var currentLang = localStorage.getItem('tektik-lang') || 'tr';
-  var EN = {"title": "World Clock & Time Zones | tektik.la", "meta": "Track current local times for cities worldwide. Free, no sign up, no ads.", "h1": "Live World<br><em>Clock</em>", "sub": "Check current local times across the globe for free without any registration.", "ph": "Search city...", "btnAdd": "Add", "lblCities": "Your Cities", "lblTz": "Time Zone"};
-  var TR = { title: document.title, meta: (document.querySelector('meta[name="description"]')||{}).content||'' };
-
-  function apply(lang) {
-    var d = lang === 'en' ? EN : TR;
-    if (d.title) document.title = d.title;
-    var m = document.querySelector('meta[name="description"]');
-    if (m && d.meta) m.content = d.meta;
-    var h1 = document.getElementById('hero-h1');
-    if (h1) h1.innerHTML = lang==='en' ? EN.h1 : (TR.h1||h1.innerHTML);
-    var sub = document.getElementById('hero-sub');
-    if (sub) sub.textContent = lang==='en' ? EN.sub : (TR.sub||sub.textContent);
-    var btnTr = document.getElementById('btn-tr');
-    var btnEn = document.getElementById('btn-en');
-    if (btnTr) btnTr.classList.toggle('active', lang==='tr');
-    if (btnEn) btnEn.classList.toggle('active', lang==='en');
-  }
-
-  window.setLang = function(lang) {
-    currentLang = lang;
-    localStorage.setItem('tektik-lang', lang);
-    apply(lang);
-  };
-
-  document.addEventListener('DOMContentLoaded', function(){
-    TR.h1 = (document.getElementById('hero-h1')||{}).innerHTML||null;
-    TR.sub = (document.getElementById('hero-sub')||{}).textContent||null;
-    if (currentLang==='en') apply('en');
-    var btnTr = document.getElementById('btn-tr');
-    var btnEn = document.getElementById('btn-en');
-    if (btnTr) btnTr.classList.toggle('active', currentLang==='tr');
-    if (btnEn) btnEn.classList.toggle('active', currentLang==='en');
+/* ---------- Dil ---------- */
+function applyLang() {
+  const t = tx[lang];
+  document.querySelectorAll('[data-i]').forEach(el => {
+    const v = t[el.dataset.i];
+    if (v == null || typeof v !== 'string') return;
+    if (el.hasAttribute('data-html')) el.innerHTML = v; else el.textContent = v;
   });
-})();
+  $('city-input').placeholder = t.placeholder;
+  const m = document.querySelector('meta[name="description"]'); if (m) m.content = t.meta;
+  document.title = t.title;
+  document.documentElement.lang = lang;
+  $('btn-tr').classList.toggle('active', lang === 'tr');
+  $('btn-en').classList.toggle('active', lang === 'en');
+  renderPresets();
+  renderClocks();
+  if ($('city-input').value) searchCity($('city-input').value);
+}
+function setLang(l) { lang = l === 'en' ? 'en' : 'tr'; localStorage.setItem('tektik-lang', lang); applyLang(); }
+function toggleTheme() { theme = theme === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', theme); localStorage.setItem('tektik-theme', theme); }
+
+function copyPageLink(btn) {
+  const url = 'https://tektik.la/saat';
+  const done = ok => { btn.textContent = ok ? tx[lang].copied : tx[lang].copyFail; setTimeout(() => { btn.textContent = tx[lang].shareBtn; }, 2000); };
+  const legacy = () => {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = url; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(() => done(true)).catch(() => done(legacy()));
+  else done(legacy());
+}
+
+/* ---------- Başlangıç ---------- */
+$('clocks-grid').addEventListener('click', e => { const b = e.target.closest('[data-remove]'); if (b) removeCity(b.dataset.remove); });
+$('presets-row').addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (b) addCity(b.dataset.add); });
+$('search-results').addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (b) addCity(b.dataset.add); });
+$('city-input').addEventListener('input', e => searchCity(e.target.value));
+$('city-input').addEventListener('keydown', e => { if (e.key === 'Enter' && lastResults.length) { e.preventDefault(); addCity(lastResults[0].id); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+applyLang();
+setInterval(tick, 1000);
 </script>
 </body>
 </html>
