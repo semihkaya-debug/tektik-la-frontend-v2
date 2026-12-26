@@ -2057,8 +2057,6 @@ var lang = 'tr'; // Ana sayfa yalnızca Türkçe (eski EN kaydı yok sayılır)
 let sessionLinks = JSON.parse(sessionStorage.getItem('tektik-links') || '[]');
 let currentShortUrl = '';
 
-const SUPABASE_URL = 'https://yxeuthrfqdquqgzwuxvm.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl4ZXV0aHJmcWRxdXFnend1eHZtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIxODE4NzcsImV4cCI6MjA4Nzc1Nzg3N30.h3hNyF_VOuCgnahMfzdGPXzohqDe4pOVVcjHhYyq06s';
 
 function genSlug() {
   return Math.random().toString(36).slice(2, 8);

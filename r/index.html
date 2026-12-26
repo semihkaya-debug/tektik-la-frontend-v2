@@ -26,8 +26,6 @@
 <a href="/" class="home-link" id="home-link" style="display:none">← Ana sayfaya dön</a>
 
 <script>
-var SUPABASE_URL = 'https://yxeuthrfqdquqgzwuxvm.supabase.co';
-var SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl4ZXV0aHJmcWRxdXFnend1eHZtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIxODE4NzcsImV4cCI6MjA4Nzc1Nzg3N30.h3hNyF_VOuCgnahMfzdGPXzohqDe4pOVVcjHhYyq06s';
 
 function showError(msg) {
   document.getElementById('spinner').style.display = 'none';
@@ -60,34 +58,11 @@ if (!slug && search) {
 
 document.getElementById('debug').textContent = 'path: ' + path + ' | slug: ' + slug;
 
-if (!slug) {
+if (!slug || !/^[a-zA-Z0-9_-]{1,40}$/.test(slug)) {
   showError('Link bulunamadı.');
 } else {
-  fetch(SUPABASE_URL + '/rest/v1/links?slug=eq.' + slug + '&select=original_url,expires_at,click_count', {
-    headers: {
-      'apikey': SUPABASE_KEY,
-      'Authorization': 'Bearer ' + SUPABASE_KEY
-    }
-  })
-  .then(function(res) { return res.json(); })
-  .then(function(data) {
-    if (!data || data.length === 0) { showError('Bu link bulunamadı.'); return; }
-    var original_url = data[0].original_url;
-    var expires_at = data[0].expires_at;
-    if (expires_at && new Date(expires_at) < new Date()) { showError('Bu linkin süresi dolmuş.'); return; }
-
-    // Click artır
-    fetch(SUPABASE_URL + '/rest/v1/links?slug=eq.' + slug, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY },
-      body: JSON.stringify({ click_count: (data[0].click_count || 0) + 1 })
-    });
-
-    window.location.replace(original_url);
-  })
-  .catch(function(e) {
-    showError('Hata: ' + e.message);
-  });
+  // Yönlendirme ve tıklama kaydı sunucuda yapılır; tarayıcıdan veritabanına doğrudan erişilmez.
+  window.location.replace('https://t1.ist/' + encodeURIComponent(slug));
 }
 </script>
 </body>

@@ -1,4 +1,4 @@
-import { validateUrl } from '../_lib/guard.js';
+import { validateUrl, supabaseHeaders } from '../_lib/guard.js';
 import { trackClick } from '../_lib/track.js';
 
 export async function onRequest(context) {
@@ -6,7 +6,8 @@ export async function onRequest(context) {
   const slug = params.slug;
 
   const SUPABASE_URL = env.SUPABASE_URL || 'https://yxeuthrfqdquqgzwuxvm.supabase.co';
-  const SUPABASE_KEY = env.SUPABASE_KEY;
+  // Okuma servis anahtarıyla yapılır (links tablosu anon'a kapatılacak). Eski ayar sadece geçiş için yedek.
+  const SUPABASE_KEY = env.SUPABASE_SERVICE_KEY || env.SUPABASE_KEY;
 
   if (!SUPABASE_KEY) {
     return Response.redirect('https://tektik.la/?error=config', 302);
@@ -16,10 +17,7 @@ export async function onRequest(context) {
     const res = await fetch(
       `${SUPABASE_URL}/rest/v1/links?slug=eq.${encodeURIComponent(slug)}&select=original_url,expires_at`,
       {
-        headers: {
-          'apikey': SUPABASE_KEY,
-          'Authorization': `Bearer ${SUPABASE_KEY}`
-        }
+        headers: supabaseHeaders(SUPABASE_KEY)
       }
     );
 

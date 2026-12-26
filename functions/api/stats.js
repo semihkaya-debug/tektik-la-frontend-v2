@@ -13,6 +13,23 @@ function json(body, status = 200) {
   });
 }
 
+// Hedef site adı maskelenir: ilk ve son harf görünür (ornek.com -> o•••k.com). Alt alan adı ve yol gösterilmez.
+const SLD = new Set(['co', 'com', 'org', 'net', 'gov', 'edu', 'gen', 'web', 'biz', 'k12', 'av', 'bel', 'tv']);
+function maskHost(url) {
+  let h;
+  try { h = new URL(url).hostname.toLowerCase().replace(/^www\./, ''); } catch { return '•••'; }
+  const parts = h.split('.');
+  if (parts.length < 2) return '•••';
+  let n = parts.length - 2;
+  if (parts.length >= 3 && parts[parts.length - 1].length === 2 && SLD.has(parts[parts.length - 2])) n = parts.length - 3;
+  const label = parts[n];
+  const suffix = parts.slice(n + 1).join('.');
+  const first = [...label][0] || '';
+  const chars = [...label];
+  const masked = chars.length >= 3 ? first + '•••' + chars[chars.length - 1] : first + '•';
+  return masked + '.' + suffix;
+}
+
 async function sha256Hex(text) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -44,6 +61,9 @@ export async function onRequestGet({ request, env }) {
 
   const data = await res.json().catch(() => null);
   if (!data) return json({ error: 'İstatistik linki geçersiz ya da linkin süresi dolmuş.' }, 404);
+  // Tam hedef adres tarayıcıya hiç gönderilmez, sadece maskeli site adı gider.
+  data.host = maskHost(data.url);
+  delete data.url;
   return json(data);
 }
 

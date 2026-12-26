@@ -161,7 +161,7 @@ function toggleSaved() {
   if (!cur) return;
   let a = getSaved();
   if (isSaved(cur.slug)) a = a.filter(x => x.slug !== cur.slug);
-  else a.unshift({ slug: cur.slug, secret: cur.secret, url: (lastData && lastData.url) || '', t: Date.now() });
+  else a.unshift({ slug: cur.slug, secret: cur.secret, host: (lastData && lastData.host) || '', t: Date.now() });
   putSaved(a); renderSaveBtn();
 }
 function renderSaveBtn() { if (cur) $('btn-save').textContent = isSaved(cur.slug) ? '✓ Listemde (çıkar)' : '+ Listeme ekle'; }
@@ -176,7 +176,15 @@ async function fetchStats(slug, secret) {
 }
 function fmtN(n) { return Number(n || 0).toLocaleString('tr-TR'); }
 function fmtDate(s) { return s ? new Date(s).toLocaleDateString('tr-TR', { day:'numeric', month:'long', year:'numeric' }) : ''; }
-function hostOf(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } }
+// Eski kayıtlarda tam adres olabilir: ekranda her zaman maskeli gösterilir (o•••k.com).
+function maskOf(u) {
+  let h; try { h = new URL(u).hostname.toLowerCase().replace(/^www\./, ''); } catch (e) { return ''; }
+  const p = h.split('.'); if (p.length < 2) return '';
+  let n = p.length - 2;
+  if (p.length >= 3 && p[p.length - 1].length === 2 && ['co','com','org','net','gov','edu','gen','web','biz','k12','av','bel','tv'].indexOf(p[p.length - 2]) >= 0) n = p.length - 3;
+  const c = [...p[n]];
+  return (c.length >= 3 ? c[0] + '•••' + c[c.length - 1] : c[0] + '•') + '.' + p.slice(n + 1).join('.');
+}
 function copyText(text, btn) {
   const orig = btn.textContent;
   const done = ok => { btn.textContent = ok ? '✓ Kopyalandı' : 'Kopyalanamadı'; setTimeout(() => { btn.textContent = orig; }, 1600); };
@@ -238,7 +246,7 @@ async function load(manual) {
     const d = await fetchStats(cur.slug, cur.secret);
     lastData = d; shortUrl = 'https://t1.ist/' + d.slug;
     $('d-short').textContent = 't1.ist/' + d.slug;
-    $('d-orig').textContent = d.url;
+    $('d-orig').textContent = d.host;
     const exp = d.expires_at ? 'Son geçerlilik: ' + fmtDate(d.expires_at) : 'Süresiz';
     $('d-meta').textContent = 'Oluşturulma: ' + fmtDate(d.created_at) + ' · ' + exp;
     $('n-total').textContent = fmtN(d.total); $('n-today').textContent = fmtN(d.today);
@@ -249,7 +257,7 @@ async function load(manual) {
     renderRows('r-devices', d.devices || [], k => DEVICE_NAMES[k] || k);
     $('d-note').textContent = 'Bot, önizleme ve izleme istekleri (WhatsApp/Telegram önizlemeleri, arama botları) sayıma katılmaz' + (d.bots ? ' — şu ana kadar ' + fmtN(d.bots) + ' tanesi ayrıldı' : '') + '. Ülke ve kaynak ayrıntıları istatistik sistemi açıldıktan sonraki tıklamalar için tutulur; toplam sayı öncesini de içerir. IP adresi saklanmaz. Saatler Türkiye saatine göredir.';
     renderSaveBtn();
-    if (isSaved(cur.slug)) { const a = getSaved(); const it = a.find(x => x.slug === cur.slug); if (it && !it.url) { it.url = d.url; putSaved(a); } }
+    if (isSaved(cur.slug)) { const a = getSaved(); const it = a.find(x => x.slug === cur.slug); if (it && !it.host) { it.host = d.host; delete it.url; putSaved(a); } }
     show('view-detail');
   } catch (e) {
     if (!lastData) showError(e.message === 'notfound' ? 'Bu istatistik linki geçersiz ya da linkin süresi dolmuş. İstatistik linkini ana sayfada link oluştururken bir kez gösteriyoruz; kopyaladığın linkle tekrar dene.' : 'Şu an istatistik alınamadı, biraz sonra tekrar dene.');
@@ -274,7 +282,7 @@ async function renderList() {
     const a = el('a', 'list-item'); a.href = '#' + it.slug + '.' + it.secret;
     const left = el('div');
     left.appendChild(el('div', 'short', 't1.ist/' + it.slug));
-    left.appendChild(el('div', 'small', d ? hostOf(d.url) + ' · bugün ' + fmtN(d.today) + ' · 7 gün ' + fmtN(d.days7) : (hostOf(it.url || '') || '') + ' · veri alınamadı (süre dolmuş olabilir)'));
+    left.appendChild(el('div', 'small', d ? d.host + ' · bugün ' + fmtN(d.today) + ' · 7 gün ' + fmtN(d.days7) : (it.host || maskOf(it.url || '') || '') + ' · veri alınamadı (süre dolmuş olabilir)'));
     a.appendChild(left);
     a.appendChild(el('div', 'tot', d ? fmtN(d.total) : '–'));
     box.appendChild(a);
@@ -286,7 +294,7 @@ function downloadCsv() {
   if (!lastData) return;
   const d = lastData; const lines = [];
   lines.push(['Kısa link', 't1.ist/' + d.slug].map(csvEscape).join(','));
-  lines.push(['Hedef', d.url].map(csvEscape).join(','));
+  lines.push(['Hedef', d.host].map(csvEscape).join(','));
   lines.push(['Toplam tıklama', d.total].join(','));
   lines.push(['Bugün', d.today].join(',')); lines.push(['Son 7 gün', d.days7].join(',')); lines.push(['Son 30 gün', d.days30].join(','));
   lines.push(''); lines.push('Tarih,Tıklama');
