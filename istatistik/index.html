@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Link İstatistikleri | tektik.la</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Kısaltılan linkin tıklama istatistikleri.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root[data-theme="dark"] { --bg:#0a0a0a; --bg3:#1a1a1a; --border:#2a2a2a; --text:#f0f0f0; --text2:#888; --accent:#c8f530; --card:#141414; --bar:#2a3a10; }
+  :root[data-theme="light"] { --bg:#f5f5f0; --bg3:#e5e4de; --border:#d0cfc8; --text:#111111; --text2:#666; --accent:#5a9e00; --card:#ffffff; --bar:#d5e8b0; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Bricolage Grotesque',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+  .grid-bg { position:fixed; inset:0; pointer-events:none; opacity:0.03; background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px); background-size:40px 40px; }
+  .content { position:relative; z-index:1; max-width:860px; margin:0 auto; }
+  header { border-bottom:1px solid var(--border); position:sticky; top:0; background:var(--bg); z-index:100; }
+  .header-inner { display:flex; align-items:center; justify-content:space-between; padding:16px 40px; }
+  .logo { font-family:'Space Mono',monospace; font-size:18px; font-weight:700; text-decoration:none; color:var(--text); }
+  .logo span { color:var(--accent); }
+  .ctrl-btn { background:var(--bg3); border:1px solid var(--border); color:var(--text2); padding:6px 14px; border-radius:6px; cursor:pointer; font-family:'Space Mono',monospace; font-size:12px; }
+  .ctrl-btn:hover { border-color:var(--accent); color:var(--accent); }
+  .hero { padding:50px 40px 24px; }
+  .hero-tag { font-family:'Space Mono',monospace; font-size:11px; color:var(--accent); letter-spacing:3px; text-transform:uppercase; margin-bottom:16px; display:flex; align-items:center; gap:8px; }
+  .hero-tag::before { content:''; width:24px; height:1px; background:var(--accent); }
+  h1 { font-size:clamp(44px,7vw,80px); font-weight:800; line-height:0.95; letter-spacing:-3px; margin-bottom:12px; }
+  h1 em { font-style:normal; color:var(--accent); }
+  .hero-sub { font-size:15px; color:var(--text2); line-height:1.7; }
+  .main { padding:0 40px 80px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:24px; margin-bottom:16px; }
+  .card-label { font-family:'Space Mono',monospace; font-size:10px; color:var(--text2); letter-spacing:2px; text-transform:uppercase; margin-bottom:14px; }
+  .link-row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .short { font-family:'Space Mono',monospace; font-size:18px; font-weight:700; color:var(--accent); word-break:break-all; }
+  .orig { font-family:'Space Mono',monospace; font-size:12px; color:var(--text2); margin-top:6px; word-break:break-all; }
+  .meta { font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); margin-top:10px; }
+  .btn { background:var(--bg3); border:1px solid var(--border); color:var(--text); padding:8px 14px; border-radius:8px; cursor:pointer; font-family:'Space Mono',monospace; font-size:12px; }
+  .btn:hover { border-color:var(--accent); color:var(--accent); }
+  .btn.primary { background:var(--accent); color:#0a0a0a; border-color:var(--accent); font-weight:700; }
+  .btn-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+  .nums { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px; }
+  .num-box { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px 12px; text-align:center; }
+  .num-box.big { border-color:var(--accent); }
+  .num { font-family:'Space Mono',monospace; font-size:clamp(26px,5vw,40px); font-weight:700; color:var(--accent); line-height:1; margin-bottom:8px; }
+  .num-label { font-family:'Space Mono',monospace; font-size:9px; color:var(--text2); letter-spacing:2px; text-transform:uppercase; }
+  .bars { display:flex; align-items:flex-end; gap:3px; height:130px; }
+  .bar-col { flex:1; display:flex; align-items:flex-end; height:100%; }
+  .bar { width:100%; background:var(--accent); border-radius:3px 3px 0 0; min-height:2px; opacity:.85; }
+  .bar.zero { background:var(--border); opacity:1; }
+  .bar-axis { display:flex; justify-content:space-between; font-family:'Space Mono',monospace; font-size:10px; color:var(--text2); margin-top:8px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .rows .row { display:grid; grid-template-columns:1fr auto; gap:4px 12px; margin-bottom:12px; font-size:13px; }
+  .row .lbl { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .row .cnt { font-family:'Space Mono',monospace; font-size:12px; color:var(--text2); }
+  .row .track { grid-column:1/3; height:6px; background:var(--bg3); border-radius:3px; overflow:hidden; }
+  .row .fill { height:100%; background:var(--accent); border-radius:3px; }
+  .empty { font-family:'Space Mono',monospace; font-size:12px; color:var(--text2); }
+  .note { font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); line-height:1.7; margin-top:6px; }
+  .err { border-color:#ff6060; }
+  .err .msg { color:#ff6060; font-size:14px; line-height:1.7; }
+  .list-item { display:grid; grid-template-columns:1fr auto; gap:6px 14px; align-items:center; padding:14px 0; border-bottom:1px solid var(--border); text-decoration:none; color:var(--text); }
+  .list-item:last-child { border-bottom:none; }
+  .list-item:hover .short { text-decoration:underline; }
+  .list-item .small { font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); }
+  .list-item .tot { font-family:'Space Mono',monospace; font-size:22px; font-weight:700; color:var(--accent); text-align:right; }
+  footer { border-top:1px solid var(--border); padding:24px 40px; font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); }
+  footer a { color:var(--text2); text-decoration:none; }
+  [hidden] { display:none !important; }
+  @media(max-width:600px) { .header-inner{padding:14px 20px} .hero{padding:36px 20px 16px} .main{padding:0 20px 60px} .nums{grid-template-columns:repeat(2,1fr)} .grid2{grid-template-columns:1fr} h1{letter-spacing:-2px} footer{padding:20px} }
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="content">
+  <header><div class="header-inner">
+    <a href="/" class="logo">tektik<span>.la</span></a>
+    <button class="ctrl-btn" onclick="toggleTheme()" aria-label="Tema">◐</button>
+  </div></header>
+
+  <div class="hero">
+    <div class="hero-tag">link istatistiği</div>
+    <h1>tıklama<br><em>raporu</em></h1>
+    <p class="hero-sub" id="hero-sub">Kısalttığın linklerin kaç kez, nereden ve hangi cihazdan açıldığını gör.</p>
+  </div>
+
+  <div class="main">
+    <!-- Hata -->
+    <div class="card err" id="view-error" hidden>
+      <div class="card-label">Rapor açılamadı</div>
+      <div class="msg" id="error-msg"></div>
+      <div class="btn-row"><a class="btn" href="/istatistik">Linklerim</a><a class="btn" href="/">Ana sayfa</a></div>
+    </div>
+
+    <!-- Link listesi (bu tarayıcıda kayıtlı linkler) -->
+    <div id="view-list" hidden>
+      <div class="card">
+        <div class="card-label">Bu tarayıcıdaki linklerin</div>
+        <div id="list-box"></div>
+        <p class="note" id="list-note"></p>
+      </div>
+    </div>
+
+    <!-- Tek link raporu -->
+    <div id="view-detail" hidden>
+      <div class="card">
+        <div class="card-label">Kısa link</div>
+        <div class="link-row"><div class="short" id="d-short"></div></div>
+        <div class="orig" id="d-orig"></div>
+        <div class="meta" id="d-meta"></div>
+        <div class="btn-row">
+          <button class="btn primary" id="btn-refresh" onclick="load(true)">↻ Yenile</button>
+          <button class="btn" id="btn-copy-short" onclick="copyText(shortUrl, this)">Kısa linki kopyala</button>
+          <button class="btn" id="btn-copy-report" onclick="copyText(location.href, this)">Rapor linkini kopyala</button>
+          <button class="btn" onclick="downloadCsv()">⬇ CSV indir</button>
+          <button class="btn" id="btn-save" onclick="toggleSaved()"></button>
+        </div>
+      </div>
+
+      <div class="nums">
+        <div class="num-box big"><div class="num" id="n-total">0</div><div class="num-label">Toplam tıklama</div></div>
+        <div class="num-box"><div class="num" id="n-today">0</div><div class="num-label">Bugün</div></div>
+        <div class="num-box"><div class="num" id="n-7">0</div><div class="num-label">Son 7 gün</div></div>
+        <div class="num-box"><div class="num" id="n-30">0</div><div class="num-label">Son 30 gün</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Günlük tıklama (son 30 gün)</div>
+        <div class="bars" id="bars"></div>
+        <div class="bar-axis"><span id="ax-start"></span><span id="ax-end"></span></div>
+      </div>
+
+      <div class="grid2">
+        <div class="card"><div class="card-label">Ülkeler</div><div class="rows" id="r-countries"></div></div>
+        <div class="card"><div class="card-label">Kaynak</div><div class="rows" id="r-sources"></div></div>
+      </div>
+      <div class="card"><div class="card-label">Cihaz</div><div class="rows" id="r-devices"></div></div>
+
+      <p class="note" id="d-note"></p>
+    </div>
+  </div>
+
+  <footer>
+    <a href="/">tektik.la</a> · © 2026 — Tüm araçlar ücretsiz
+  </footer>
+</div>
+
+<script>
+let theme = localStorage.getItem('tektik-theme') || 'dark';
+document.documentElement.setAttribute('data-theme', theme);
+function toggleTheme() { theme = theme === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', theme); localStorage.setItem('tektik-theme', theme); }
+const $ = id => document.getElementById(id);
+const STORE = 'tektik-mystats';
+let cur = null, shortUrl = '', lastData = null, timer = null;
+
+/* ---------- Kayıtlı linkler (sadece bu tarayıcıda) ---------- */
+function getSaved() { try { const a = JSON.parse(localStorage.getItem(STORE) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function putSaved(a) { try { localStorage.setItem(STORE, JSON.stringify(a.slice(0, 50))); } catch (e) {} }
+function isSaved(slug) { return getSaved().some(x => x.slug === slug); }
+function toggleSaved() {
+  if (!cur) return;
+  let a = getSaved();
+  if (isSaved(cur.slug)) a = a.filter(x => x.slug !== cur.slug);
+  else a.unshift({ slug: cur.slug, secret: cur.secret, url: (lastData && lastData.url) || '', t: Date.now() });
+  putSaved(a); renderSaveBtn();
+}
+function renderSaveBtn() { if (cur) $('btn-save').textContent = isSaved(cur.slug) ? '✓ Listemde (çıkar)' : '+ Listeme ekle'; }
+
+/* ---------- Yardımcılar ---------- */
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function parseHash() { const m = /^#([A-Za-z0-9_-]{1,40})\.([A-Za-z0-9_-]{16,64})$/.exec(location.hash); return m ? { slug: m[1], secret: m[2] } : null; }
+async function fetchStats(slug, secret) {
+  const r = await fetch('/api/stats?s=' + encodeURIComponent(slug) + '&k=' + encodeURIComponent(secret), { cache: 'no-store' });
+  if (!r.ok) { const e = new Error(r.status === 404 ? 'notfound' : 'server'); throw e; }
+  return r.json();
+}
+function fmtN(n) { return Number(n || 0).toLocaleString('tr-TR'); }
+function fmtDate(s) { return s ? new Date(s).toLocaleDateString('tr-TR', { day:'numeric', month:'long', year:'numeric' }) : ''; }
+function hostOf(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } }
+function copyText(text, btn) {
+  const orig = btn.textContent;
+  const done = ok => { btn.textContent = ok ? '✓ Kopyalandı' : 'Kopyalanamadı'; setTimeout(() => { btn.textContent = orig; }, 1600); };
+  const legacy = () => { try { const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly',''); ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); document.body.removeChild(ta); return ok; } catch (e) { return false; } };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => done(true)).catch(() => done(legacy())); else done(legacy());
+}
+
+const DEVICE_NAMES = { mobile:'Mobil', desktop:'Masaüstü', tablet:'Tablet', '?':'Bilinmiyor' };
+const SOURCE_NAMES = { direct:'Doğrudan / uygulama içi', instagram:'Instagram', facebook:'Facebook', x:'X (Twitter)', youtube:'YouTube', google:'Google', tiktok:'TikTok', linkedin:'LinkedIn', telegram:'Telegram', whatsapp:'WhatsApp', bing:'Bing', yandex:'Yandex', duckduckgo:'DuckDuckGo', pinterest:'Pinterest', reddit:'Reddit', snapchat:'Snapchat', line:'LINE' };
+function countryName(c) {
+  if (!/^[A-Z]{2}$/.test(c)) return 'Bilinmiyor';
+  let name = c;
+  try { name = new Intl.DisplayNames(['tr'], { type:'region' }).of(c) || c; } catch (e) {}
+  const flag = String.fromCodePoint(...[...c].map(ch => 127397 + ch.charCodeAt(0)));
+  return flag + ' ' + name;
+}
+function renderRows(boxId, items, nameFn) {
+  const box = $(boxId); box.textContent = '';
+  const total = items.reduce((s, x) => s + x.n, 0);
+  if (!total) { box.appendChild(el('div', 'empty', 'Henüz veri yok.')); return; }
+  items.forEach(x => {
+    const row = el('div', 'row');
+    row.appendChild(el('div', 'lbl', nameFn(x.k)));
+    row.appendChild(el('div', 'cnt', fmtN(x.n) + ' · %' + Math.round(x.n * 100 / total)));
+    const tr = el('div', 'track'); const f = el('div', 'fill'); f.style.width = (x.n * 100 / total) + '%'; tr.appendChild(f); row.appendChild(tr);
+    box.appendChild(row);
+  });
+}
+function istDate(offsetDays) {
+  const t = new Date(Date.now() + offsetDays * 86400000);
+  return new Intl.DateTimeFormat('en-CA', { timeZone:'Europe/Istanbul', year:'numeric', month:'2-digit', day:'2-digit' }).format(t);
+}
+function renderBars(daily) {
+  const map = {}; daily.forEach(x => { map[String(x.d).slice(0, 10)] = x.n; });
+  const days = []; for (let i = 29; i >= 0; i--) days.push(istDate(-i));
+  const max = Math.max(1, ...days.map(d => map[d] || 0));
+  const box = $('bars'); box.textContent = '';
+  days.forEach(d => {
+    const n = map[d] || 0;
+    const col = el('div', 'bar-col'); const b = el('div', 'bar' + (n ? '' : ' zero'));
+    b.style.height = n ? Math.max(4, n * 100 / max) + '%' : '2px';
+    const [y, m, dd] = d.split('-');
+    b.title = dd + '.' + m + '.' + y + ': ' + n;
+    col.appendChild(b); box.appendChild(col);
+  });
+  const f = s => { const [, m, d] = s.split('-'); return d + '.' + m; };
+  $('ax-start').textContent = f(days[0]); $('ax-end').textContent = f(days[days.length - 1]);
+}
+
+/* ---------- Görünümler ---------- */
+function show(which) { ['view-error', 'view-list', 'view-detail'].forEach(id => { $(id).hidden = id !== which; }); }
+function showError(msg) { $('error-msg').textContent = msg; show('view-error'); }
+
+async function load(manual) {
+  if (!cur) return;
+  const btn = $('btn-refresh');
+  if (manual) { btn.textContent = '...'; }
+  try {
+    const d = await fetchStats(cur.slug, cur.secret);
+    lastData = d; shortUrl = 'https://t1.ist/' + d.slug;
+    $('d-short').textContent = 't1.ist/' + d.slug;
+    $('d-orig').textContent = d.url;
+    const exp = d.expires_at ? 'Son geçerlilik: ' + fmtDate(d.expires_at) : 'Süresiz';
+    $('d-meta').textContent = 'Oluşturulma: ' + fmtDate(d.created_at) + ' · ' + exp;
+    $('n-total').textContent = fmtN(d.total); $('n-today').textContent = fmtN(d.today);
+    $('n-7').textContent = fmtN(d.days7); $('n-30').textContent = fmtN(d.days30);
+    renderBars(d.daily || []);
+    renderRows('r-countries', d.countries || [], countryName);
+    renderRows('r-sources', d.sources || [], k => SOURCE_NAMES[k] || k);
+    renderRows('r-devices', d.devices || [], k => DEVICE_NAMES[k] || k);
+    $('d-note').textContent = 'Bot, önizleme ve izleme istekleri (WhatsApp/Telegram önizlemeleri, arama botları) sayıma katılmaz' + (d.bots ? ' — şu ana kadar ' + fmtN(d.bots) + ' tanesi ayrıldı' : '') + '. Ülke ve kaynak ayrıntıları istatistik sistemi açıldıktan sonraki tıklamalar için tutulur; toplam sayı öncesini de içerir. IP adresi saklanmaz. Saatler Türkiye saatine göredir.';
+    renderSaveBtn();
+    if (isSaved(cur.slug)) { const a = getSaved(); const it = a.find(x => x.slug === cur.slug); if (it && !it.url) { it.url = d.url; putSaved(a); } }
+    show('view-detail');
+  } catch (e) {
+    if (!lastData) showError(e.message === 'notfound' ? 'Bu istatistik linki geçersiz ya da linkin süresi dolmuş. İstatistik linkini ana sayfada link oluştururken bir kez gösteriyoruz; kopyaladığın linkle tekrar dene.' : 'Şu an istatistik alınamadı, biraz sonra tekrar dene.');
+  }
+  if (manual) btn.textContent = '↻ Yenile';
+}
+
+async function renderList() {
+  const saved = getSaved();
+  const box = $('list-box'); box.textContent = '';
+  show('view-list');
+  if (!saved.length) {
+    box.appendChild(el('div', 'empty', 'Bu tarayıcıda kayıtlı link yok.'));
+    $('list-note').textContent = 'Ana sayfada bir link kısalttığında istatistik linki burada otomatik listelenir. Başka bir cihazdaki raporu açmak için istatistik linkine tıkla ve "Listeme ekle"ye bas.';
+    return;
+  }
+  $('list-note').textContent = 'Liste sadece bu tarayıcıda saklanır. Temizlersen ya da başka cihaza geçersen istatistik linklerini kaybetme, onları ayrıca kaydet.';
+  const rows = await Promise.all(saved.slice(0, 30).map(async it => {
+    try { return { it, d: await fetchStats(it.slug, it.secret) }; } catch (e) { return { it, d: null }; }
+  }));
+  rows.forEach(({ it, d }) => {
+    const a = el('a', 'list-item'); a.href = '#' + it.slug + '.' + it.secret;
+    const left = el('div');
+    left.appendChild(el('div', 'short', 't1.ist/' + it.slug));
+    left.appendChild(el('div', 'small', d ? hostOf(d.url) + ' · bugün ' + fmtN(d.today) + ' · 7 gün ' + fmtN(d.days7) : (hostOf(it.url || '') || '') + ' · veri alınamadı (süre dolmuş olabilir)'));
+    a.appendChild(left);
+    a.appendChild(el('div', 'tot', d ? fmtN(d.total) : '–'));
+    box.appendChild(a);
+  });
+}
+
+function csvEscape(v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+function downloadCsv() {
+  if (!lastData) return;
+  const d = lastData; const lines = [];
+  lines.push(['Kısa link', 't1.ist/' + d.slug].map(csvEscape).join(','));
+  lines.push(['Hedef', d.url].map(csvEscape).join(','));
+  lines.push(['Toplam tıklama', d.total].join(','));
+  lines.push(['Bugün', d.today].join(',')); lines.push(['Son 7 gün', d.days7].join(',')); lines.push(['Son 30 gün', d.days30].join(','));
+  lines.push(''); lines.push('Tarih,Tıklama');
+  (d.daily || []).forEach(x => lines.push(String(x.d).slice(0, 10) + ',' + x.n));
+  [['Ülke', d.countries, k => k], ['Kaynak', d.sources, k => SOURCE_NAMES[k] || k], ['Cihaz', d.devices, k => DEVICE_NAMES[k] || k]].forEach(([t, arr, fn]) => {
+    lines.push(''); lines.push(t + ',Tıklama'); (arr || []).forEach(x => lines.push(csvEscape(fn(x.k)) + ',' + x.n));
+  });
+  const blob = new Blob(['\ufeff' + lines.join('\n')], { type:'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'tektik-' + d.slug + '-istatistik.csv';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+function route() {
+  clearInterval(timer); lastData = null;
+  cur = parseHash();
+  if (cur) { load(false); timer = setInterval(() => { if (!document.hidden) load(false); }, 30000); }
+  else renderList();
+}
+window.addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>

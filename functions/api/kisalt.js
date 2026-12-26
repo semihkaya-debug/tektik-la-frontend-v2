@@ -1,4 +1,4 @@
-// POST /api/kisalt  { "url": "https://..." }  ->  { "slug": "abc123", "short_url": "https://t1.ist/abc123" }
+// POST /api/kisalt  { "url": "https://..." }  ->  { "slug": "abc123", "short_url": "https://t1.ist/abc123", "stats_url": "https://tektik.la/istatistik#abc123.<gizli kod>" }
 //
 // Link kısaltma artık tarayıcıdan doğrudan Supabase'e yazılmıyor, sadece bu uçtan geçiyor.
 // Gerekli ortam değişkenleri (Cloudflare Pages > Settings > Variables and Secrets):
@@ -28,6 +28,19 @@ function json(body, status = 200) {
     status,
     headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
   });
+}
+
+// İstatistik kodu: linkin sahibine verilir, veritabanında sadece SHA-256 özeti tutulur.
+function randomSecret() {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 function randomSlug(length = 6) {
@@ -69,6 +82,9 @@ export async function onRequestPost({ request, env }) {
   const supabaseUrl = env.SUPABASE_URL || DEFAULT_SUPABASE_URL;
   const expiresAt = new Date(Date.now() + LINK_LIFETIME_MS).toISOString();
 
+  const secret = randomSecret();
+  const statsHash = await sha256Hex(secret);
+
   // Slug çakışırsa (23505) yeniden dene
   for (let attempt = 0; attempt < 5; attempt++) {
     const slug = randomSlug();
@@ -85,6 +101,7 @@ export async function onRequestPost({ request, env }) {
           original_url: checked.url,
           expires_at: expiresAt,
           click_count: 0,
+          stats_hash: statsHash,
         }),
       });
     } catch {
@@ -92,7 +109,11 @@ export async function onRequestPost({ request, env }) {
     }
 
     if (res.ok) {
-      return json({ slug, short_url: `https://t1.ist/${slug}` }, 201);
+      return json({
+        slug,
+        short_url: `https://t1.ist/${slug}`,
+        stats_url: `https://tektik.la/istatistik#${slug}.${secret}`,
+      }, 201);
     }
     if (res.status === 409) continue;
     return json({ error: 'Şu an link oluşturulamadı, biraz sonra tekrar dene.' }, 502);

@@ -4,9 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>404 — Sayfa Bulunamadı | tektik.la</title>
+<meta name="robots" content="noindex, follow">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-GFPX2NXXR8"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-GFPX2NXXR8");</script>
 <style>
@@ -48,6 +49,12 @@
   .tool-pill:hover { border-color:var(--accent); color:var(--accent); }
   .tools-label { font-family:'Space Mono',monospace; font-size:10px; color:var(--text2); letter-spacing:2px; text-transform:uppercase; margin-bottom:14px; }
 
+  .hint { font-family:'Space Mono',monospace; font-size:12px; color:var(--text2); margin:-24px 0 36px; max-width:460px; line-height:1.8; }
+  .hint a { color:var(--accent); text-decoration:none; font-weight:700; }
+  .suggest { margin-bottom:44px; }
+  .search { width:100%; max-width:420px; background:var(--card); border:1px solid var(--border); color:var(--text); border-radius:10px; padding:12px 16px; font-family:'Space Mono',monospace; font-size:13px; outline:none; margin-bottom:18px; }
+  .search:focus { border-color:var(--accent); }
+  .empty { font-family:'Space Mono',monospace; font-size:12px; color:var(--text2); }
   footer { border-top:1px solid var(--border); padding:20px 40px; display:flex; justify-content:space-between; }
   footer p { font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); }
 
@@ -67,29 +74,29 @@
     <div class="title">Sayfa bulunamadı.</div>
     <p class="sub">
       <span id="path-display"></span> diye bir şey yok burada.<br>
-      Belki bir link süresi dolmuş, belki yazım hatası var.
+      Belki yazım hatası var, belki sayfa taşındı.
     </p>
+    <p class="hint" id="slug-hint" hidden></p>
+
+    <div class="suggest" id="suggest" hidden>
+      <div class="tools-label">Bunu mu aradın?</div>
+      <div class="tools-row" id="suggest-row"></div>
+    </div>
 
     <div class="actions">
       <a href="/" class="btn-primary">← Ana Sayfaya Dön</a>
       <a href="/" class="btn-ghost">Link Kısalt</a>
+      <a href="/istatistik" class="btn-ghost">📊 Link İstatistiği</a>
     </div>
 
-    <div class="tools-label">Seni bekleyen araçlar</div>
-    <div class="tools-row">
-      <a href="/cekilis" class="tool-pill">🎁 Çekiliş</a>
-      <a href="/password" class="tool-pill">🔑 Şifre</a>
-      <a href="/kelime" class="tool-pill">🔢 Kelime Sayacı</a>
-      <a href="/yuzde" class="tool-pill">💯 Yüzde</a>
-      <a href="/tarih" class="tool-pill">📅 Tarih</a>
-      <a href="/pomodoro" class="tool-pill">🍅 Pomodoro</a>
-      <a href="/markdown" class="tool-pill">📝 Markdown</a>
-    </div>
+    <div class="tools-label" id="tools-label">Seni bekleyen araçlar</div>
+    <input class="search" id="search" type="search" placeholder="Araç ara… (örn. şifre, qr, json)" aria-label="Araç ara" autocomplete="off">
+    <div class="tools-row" id="tools-row"></div>
   </div>
 
   <footer>
     <p>tektik.la</p>
-    <p>© 2025 — Tüm araçlar ücretsiz</p>
+    <p>© 2026 — Tüm araçlar ücretsiz</p>
   </footer>
 </div>
 
@@ -98,50 +105,111 @@ let theme = localStorage.getItem('tektik-theme') || 'dark';
 document.documentElement.setAttribute('data-theme', theme);
 function toggleTheme() { theme=theme==='dark'?'light':'dark'; document.documentElement.setAttribute('data-theme',theme); localStorage.setItem('tektik-theme',theme); }
 
-const path = window.location.pathname;
-const el = document.getElementById('path-display');
+// Araç listesi: ad, adres, arama kelimeleri
+const TOOLS = [
+  {n:'Link Kısalt', u:'/', k:'link kisalt url kisa t1 istatistik tiklama'},
+  {n:'Link İstatistiği', u:'/istatistik', k:'istatistik tiklama rapor link sayac'},
+  {n:'QR Kod ve Barkod', u:'/qr', k:'qr kod barkod wifi'},
+  {n:'QR Menü', u:'/qr-menu', k:'qr menu kafe restoran'},
+  {n:'Şifre Oluşturucu', u:'/password', k:'sifre password parola'},
+  {n:'Kelime Sayacı', u:'/kelime', k:'kelime karakter sayac say'},
+  {n:'Yüzde Hesapla', u:'/yuzde', k:'yuzde indirim artis hesap'},
+  {n:'KDV Hesapla', u:'/kdv', k:'kdv vergi fatura fis hesap'},
+  {n:'Tarih Hesapla', u:'/tarih', k:'tarih gun fark hesap takvim'},
+  {n:'Geri Sayım', u:'/gerisayim', k:'geri sayim sayac dogum gunu etkinlik'},
+  {n:'Dünya Saati', u:'/saat', k:'saat dunya zaman dilimi sehir'},
+  {n:'Pomodoro', u:'/pomodoro', k:'pomodoro odak zamanlayici timer'},
+  {n:'Çekiliş', u:'/cekilis', k:'cekilis kura rastgele'},
+  {n:'Fotoğraf Sıkıştırıcı', u:'/foto', k:'foto fotograf resim sikistir kucult jpg png'},
+  {n:'Görsel Kırpıcı', u:'/gorsel', k:'gorsel resim kirp boyutlandir'},
+  {n:'SVG Dönüştürücü', u:'/svg-converter', k:'svg png jpg webp donustur cevir'},
+  {n:'Renk Tonu Paleti', u:'/renk-tonu', k:'renk ton palet color hex'},
+  {n:'JSON Formatter', u:'/json', k:'json format duzenle validator'},
+  {n:'Markdown Editör', u:'/markdown', k:'markdown md editor onizleme'},
+  {n:'Base64', u:'/base64', k:'base64 encode decode kodla'},
+  {n:'HTML Encode', u:'/html-encode', k:'html encode decode entity url unicode'},
+  {n:'UUID Oluşturucu', u:'/uuid', k:'uuid ulid nanoid id'},
+  {n:'Binary Çevirici', u:'/binary', k:'binary ikili metin 0101'},
+  {n:'Whitespace Temizleyici', u:'/whitespace', k:'whitespace bosluk tab temizle'},
+  {n:'Metin Dönüştürücü', u:'/metin', k:'metin buyuk kucuk harf slug morse donustur'},
+  {n:'Türkçe Karakter Düzeltici', u:'/turkce', k:'turkce karakter duzelt klavye'},
+  {n:'Hashtag Oluşturucu', u:'/hashtag', k:'hashtag etiket instagram tiktok'},
+  {n:'E-posta İmzası', u:'/imza', k:'imza eposta mail email'},
+  {n:'CV Oluşturucu', u:'/cv', k:'cv ozgecmis pdf'},
+  {n:'IP Adresim', u:'/ip', k:'ip adres sorgu'},
+  {n:'Faiz ve Emeklilik Hesabı', u:'/hesap', k:'faiz emeklilik enflasyon birikim hesap'},
+  {n:'Dünya Kupası Takvimi', u:'/dk2026', k:'dunya kupasi 2026 mac takvim futbol'},
+  {n:'Hizmetler', u:'/hizmetler/', k:'hizmet kartvizit dijital'}
+];
+const POPULAR = ['/', '/qr', '/password', '/kelime', '/yuzde', '/foto', '/pomodoro', '/json'];
 
-// /r/SLUG ise Supabase'den çekip redirect et
-const rMatch = path.match(/^\/r\/([a-zA-Z0-9_-]+)$/);
-if (rMatch) {
-  const slug = rMatch[1];
-  const SUPABASE_URL = 'https://yxeuthrfqdquqgzwuxvm.supabase.co';
-  const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl4ZXV0aHJmcWRxdXFnend1eHZtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIxODE4NzcsImV4cCI6MjA4Nzc1Nzg3N30.h3hNyF_VOuCgnahMfzdGPXzohqDe4pOVVcjHhYyq06s';
-
-  // Yönlendiriliyor ekranı göster
-  document.querySelector('.main').innerHTML = '<div class="code" style="font-size:40px;letter-spacing:0">↗</div><div class="title" style="margin-top:16px">Yönlendiriliyor...</div><p class="sub">tektik.la/r/' + slug + '</p>';
-
-  fetch(SUPABASE_URL + '/rest/v1/links?slug=eq.' + slug + '&select=original_url,expires_at,click_count', {
-    headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
-  })
-  .then(function(r){ return r.json(); })
-  .then(function(data){
-    if (!data || data.length === 0) {
-      document.querySelector('.main').innerHTML = '<div class="code">404</div><div class="title" style="margin-top:8px">Link bulunamadı.</div><p class="sub">Bu link mevcut değil veya süresi dolmuş.</p><div class="actions"><a href="/" class="btn-primary">← Ana Sayfaya Dön</a></div>';
-      return;
-    }
-    if (data[0].expires_at && new Date(data[0].expires_at) < new Date()) {
-      document.querySelector('.main').innerHTML = '<div class="code">410</div><div class="title" style="margin-top:8px">Link süresi dolmuş.</div><p class="sub">Bu link artık geçerli değil.</p><div class="actions"><a href="/" class="btn-primary">← Ana Sayfaya Dön</a></div>';
-      return;
-    }
-    // Click artır
-    fetch(SUPABASE_URL + '/rest/v1/links?slug=eq.' + slug, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY },
-      body: JSON.stringify({ click_count: (data[0].click_count || 0) + 1 })
-    });
-    window.location.replace(data[0].original_url);
-  })
-  .catch(function(){
-    document.querySelector('.main').innerHTML = '<div class="code">500</div><div class="title" style="margin-top:8px">Bir hata oluştu.</div><div class="actions"><a href="/" class="btn-primary">← Ana Sayfaya Dön</a></div>';
-  });
-} else {
-  if (path && path !== '/404') {
-    el.textContent = '"tektik.la' + path + '"';
-  } else {
-    el.textContent = 'Aradığın sayfa';
-  }
+function fold(s) {
+  return String(s).replace(/İ/g, 'i').replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 }
+function lev(a, b) {
+  const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[n];
+}
+function firstSegment(path) {
+  let seg = String(path || '').replace(/^\/+|\/+$/g, '').split('/')[0] || '';
+  try { seg = decodeURIComponent(seg); } catch (e) {}
+  return fold(seg).replace(/\.html?$/, '');
+}
+function suggest(path) {
+  const seg = firstSegment(path);
+  if (seg.length < 2) return [];
+  const out = [];
+  TOOLS.forEach(t => {
+    if (t.u === '/') return;
+    const words = [fold(t.u.replace(/\//g, ''))].concat(fold(t.k).split(' '));
+    let best = seg === words[0] ? -1 : 99; // adres birebir tutuyorsa en üstte
+    words.forEach(w => {
+      if (w.length < 2) return;
+      if (Math.min(seg.length, w.length) >= 3 && (w.includes(seg) || seg.includes(w))) best = Math.min(best, 0);
+      else { const d = lev(seg, w); if (d <= Math.max(1, Math.floor(w.length / 4))) best = Math.min(best, d); }
+    });
+    if (best < 99) out.push({ t, best });
+  });
+  out.sort((a, b) => a.best - b.best);
+  return out.slice(0, 3).map(x => x.t);
+}
+function pill(t) { const a = document.createElement('a'); a.className = 'tool-pill'; a.href = t.u; a.textContent = t.n; return a; }
+function fillRow(id, list) {
+  const row = document.getElementById(id); row.textContent = '';
+  if (!list.length) { const e = document.createElement('div'); e.className = 'empty'; e.textContent = 'Eşleşen araç yok.'; row.appendChild(e); return; }
+  list.forEach(t => row.appendChild(pill(t)));
+}
+function renderTools(q) {
+  const f = fold(q || '').trim();
+  document.getElementById('tools-label').textContent = f ? 'Arama sonuçları' : 'Seni bekleyen araçlar';
+  if (!f) { fillRow('tools-row', POPULAR.map(u => TOOLS.find(t => t.u === u)).filter(Boolean)); return; }
+  fillRow('tools-row', TOOLS.filter(t => fold(t.n).includes(f) || fold(t.k).includes(f)).slice(0, 12));
+}
+function render(path) {
+  const el = document.getElementById('path-display');
+  el.textContent = (path && path !== '/404' && path !== '/') ? '"tektik.la' + path + '"' : 'Aradığın sayfa';
+  const sug = suggest(path);
+  document.getElementById('suggest').hidden = !sug.length;
+  if (sug.length) fillRow('suggest-row', sug);
+  // tektik.la/abc123 gibi 6 karakterlik kod: kısa linkler t1.ist üzerinde çalışır
+  const hint = document.getElementById('slug-hint');
+  const m = /^\/([a-z0-9]{6})\/?$/.exec(path || '');
+  hint.hidden = !m;
+  if (m) {
+    hint.textContent = 'Kısa linkler tektik.la üzerinde değil, ';
+    const a = document.createElement('a'); a.href = 'https://t1.ist/' + m[1]; a.textContent = 't1.ist/' + m[1];
+    hint.appendChild(a); hint.appendChild(document.createTextNode(' adresinde açılır.'));
+  }
+  renderTools('');
+}
+document.getElementById('search').addEventListener('input', e => renderTools(e.target.value));
+render(window.location.pathname);
 </script>
 </body>
 </html>

@@ -6,6 +6,7 @@
 // - Bilinmeyen slug? → normal 404 (bio link özelliği kaldırıldı)
 
 import { validateUrl, supabaseHeaders } from './_lib/guard.js';
+import { trackClick } from './_lib/track.js';
 
 const RESERVED = new Set([
   'admin', 'api', 'app', 'auth', 'base64', 'blog', 'cekilis', 'cv', 'dashboard', 'fatura', 'foto',
@@ -17,7 +18,7 @@ const RESERVED = new Set([
   'signup', 'static', 'tarih', 'turkce', 'www', 'yuzde', 'barkod', 'gizlilik', 'kvkk', 'iade', 'sozlesme',
   'destek', 'yardim', 'hakkimizda', 'about', 'contact', 'help', 'support',
   'terms', 'privacy', 'forgot-password', 'reset-password',
-  'svg-converter', 'kdv', 'instagram-font', 'ip', 'qr-menu', 'dk2026', 'hizmetler', 'imza'
+  'istatistik', 'svg-converter', 'kdv', 'instagram-font', 'ip', 'qr-menu', 'dk2026', 'hizmetler', 'imza'
 ]);
 
 export async function onRequest(context) {
@@ -51,7 +52,7 @@ export async function onRequest(context) {
 
     try {
       const res = await fetch(
-        `${SUPABASE_URL}/rest/v1/links?slug=eq.${encodeURIComponent(slug)}&select=original_url,expires_at,click_count`,
+        `${SUPABASE_URL}/rest/v1/links?slug=eq.${encodeURIComponent(slug)}&select=original_url,expires_at`,
         {
           headers: {
             'apikey': SUPABASE_KEY,
@@ -66,7 +67,7 @@ export async function onRequest(context) {
         return Response.redirect('https://tektik.la/?error=notfound', 302);
       }
 
-      const { original_url, expires_at, click_count } = data[0];
+      const { original_url, expires_at } = data[0];
 
       if (expires_at && new Date(expires_at) < new Date()) {
         return Response.redirect('https://tektik.la/?error=expired', 302);
@@ -77,15 +78,8 @@ export async function onRequest(context) {
         return Response.redirect('https://tektik.la/?error=blocked', 302);
       }
 
-      // Tıklama sayacı: service key varsa onunla (anonim yazma kapatılacak), yoksa eski anahtarla
-      const WRITE_KEY = env.SUPABASE_SERVICE_KEY || SUPABASE_KEY;
-      context.waitUntil(
-        fetch(`${SUPABASE_URL}/rest/v1/links?slug=eq.${encodeURIComponent(slug)}`, {
-          method: 'PATCH',
-          headers: supabaseHeaders(WRITE_KEY, { 'Content-Type': 'application/json' }),
-          body: JSON.stringify({ click_count: (click_count || 0) + 1 })
-        })
-      );
+      // Tıklama kaydı (ülke/cihaz/kaynak, bot ayrı) + atomik sayaç
+      trackClick(context, slug);
 
       return Response.redirect(original_url, 302);
 
