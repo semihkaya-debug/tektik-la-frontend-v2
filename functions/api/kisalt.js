@@ -4,6 +4,7 @@
 // Gerekli ortam değişkenleri (Cloudflare Pages > Settings > Variables and Secrets):
 //   SUPABASE_SERVICE_KEY  (zorunlu)  Supabase service_role key
 //   SAFE_BROWSING_KEY     (önerilir) Google Safe Browsing API key
+//   AGENCY_CODE           (opsiyonel) Ajans kodu. İstekte doğru kod varsa link süresiz olur (en az 16 karakter seç)
 //   SUPABASE_URL          (opsiyonel) varsayılan aşağıda
 
 import { validateUrl, isFlaggedBySafeBrowsing, supabaseHeaders } from '../_lib/guard.js';
@@ -43,6 +44,15 @@ async function sha256Hex(text) {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+// Ajans kodu karşılaştırması: iki SHA-256 özeti sabit sürede karşılaştırılır.
+async function codesMatch(given, expected) {
+  const a = await sha256Hex(given);
+  const b = await sha256Hex(expected);
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
 function randomSlug(length = 6) {
   const bytes = new Uint8Array(length);
   crypto.getRandomValues(bytes);
@@ -70,6 +80,16 @@ export async function onRequestPost({ request, env }) {
     return json({ error: ERRORS.invalid }, 400);
   }
 
+  // Ajans kodu: doğruysa link süresiz olur. Kod verilmişse ama yanlışsa ya da ayarlı değilse reddedilir.
+  let permanent = false;
+  const agencyCode = body && typeof body.agency_code === 'string' ? body.agency_code.trim() : '';
+  if (agencyCode) {
+    if (!env.AGENCY_CODE || agencyCode.length > 200 || !(await codesMatch(agencyCode, env.AGENCY_CODE))) {
+      return json({ error: 'Ajans kodu geçersiz.', code: 'agency_invalid' }, 403);
+    }
+    permanent = true;
+  }
+
   const checked = validateUrl(body && body.url);
   if (!checked.ok) {
     return json({ error: ERRORS[checked.reason] || ERRORS.invalid }, 400);
@@ -80,7 +100,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   const supabaseUrl = env.SUPABASE_URL || DEFAULT_SUPABASE_URL;
-  const expiresAt = new Date(Date.now() + LINK_LIFETIME_MS).toISOString();
+  const expiresAt = permanent ? null : new Date(Date.now() + LINK_LIFETIME_MS).toISOString();
 
   const secret = randomSecret();
   const statsHash = await sha256Hex(secret);
@@ -113,6 +133,7 @@ export async function onRequestPost({ request, env }) {
         slug,
         short_url: `https://t1.ist/${slug}`,
         stats_url: `https://tektik.la/istatistik#${slug}.${secret}`,
+        permanent,
       }, 201);
     }
     if (res.status === 409) continue;

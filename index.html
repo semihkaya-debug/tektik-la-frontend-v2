@@ -208,6 +208,12 @@
   .result-box.show { display: flex; }
   .result-url { font-family: 'Space Mono', monospace; font-size: 15px; color: var(--accent); font-weight: 700; flex: 1; min-width: 0; overflow-wrap: anywhere; word-break: normal; line-height: 1.3; }
   .result-meta { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--text2); margin-top: 6px; }
+  .agency-row { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--text2); margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .agency-row a { color: var(--text2); text-decoration: underline; }
+  .agency-row input { background: transparent; border: 1px solid var(--border); color: var(--text); border-radius: 6px; padding: 4px 8px; font-family: inherit; font-size: 11px; width: 130px; }
+  .agency-row button { background: none; border: 1px solid var(--border); color: var(--text2); border-radius: 6px; padding: 3px 9px; cursor: pointer; font-family: inherit; font-size: 11px; }
+  .agency-row button:hover { border-color: var(--accent); color: var(--accent); }
+  #agency-box { gap: 6px; align-items: center; }
   .result-stats { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--text2); margin-top: 10px; line-height: 1.7; }
   .result-stats a { color: var(--accent); text-decoration: none; font-weight: 700; }
   .result-stats button { background: none; border: 1px solid var(--border); color: var(--text2); border-radius: 6px; padding: 3px 9px; margin-left: 6px; cursor: pointer; font-family: inherit; font-size: 11px; }
@@ -2081,17 +2087,18 @@ async function shortenLink() {
     const res = await fetch('/api/kisalt', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ url: fullUrl })
+      body: JSON.stringify({ url: fullUrl, agency_code: getAgencyCode() || undefined })
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
+      if (data && data.code === 'agency_invalid') { try { localStorage.removeItem('tektik-agency'); } catch (e) {} renderAgencyState(); throw new Error('Ajans kodu geçersiz, kayıtlı kod silindi. Doğru kodu girip tekrar dene.'); }
       throw new Error(data.error || 'Link oluşturulamadı.');
     }
     const slug = data.slug;
     const shortUrl = data.short_url;
     currentShortUrl = shortUrl;
     document.getElementById('result-url').textContent = shortUrl;
-    document.getElementById('result-meta').textContent = 'Geçici · 0 tıklama';
+    document.getElementById('result-meta').textContent = (data.permanent ? 'Süresiz' : 'Geçici') + ' · 0 tıklama';
     showStatsLink(data.stats_url);
     document.getElementById('result-box').style.display = 'flex';
     generateQR(shortUrl);
@@ -2111,6 +2118,27 @@ async function shortenLink() {
   btn.disabled = false;
   document.getElementById('btn-text').textContent = lang === 'en' ? 'Shorten' : 'Kısalt';
 }
+
+/* Ajans kodu: bu tarayıcıda saklanır, doğruysa kısaltılan linkler süresiz olur */
+function getAgencyCode() { try { return (localStorage.getItem('tektik-agency') || '').trim(); } catch (e) { return ''; } }
+function renderAgencyState() {
+  var st = document.getElementById('agency-state'); if (!st) return;
+  st.textContent = getAgencyCode() ? '✓ Ajans modu açık: linkler süresiz' : '';
+  var rm = document.getElementById('agency-clear'); if (rm) rm.style.display = getAgencyCode() ? 'inline-block' : 'none';
+}
+function toggleAgency(ev) {
+  if (ev) ev.preventDefault();
+  var b = document.getElementById('agency-box'); if (!b) return;
+  b.style.display = b.style.display === 'none' ? 'inline-flex' : 'none';
+  renderAgencyState();
+}
+function saveAgency() {
+  var i = document.getElementById('agency-input'); var v = (i.value || '').trim();
+  if (!v) return;
+  try { localStorage.setItem('tektik-agency', v); } catch (e) {}
+  i.value = ''; document.getElementById('agency-box').style.display = 'none'; renderAgencyState();
+}
+function clearAgency() { try { localStorage.removeItem('tektik-agency'); } catch (e) {} renderAgencyState(); }
 
 function showStatus(msg, type) {
   const el = document.getElementById('status-msg');
@@ -2722,6 +2750,7 @@ document.querySelectorAll('#main-tools-grid .tool-card').forEach(function(card) 
             '<button class="btn-primary" id="shorten-btn" onclick="shortenLink()"><span id="btn-text">Kısalt</span></button>' +
           '</div>' +
           '<div class="status" id="status-msg"></div>' +
+          '<div class="agency-row"><a href="#" id="agency-toggle" onclick="toggleAgency(event)">Ajans kodu</a> <span id="agency-box" style="display:none"><input type="password" id="agency-input" placeholder="Ajans kodu" autocomplete="off" /><button type="button" onclick="saveAgency()">Kaydet</button></span> <span id="agency-state">' + (getAgencyCode() ? '✓ Ajans modu açık: linkler süresiz' : '') + '</span> <button type="button" id="agency-clear" onclick="clearAgency()" style="display:' + (getAgencyCode() ? 'inline-block' : 'none') + '">Kodu kaldır</button></div>' +
           '<div class="result-box" id="result-box"><div style="flex:1"><div class="result-url" id="result-url"></div><div class="result-meta" id="result-meta"></div><div class="result-stats" id="result-stats" style="display:none"></div></div><button class="btn-primary" id="copy-btn" onclick="copyResult()">Kopyala</button></div>' +
           '<div class="qr-box" id="qr-box">' +
             '<div id="qrcode-result"></div>' +
@@ -2989,6 +3018,7 @@ document.querySelectorAll('#main-tools-grid .tool-card').forEach(function(card) 
   window.shareTektik = shareTektik;
   window.scrollToTools = scrollToTools;
   window.shortenLink = shortenLink;
+  window.toggleAgency = toggleAgency; window.saveAgency = saveAgency; window.clearAgency = clearAgency;
   window.clearHistory = clearHistory;
   window.copyResult = copyResult;
   window.downloadQR = downloadQR;
