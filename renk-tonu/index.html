@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <script>document.documentElement.setAttribute('data-theme',localStorage.getItem('tektik-theme')||'dark')</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Renk Tonu Paleti — Color Shades Generator | tektik.la</title>
+<title>Renk Tonu Paleti — Tailwind Renk Paleti Üretici | tektik.la</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
-<meta name="description" content="Bir renkten 10 ton üret. Açık ve koyu tonlar, CSS değişkenleri olarak kopyala.">
+<meta name="description" content="Bir renkten Tailwind tarzı renk paleti üret (50–950). Kontrast bilgisi, CSS, Tailwind, SCSS ve JSON dışa aktarma. Ücretsiz.">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-GFPX2NXXR8"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-GFPX2NXXR8");</script>
 <style>
@@ -38,13 +38,27 @@ h1 em{font-style:normal;color:var(--accent)}
 .steps-row{display:flex;align-items:center;gap:12px;margin-left:auto}
 .steps-label{font-family:'Space Mono',monospace;font-size:11px;color:var(--text2)}
 .steps-select{background:var(--input-bg);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:8px;font-family:'Space Mono',monospace;font-size:12px;outline:none;cursor:pointer}
-.shades-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;margin-bottom:20px}
+.shades-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px;margin-bottom:12px}
 .shade-item{cursor:pointer;border-radius:8px;overflow:hidden;border:1px solid var(--border);transition:transform 0.15s}
 .shade-item:hover{transform:translateY(-2px)}
 .shade-color{height:60px}
 .shade-info{padding:6px 4px;background:var(--card)}
 .shade-hex{font-family:'Space Mono',monospace;font-size:9px;color:var(--text2);text-align:center;display:block}
 .shade-num{font-family:'Space Mono',monospace;font-size:9px;color:var(--text2);text-align:center;display:block;margin-top:2px}
+.shade-color{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
+.shade-ct{font-family:'Space Mono',monospace;font-size:9px;color:var(--text2);text-align:center;display:block;margin-top:2px;white-space:nowrap}
+.shade-item:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.contrast-note{font-family:'Space Mono',monospace;font-size:11px;color:var(--text2);margin-bottom:16px;line-height:1.6}
+.contrast-note.warn{color:#e8a33d}
+.color-err{font-family:'Space Mono',monospace;font-size:12px;color:#ff6060;margin:-12px 0 16px}
+.hex-input.bad{border-color:#ff6060}
+.hex-input{width:230px;max-width:100%}
+.name-input{width:130px}
+.name-wrap{display:flex;align-items:center;gap:10px;margin-left:auto}
+.fmt-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.fmt-btn{padding:8px 16px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);font-family:'Space Mono',monospace;font-size:12px;cursor:pointer;transition:all .2s}
+.fmt-btn:hover,.fmt-btn.active{border-color:var(--accent);color:var(--accent)}
+.ctrl-btn.active{border-color:var(--accent);color:var(--accent)}
 .action-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .btn-primary{background:var(--accent);color:#0a0a0a;border:none;padding:12px 24px;border-radius:10px;font-family:'Space Mono',monospace;font-size:13px;font-weight:700;cursor:pointer;transition:all 0.2s}
 .btn-primary:hover{opacity:0.9;transform:translateY(-1px)}
@@ -64,7 +78,7 @@ h1 em{font-style:normal;color:var(--accent)}
 footer{border-top:1px solid var(--border);padding:20px 40px;display:flex;justify-content:center}
 footer p,footer a{font-family:'Space Mono',monospace;font-size:11px;color:var(--text2)!important;text-decoration:none!important}
 footer a:hover{color:var(--accent)!important}
-@media(max-width:700px){header{padding:16px 20px}.hero,.main{padding-left:20px;padding-right:20px}.shades-grid{grid-template-columns:repeat(5,1fr)}.picker-row{flex-wrap:wrap}.steps-row{margin-left:0}}
+@media(max-width:700px){header .header-inner{padding:12px 20px}.content{width:100%}.hex-input{flex:1;min-width:0;width:auto}.name-wrap{margin-left:0;width:100%}.name-input{flex:1}.css-box{font-size:10px}.share-bar{padding:20px}footer{flex-wrap:wrap;gap:10px;padding:24px 20px}.seo-section{padding:32px 20px 48px}.action-row .btn-primary,.action-row .btn-sec{flex:1 1 100%}.hero,.main{padding-left:20px;padding-right:20px}.shades-grid{grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}.picker-row{flex-wrap:wrap}.steps-row{margin-left:0}}
   .seo-section{max-width:860px;margin:0 auto;padding:40px 40px 60px;border-top:1px solid var(--border);text-align:left}
   .seo-h2{font-size:clamp(18px,2.5vw,24px);font-weight:800;letter-spacing:-0.5px;margin-bottom:12px;color:var(--text)}
   .seo-desc{font-size:14px;color:var(--text2);line-height:1.8;margin-bottom:24px}
@@ -93,55 +107,59 @@ footer a:hover{color:var(--accent)!important}
 </header>
 
   <div class="hero">
-    <div class="hero-tag">tasarım aracı</div>
-    <h1>renk tonu <em>paleti</em></h1>
-    <p class="hero-sub">Bir renkten 10 ton üret. Tailwind tarzı palet, CSS değişkenleri olarak kopyala.</p>
+    <div class="hero-tag" id="hero-tag">tasarım aracı</div>
+    <h1 id="hero-h1">renk tonu <em>paleti</em></h1>
+    <p class="hero-sub" id="hero-sub"></p>
   </div>
-
   <div class="main">
     <div class="picker-row">
-      <button class="color-pick" onclick="document.getElementById('cp').click()">
+      <button class="color-pick" type="button" aria-label="Color" onclick="document.getElementById('cp').click()">
         <input type="color" id="cp" value="#c8f530" oninput="onColorPick(this.value)">
       </button>
-      <input type="text" class="hex-input" id="hex-input" value="#c8f530" oninput="onHexInput(this.value)" placeholder="#000000" maxlength="7">
+      <input type="text" class="hex-input" id="hex-input" value="#c8f530" oninput="onHexInput(this.value)" onblur="normalizeHex()" spellcheck="false" autocomplete="off" aria-label="Color code">
       <div class="steps-row">
-        <span class="steps-label">Adım sayısı</span>
+        <label class="steps-label" id="lbl-steps" for="steps-select">Ton sayısı</label>
         <select class="steps-select" id="steps-select" onchange="generate()">
-          <option value="5">5 ton</option>
-          <option value="10" selected>10 ton</option>
-          <option value="12">12 ton</option>
+          <option value="5" id="opt-5">5 ton</option>
+          <option value="9" id="opt-9">9 ton</option>
+          <option value="11" id="opt-11" selected>11 ton (50–950)</option>
         </select>
       </div>
     </div>
-
+    <div class="color-err" id="color-err" style="display:none"></div>
     <div class="shades-grid" id="shades-grid"></div>
-
-    <div class="action-row">
-      <button class="btn-primary" onclick="copyCSSVars()">CSS Değişkenleri Kopyala</button>
-      <button class="btn-sec" onclick="copyHexList()">HEX Listesi Kopyala</button>
-      <button class="btn-sec" onclick="randomColor()">🎲 Rastgele</button>
+    <div class="contrast-note" id="contrast-note"></div>
+    <div class="contrast-note warn" id="dup-note" style="display:none"></div>
+    <div class="fmt-row">
+      <button class="fmt-btn active" id="fmt-css" onclick="setFmt('css')">CSS</button>
+      <button class="fmt-btn" id="fmt-tailwind" onclick="setFmt('tailwind')">Tailwind</button>
+      <button class="fmt-btn" id="fmt-scss" onclick="setFmt('scss')">SCSS</button>
+      <button class="fmt-btn" id="fmt-json" onclick="setFmt('json')">JSON</button>
+      <span class="name-wrap"><label class="steps-label" id="lbl-name" for="pal-name">Palet adı</label><input type="text" class="hex-input name-input" id="pal-name" value="primary" maxlength="24" spellcheck="false"></span>
     </div>
-
     <div class="css-box" id="css-box"></div>
+    <div class="action-row">
+      <button class="btn-primary" id="copy-export" onclick="copyExport()">Kopyala</button>
+      <button class="btn-sec" id="copy-hex" onclick="copyHexList()">HEX Listesi Kopyala</button>
+      <button class="btn-sec" id="random-btn" onclick="randomColor()">🎲 Rastgele</button>
+    </div>
   </div>
-
-
 <div style="max-width:860px;margin:0 auto;padding:0 40px 40px;border-top:none">
   <a href="/blog/uyumlu-renk-paleti-olusturma" style="display:inline-flex;align-items:center;gap:8px;font-family:'Space Mono',monospace;font-size:12px;color:var(--text2);text-decoration:none;border:1px solid var(--border);border-radius:8px;padding:10px 16px;transition:all 0.2s" onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text2)'">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-    Uyumlu Renk Paleti Oluşturma
+    <span id="blog-text">Uyumlu Renk Paleti Oluşturma</span>
   </a>
 </div>
 <div class="seo-section">
-<h2 class="seo-h2">Seçtiğin Rengin Tüm Tonlarını Keşfet</h2>
-<p class="seo-desc">Ana rengini gir ve tektik.la senin için açık ve koyu tüm varyasyonları listelesin. Tailwind benzeri 10 tonluk palet oluştur, CSS değişkenlerini kopyala. Üye olmadan, ücretsiz kullan.</p>
+<h2 class="seo-h2" id="seo-h2">Seçtiğin Rengin Tüm Tonlarını Keşfet</h2>
+<p class="seo-desc" id="seo-desc">Ana rengini gir ve tektik.la senin için açık ve koyu tüm varyasyonları listelesin. Tailwind benzeri 10 tonluk palet oluştur, CSS değişkenlerini kopyala. Üye olmadan, ücretsiz kullan.</p>
 </div>
 <div class="share-bar">
-    <span class="share-label">Paylaş</span>
+    <span class="share-label" id="share-label">Paylaş</span>
     <a class="share-btn x" href="https://twitter.com/intent/tweet?text=Renk tonu paleti — tektik.la&url=https://tektik.la/renk-tonu" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.742l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg> Twitter</a>
     <a class="share-btn wa" href="https://wa.me/?text=https://tektik.la/renk-tonu" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> WhatsApp</a>
     <a class="share-btn tg" href="https://t.me/share/url?url=https://tektik.la/renk-tonu" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg> Telegram</a>
-    <button class="share-btn cp" onclick="navigator.clipboard.writeText('https://tektik.la/renk-tonu').then(()=>{this.textContent='✓ Kopyalandı!';setTimeout(()=>this.textContent='🔗 Linki Kopyala',2000)})">🔗 Linki Kopyala</button>
+    <button class="share-btn cp" id="btn-copylink" onclick="copyLink(this)">🔗 Linki Kopyala</button>
   </div>
     <footer>
     <p>tektik.la</p>
@@ -149,149 +167,169 @@ footer a:hover{color:var(--accent)!important}
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
       info@tektik.la
     </a>
-    <p>© 2025 — Tüm araçlar ücretsiz</p>
+    <p id="footer-text">© 2026 — Tüm araçlar ücretsiz</p>
   </footer>
 </div>
 <script>
-function toggleTheme(){var t=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',t);localStorage.setItem('tektik-theme',t)}
-var _lang=localStorage.getItem('tektik-lang')||'tr';
-function setLang(l){_lang=l;localStorage.setItem('tektik-lang',l);document.getElementById('btn-tr').classList.toggle('active',l==='tr');document.getElementById('btn-en').classList.toggle('active',l==='en')}
-setLang(_lang);
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+var theme = lsGet('tektik-theme') === 'light' ? 'light' : 'dark';
+var lang = lsGet('tektik-lang') === 'en' ? 'en' : 'tr';
+document.documentElement.setAttribute('data-theme', theme);
+window.toggleTheme = function(){ theme = theme==='dark'?'light':'dark'; document.documentElement.setAttribute('data-theme', theme); lsSet('tektik-theme', theme); };
 
-function hexToRgb(hex){var r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);return{r:r,g:g,b:b}}
-function rgbToHex(r,g,b){return '#'+[r,g,b].map(function(v){return Math.round(Math.min(255,Math.max(0,v))).toString(16).padStart(2,'0')}).join('')}
-function mixWithWhite(hex,ratio){var c=hexToRgb(hex);return rgbToHex(c.r+(255-c.r)*ratio,c.g+(255-c.g)*ratio,c.b+(255-c.b)*ratio)}
-function mixWithBlack(hex,ratio){var c=hexToRgb(hex);return rgbToHex(c.r*(1-ratio),c.g*(1-ratio),c.b*(1-ratio))}
-function getLuminance(hex){var c=hexToRgb(hex);return(0.299*c.r+0.587*c.g+0.114*c.b)/255}
+var currentHex = '#c8f530', shades = [], labels = [], fmt = 'css';
+var SETS = {
+  '5':  { labels:['100','300','500','700','900'], lt:[0.82,0.45], dk:[0.40,0.80] },
+  '9':  { labels:['100','200','300','400','500','600','700','800','900'], lt:[0.82,0.65,0.45,0.22], dk:[0.20,0.40,0.60,0.80] },
+  '11': { labels:['50','100','200','300','400','500','600','700','800','900','950'], lt:[0.92,0.82,0.65,0.45,0.22], dk:[0.20,0.40,0.60,0.80,0.92] }
+};
+var tx = {
+ tr:{ heroTag:'tasarım aracı', heroH1:'renk tonu <em>paleti</em>', heroSub:'Bir renkten Tailwind tarzı palet üret. CSS, Tailwind, SCSS ya da JSON olarak kopyala, kontrastı gör.',
+  steps:'Ton sayısı', t5:'5 ton', t9:'9 ton', t11:'11 ton (50–950)', name:'Palet adı', ph:'#3b82f6, rgb(59,130,246), hsl(217 91% 60%)',
+  errColor:'Renk anlaşılamadı. Örnek: #3b82f6, 3b82f6, #abc, rgb(59,130,246), hsl(217,91%,60%)',
+  copyFmt:'Kopyala', copyHex:'HEX Listesi Kopyala', random:'🎲 Rastgele', copied:'✓ Kopyalandı!', copyFail:'Kopyalanamadı', copiedHex:' kopyalandı',
+  contrastNote:'Her tonun altındaki not, en okunaklı yazı rengiyle (beyaz/siyah) kontrast oranını ve WCAG düzeyini gösterir.', dupNote:'Bu renk çok açık ya da çok koyu olduğu için bazı tonlar aynı çıkabilir.',
+  blog:'Uyumlu Renk Paleti Oluşturma', share:'Paylaş', copylink:'🔗 Linki Kopyala', linkcopied:'✓ Kopyalandı!',
+  h2:'Seçtiğin Rengin Tüm Tonlarını Keşfet', desc:'Ana rengini gir ve tektik.la senin için açık ve koyu tüm tonları, her tonun okunabilirlik (kontrast) bilgisiyle listelesin. Tailwind benzeri palet oluştur; CSS değişkeni, Tailwind ayarı, SCSS veya JSON olarak kopyala. Üye olmadan, ücretsiz.', footer:'© 2026 — Tüm araçlar ücretsiz' },
+ en:{ heroTag:'design tool', heroH1:'color shade <em>palette</em>', heroSub:'Generate a Tailwind-style palette from one color. Copy as CSS, Tailwind, SCSS or JSON and check contrast.',
+  steps:'Shades', t5:'5 shades', t9:'9 shades', t11:'11 shades (50–950)', name:'Palette name', ph:'#3b82f6, rgb(59,130,246), hsl(217 91% 60%)',
+  errColor:'Could not read the color. Examples: #3b82f6, 3b82f6, #abc, rgb(59,130,246), hsl(217,91%,60%)',
+  copyFmt:'Copy', copyHex:'Copy HEX list', random:'🎲 Random', copied:'✓ Copied!', copyFail:'Copy failed', copiedHex:' copied',
+  contrastNote:'The note under each shade shows the contrast ratio with the most readable text color (white/black) and its WCAG level.', dupNote:'This color is very light or dark, so some shades may come out the same.',
+  blog:'Creating a Harmonious Color Palette', share:'Share', copylink:'🔗 Copy link', linkcopied:'✓ Copied!',
+  h2:'Explore Every Shade of Your Color', desc:'Enter your base color and tektik.la lists all light and dark shades with readability (contrast) info for each. Build a Tailwind-style palette and copy it as CSS variables, Tailwind config, SCSS or JSON. Free, no sign-up.', footer:'© 2026 — All tools are free' }
+};
 
-function generateShades(hex,steps){
-  var shades=[];
-  var half=Math.floor(steps/2);
-  for(var i=half;i>0;i--) shades.push(mixWithWhite(hex,i/half*0.9));
-  shades.push(hex);
-  for(var j=1;j<=steps-half-1;j++) shades.push(mixWithBlack(hex,j/(steps-half)*0.85));
-  return shades;
+/* ── Renk matematiği ─────────────────────────────── */
+function clamp(v, a, b){ return Math.min(b, Math.max(a, v)); }
+function rgbToHex(r, g, b){ return '#' + [r,g,b].map(function(v){ return Math.round(clamp(v,0,255)).toString(16).padStart(2,'0'); }).join(''); }
+function hexToRgb(h){ return { r:parseInt(h.slice(1,3),16), g:parseInt(h.slice(3,5),16), b:parseInt(h.slice(5,7),16) }; }
+function rgbToHsl(r, g, b){
+  r/=255; g/=255; b/=255; var mx = Math.max(r,g,b), mn = Math.min(r,g,b), l = (mx+mn)/2, h = 0, s = 0, d = mx - mn;
+  if (d) { s = l > 0.5 ? d/(2-mx-mn) : d/(mx+mn); if (mx===r) h = (g-b)/d + (g<b?6:0); else if (mx===g) h = (b-r)/d + 2; else h = (r-g)/d + 4; h *= 60; }
+  return { h:h, s:s*100, l:l*100 };
 }
+function hslToHex(h, s, l){
+  h = ((h % 360) + 360) % 360; s = clamp(s,0,100)/100; l = clamp(l,0,100)/100;
+  var a = s*Math.min(l,1-l), f = function(n){ var k = (n + h/30) % 12; return 255*(l - a*Math.max(-1, Math.min(k-3, 9-k, 1))); };
+  return rgbToHex(f(0), f(8), f(4));
+}
+function parseColor(str){
+  var t = String(str).trim().toLowerCase(), m;
+  if ((m = /^#?([0-9a-f]{3})$/.exec(t))) return '#' + m[1].split('').map(function(c){ return c + c; }).join('');
+  if ((m = /^#?([0-9a-f]{6})$/.exec(t))) return '#' + m[1];
+  if ((m = /^rgba?\(\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})(?:[\s,\/]+[\d.]+%?)?\s*\)$/.exec(t))) { if (+m[1] > 255 || +m[2] > 255 || +m[3] > 255) return null; return rgbToHex(+m[1], +m[2], +m[3]); }
+  if ((m = /^hsla?\(\s*(-?[\d.]+)(?:deg)?[\s,]+([\d.]+)%[\s,]+([\d.]+)%(?:[\s,\/]+[\d.]+%?)?\s*\)$/.exec(t))) { if (+m[2] > 100 || +m[3] > 100) return null; return hslToHex(+m[1], +m[2], +m[3]); }
+  return null;
+}
+function lin(v){ v /= 255; return v <= 0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4); }
+function lum(hex){ var c = hexToRgb(hex); return 0.2126*lin(c.r) + 0.7152*lin(c.g) + 0.0722*lin(c.b); }
+function contrast(a, b){ var x = lum(a), y = lum(b); return (Math.max(x,y) + 0.05) / (Math.min(x,y) + 0.05); }
+function textFor(hex){
+  var w = contrast(hex, '#ffffff'), k = contrast(hex, '#000000');
+  var best = w >= k ? { text:'#ffffff', ratio:w } : { text:'#000000', ratio:k };
+  best.level = best.ratio >= 7 ? 'AAA' : best.ratio >= 4.5 ? 'AA' : best.ratio >= 3 ? 'AA Large' : '—';
+  return best;
+}
+function generateShades(hex, steps){
+  var set = SETS[String(steps)] || SETS['11'], c = hexToRgb(hex), hsl = rgbToHsl(c.r, c.g, c.b), half = set.lt.length, out = [];
+  var HI = 97, LO = 5, bl = hsl.l;
+  for (var i = 0; i < half; i++) out.push(hslToHex(hsl.h, hsl.s, bl + (Math.max(HI, bl) - bl) * set.lt[i]));
+  out.push(hex);
+  for (var j = 0; j < set.dk.length; j++) out.push(hslToHex(hsl.h, hsl.s, bl - (bl - Math.min(LO, bl)) * set.dk[j]));
+  return { colors: out, labels: set.labels };
+}
+window.__rt = { parseColor: parseColor, generateShades: generateShades, contrast: contrast, textFor: textFor };
 
-var currentHex='#c8f530';
-var currentShades=[];
-
+/* ── Arayüz ──────────────────────────────────────── */
+function paletteName(){ var n = ($('pal-name').value || '').trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, ''); return n || 'primary'; }
+function exportText(){
+  var n = paletteName(), i;
+  if (fmt === 'css') return ':root {\n' + shades.map(function(h, k){ return '  --' + n + '-' + labels[k] + ': ' + h + ';'; }).join('\n') + '\n}';
+  if (fmt === 'scss') return shades.map(function(h, k){ return '$' + n + '-' + labels[k] + ': ' + h + ';'; }).join('\n');
+  if (fmt === 'json') { var o = {}; o[n] = {}; shades.forEach(function(h, k){ o[n][labels[k]] = h; }); return JSON.stringify(o, null, 2); }
+  return "module.exports = {\n  theme: {\n    extend: {\n      colors: {\n        '" + n + "': {\n" + shades.map(function(h, k){ return "          " + labels[k] + ": '" + h + "',"; }).join('\n') + "\n        },\n      },\n    },\n  },\n};";
+}
 function generate(){
-  var steps=parseInt(document.getElementById('steps-select').value);
-  currentShades=generateShades(currentHex,steps);
-  var labels=['50','100','200','300','400','500','600','700','800','900','950','975'].slice(0,steps);
-  var grid=document.getElementById('shades-grid');
-  grid.style.gridTemplateColumns='repeat('+steps+',1fr)';
-  grid.innerHTML=currentShades.map(function(hex,i){
-    var lum=getLuminance(hex);
-    var textColor=lum>0.5?'#111':'#fff';
-    return '<div class="shade-item" onclick="copyHex(\''+hex+'\')" title="'+hex+'">'
-      +'<div class="shade-color" style="background:'+hex+'"></div>'
-      +'<div class="shade-info"><span class="shade-hex">'+hex+'</span><span class="shade-num">'+labels[i]+'</span></div>'
-      +'</div>';
-  }).join('');
-  updateCSS(labels);
-}
-
-function updateCSS(labels){
-  var steps=parseInt(document.getElementById('steps-select').value);
-  var lb=labels||['50','100','200','300','400','500','600','700','800','900','950','975'].slice(0,steps);
-  var css=':root {\n'+currentShades.map(function(hex,i){return'  --color-'+lb[i]+': '+hex+';'}).join('\n')+'\n}';
-  document.getElementById('css-box').textContent=css;
-}
-
-function onColorPick(v){currentHex=v;document.getElementById('hex-input').value=v;generate()}
-function onHexInput(v){if(/^#[0-9a-fA-F]{6}$/.test(v)){currentHex=v;document.getElementById('cp').value=v;generate()}}
-function randomColor(){var h=Math.floor(Math.random()*360),s=60+Math.random()*30,l=40+Math.random()*20;currentHex=hslToHex(h,s,l);document.getElementById('cp').value=currentHex;document.getElementById('hex-input').value=currentHex;generate()}
-
-function hslToHex(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);var f=function(n){var k=(n+h/30)%12;var c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')};return '#'+f(0)+f(8)+f(4)}
-
-function copyHex(hex){navigator.clipboard.writeText(hex).then(function(){showToast('✓ '+hex+' kopyalandı!')})}
-function copyCSSVars(){var css=document.getElementById('css-box').textContent;navigator.clipboard.writeText(css).then(function(){showToast('CSS değişkenleri kopyalandı!')})}
-function copyHexList(){var list=currentShades.join('\n');navigator.clipboard.writeText(list).then(function(){showToast('HEX listesi kopyalandı!')})}
-function showToast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2000)}
-
-generate();
-</script>
-
-<script>
-(function(){
-  var _lang = localStorage.getItem('tektik-lang') || 'tr';
-  var _tr_h1 = null, _tr_sub = null;
-
-  var _en = {
-    h1: 'color shade<br><em>palette</em>',
-    sub: '',
-    title: document.title,
-    meta: (document.querySelector('meta[name="description"]')||{}).content||'',
-  };
-
-  function _applyLang(lang) {
-    _lang = lang;
-    localStorage.setItem('tektik-lang', lang);
-    var h1 = document.getElementById('hero-h1');
-    var sub = document.getElementById('hero-sub');
-    if (lang === 'en') {
-      if (h1 && _en.h1) h1.innerHTML = _en.h1;
-      if (sub && _en.sub) sub.textContent = _en.sub;
-    } else {
-      if (h1 && _tr_h1) h1.innerHTML = _tr_h1;
-      if (sub && _tr_sub) sub.textContent = _tr_sub;
-    }
-    var btnTr = document.getElementById('btn-tr');
-    var btnEn = document.getElementById('btn-en');
-    if (btnTr) btnTr.classList.toggle('active', lang==='tr');
-    if (btnEn) btnEn.classList.toggle('active', lang==='en');
-  }
-
-  window.setLang = _applyLang;
-
-  document.addEventListener('DOMContentLoaded', function(){
-    var h1 = document.getElementById('hero-h1');
-    var sub = document.getElementById('hero-sub');
-    if (h1) _tr_h1 = h1.innerHTML;
-    if (sub) _tr_sub = sub.textContent;
-    _applyLang(_lang);
+  var steps = $('steps-select').value, g = generateShades(currentHex, steps), d = tx[lang];
+  shades = g.colors; labels = g.labels;
+  var grid = $('shades-grid'); grid.textContent = '';
+  shades.forEach(function(hex, i){
+    var t = textFor(hex);
+    var item = document.createElement('div'); item.className = 'shade-item'; item.setAttribute('role','button'); item.setAttribute('tabindex','0'); item.setAttribute('data-hex', hex); item.title = hex;
+    var col = document.createElement('div'); col.className = 'shade-color'; col.style.background = hex; col.style.color = t.text; col.textContent = 'Aa';
+    var info = document.createElement('div'); info.className = 'shade-info';
+    var a = document.createElement('span'); a.className = 'shade-hex'; a.textContent = hex;
+    var b = document.createElement('span'); b.className = 'shade-num'; b.textContent = labels[i];
+    var c = document.createElement('span'); c.className = 'shade-ct'; c.textContent = t.ratio.toFixed(1) + ' ' + t.level;
+    info.appendChild(a); info.appendChild(b); info.appendChild(c); item.appendChild(col); item.appendChild(info); grid.appendChild(item);
   });
-})();
-</script>
+  $('css-box').textContent = exportText();
+  var dup = new Set(shades).size < shades.length; $('dup-note').style.display = dup ? 'block' : 'none'; $('dup-note').textContent = d.dupNote;
+  ['css','tailwind','scss','json'].forEach(function(f){ $('fmt-' + f).classList.toggle('active', f === fmt); });
+}
+window.generate = generate;
+window.setFmt = function(f){ fmt = f; generate(); };
 
-<script>
-(function(){
-  var _trLabels = [("Tonları Oluştur", "Generate Shades"), ("CSS Değişkenlerini Kopyala", "Copy CSS Variables"), ("Tümünü Kopyala", "Copy All"), ("Açık Tonlar", "Light Shades"), ("Koyu Tonlar", "Dark Shades"), ("Ana Renk", "Main Color")];
-  var _trPhs = [("Renk kodu girin", "Enter color code (e.g. #3b82f6)")];
+function setColor(hex, fromInput){
+  currentHex = hex; $('cp').value = hex; if (!fromInput) $('hex-input').value = hex;
+  $('hex-input').classList.remove('bad'); $('color-err').style.display = 'none'; generate();
+}
+window.onColorPick = function(v){ setColor(v, false); };
+window.onHexInput = function(v){
+  var hex = parseColor(v);
+  if (hex) setColor(hex, true);
+  else if (v.trim()) { $('hex-input').classList.add('bad'); $('color-err').style.display = 'block'; $('color-err').textContent = tx[lang].errColor; }
+  else { $('hex-input').classList.remove('bad'); $('color-err').style.display = 'none'; }
+};
+window.normalizeHex = function(){ if (parseColor($('hex-input').value)) $('hex-input').value = currentHex; };
+window.randomColor = function(){ setColor(hslToHex(Math.random()*360, 60 + Math.random()*30, 40 + Math.random()*20), false); };
 
-  function _applyDomLang(lang) {
-    if (lang === 'en') {
-      // Text node'larını çevir
-      _trLabels.forEach(function(pair) {
-        document.querySelectorAll('button, label, span, div, p, h2, h3, td, th, option').forEach(function(el) {
-          if (el.children.length === 0 && el.textContent.trim() === pair[0]) {
-            el.textContent = pair[1];
-          }
-        });
-      });
-      // Placeholder'ları çevir
-      _trPhs.forEach(function(pair) {
-        document.querySelectorAll('input, textarea').forEach(function(el) {
-          if (el.placeholder && el.placeholder.indexOf(pair[0]) !== -1) {
-            el.placeholder = el.placeholder.replace(pair[0], pair[1]);
-          }
-        });
-      });
-    }
-  }
-
-  var _origSetLang = window.setLang;
-  window.setLang = function(lang) {
-    if (_origSetLang) _origSetLang(lang);
-    _applyDomLang(lang);
-  };
-
-  document.addEventListener('DOMContentLoaded', function() {
-    var lang = localStorage.getItem('tektik-lang') || 'tr';
-    if (lang === 'en') _applyDomLang('en');
+var toastT;
+function toast(msg){ var t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove('show'); }, 2000); }
+function legacyCopy(text){
+  return new Promise(function(res, rej){
+    var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly','');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.select();
+    var ok = false; try { ok = document.execCommand('copy'); } catch(e){}
+    document.body.removeChild(ta); ok ? res() : rej(new Error('copy'));
   });
+}
+function copyText(t){
+  if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).catch(function(){ return legacyCopy(t); });
+  return legacyCopy(t);
+}
+function doCopy(text, okMsg){ copyText(text).then(function(){ toast(okMsg); }, function(){ toast(tx[lang].copyFail); }); }
+window.copyExport = function(){ doCopy(exportText(), tx[lang].copied); };
+window.copyHexList = function(){ doCopy(shades.join('\n'), tx[lang].copied); };
+window.copyLink = function(btn){
+  var base = tx[lang].copylink;
+  copyText('https://tektik.la/renk-tonu').then(function(){ btn.textContent = tx[lang].linkcopied; }, function(){ btn.textContent = tx[lang].copyFail; });
+  clearTimeout(btn._t); btn._t = setTimeout(function(){ btn.textContent = tx[lang].copylink; }, 1800);
+};
+function pickShade(el){ var it = el.closest && el.closest('.shade-item'); if (!it) return; var hex = it.getAttribute('data-hex'); doCopy(hex, '✓ ' + hex + tx[lang].copiedHex); }
+$('shades-grid').addEventListener('click', function(e){ pickShade(e.target); });
+$('shades-grid').addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickShade(e.target); } });
+$('pal-name').addEventListener('input', function(){ $('css-box').textContent = exportText(); });
+
+function applyLang(){
+  var d = tx[lang]; document.documentElement.lang = lang;
+  $('hero-tag').textContent = d.heroTag; $('hero-h1').innerHTML = d.heroH1; $('hero-sub').textContent = d.heroSub;
+  $('lbl-steps').textContent = d.steps; $('lbl-name').textContent = d.name; $('hex-input').placeholder = d.ph;
+  $('opt-5').textContent = d.t5; $('opt-9').textContent = d.t9; $('opt-11').textContent = d.t11;
+  $('copy-export').textContent = d.copyFmt; $('copy-hex').textContent = d.copyHex; $('random-btn').textContent = d.random; $('contrast-note').textContent = d.contrastNote;
+  $('blog-text').textContent = d.blog; $('share-label').textContent = d.share; $('btn-copylink').textContent = d.copylink;
+  $('seo-h2').textContent = d.h2; $('seo-desc').textContent = d.desc; $('footer-text').textContent = d.footer;
+  $('btn-tr').classList.toggle('active', lang === 'tr'); $('btn-en').classList.toggle('active', lang === 'en');
+  if ($('color-err').style.display === 'block') $('color-err').textContent = d.errColor;
+  generate();
+}
+window.setLang = function(l){ lang = l === 'en' ? 'en' : 'tr'; lsSet('tektik-lang', lang); applyLang(); };
+applyLang();
 })();
 </script>
 </body>
