@@ -16,7 +16,7 @@
   * { margin:0; padding:0; box-sizing:border-box; }
   body { font-family:'Bricolage Grotesque',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
   .grid-bg { position:fixed; inset:0; pointer-events:none; opacity:0.03; background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px); background-size:40px 40px; z-index:0; }
-  .content { position:relative; z-index:1; max-width:860px; margin:0 auto;}
+  .content { position:relative; z-index:1; max-width:860px; width:100%; margin:0 auto;}
   header{ padding:0; border-bottom:1px solid var(--border); position:sticky; top:0; background:var(--bg); z-index:100; }
   .logo { font-family:'Space Mono',monospace; font-size:18px; font-weight:700; text-decoration:none; color:var(--text); }
   .logo span { color:var(--accent); }
@@ -40,7 +40,7 @@
   .conv-btn:hover { border-color:var(--accent); color:var(--accent); }
   .conv-btn.active { border-color:var(--accent); background:rgba(200,245,48,0.07); color:var(--accent); }
   .output-section { margin-top:16px; }
-  .output-label { font-family:'Space Mono',monospace; font-size:10px; color:var(--text2); letter-spacing:2px; text-transform:uppercase; margin-bottom:8px; display:flex; justify-content:center; align-items:center; }
+  .output-label { font-family:'Space Mono',monospace; font-size:10px; color:var(--text2); letter-spacing:2px; text-transform:uppercase; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; }
   .copy-small { background:transparent; border:1px solid var(--border); color:var(--text2); padding:4px 12px; border-radius:4px; font-family:'Space Mono',monospace; font-size:10px; cursor:pointer; transition:all 0.2s; }
   .copy-small:hover { border-color:var(--accent); color:var(--accent); }
   .output-box { background:var(--input-bg); border:1px solid var(--border); border-radius:10px; padding:16px; font-family:'Space Mono',monospace; font-size:13px; line-height:1.8; color:var(--text); min-height:80px; white-space:pre-wrap; word-break:break-word; }
@@ -59,7 +59,7 @@
   footer { border-top:1px solid var(--border); padding:24px 40px; display:flex; justify-content:center; }
   footer p { font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); }
   @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
-  @media(max-width:600px) { header{padding:16px 20px} .hero,.main{padding-left:20px;padding-right:20px} h1{letter-spacing:-3px} .card{padding:24px} .btns-grid{grid-template-columns:repeat(2,1fr)} }
+  @media(max-width:600px) { header .header-inner{padding:12px 20px} .card{min-width:0} .share-bar,.seo-section{padding-left:20px;padding-right:20px} footer{flex-wrap:wrap;gap:6px 16px;align-items:center;padding:20px} .hero,.main{padding-left:20px;padding-right:20px} h1{letter-spacing:-3px} .card{padding:24px} .btns-grid{grid-template-columns:repeat(2,1fr)} }
   .seo-section{max-width:860px;margin:0 auto;padding:40px 40px 60px;border-top:1px solid var(--border);text-align:left}
   .seo-h2{font-size:clamp(18px,2.5vw,24px);font-weight:800;letter-spacing:-0.5px;margin-bottom:12px;color:var(--text)}
   .seo-desc{font-size:14px;color:var(--text2);line-height:1.8;margin-bottom:24px}
@@ -106,7 +106,7 @@
   <div class="main">
     <div class="card">
       <div class="card-label" id="lbl-input">Metin Girin</div>
-      <textarea id="input-text" placeholder="Dönüştürmek istediğiniz metni buraya yazın..." oninput="convert()"></textarea>
+      <textarea id="input-text" placeholder="Dönüştürmek istediğiniz metni buraya yazın..." oninput="convert()" spellcheck="false" aria-labelledby="lbl-input"></textarea>
       <div class="btns-grid" id="btns-grid"></div>
     </div>
     <div class="card" id="output-card">
@@ -114,7 +114,7 @@
         <span id="lbl-result">Sonuç</span>
         <button class="copy-small" onclick="copyOutput()" id="copy-btn">Kopyala</button>
       </div>
-      <div class="output-box" id="output-box">—</div>
+      <div class="output-box" id="output-box" aria-live="polite">—</div>
     </div>
   </div>
 
@@ -123,20 +123,20 @@
 <div style="max-width:860px;margin:0 auto;padding:0 40px 40px;border-top:none">
   <a href="/blog/metin-formatlandirma-ve-donusturme" style="display:inline-flex;align-items:center;gap:8px;font-family:'Space Mono',monospace;font-size:12px;color:var(--text2);text-decoration:none;border:1px solid var(--border);border-radius:8px;padding:10px 16px;transition:all 0.2s" onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text2)'">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-    Metin Formatlama ve Dönüştürme
+    <span id="blog-text">Metin Formatlama ve Dönüştürme</span>
   </a>
 </div>
 <div class="seo-section">
-<h2 class="seo-h2">Büyük/Küçük Harf ve Yazım Formatı Dönüştürücü</h2>
-<p class="seo-desc">Metinlerini kopyalayıp yapıştırarak dilediğin formata saniyeler içinde dönüştürebilirsin. Türkçe karakter hassasiyetine sahip sistemimiz harf dönüşümlerini hatasız yapar. Kayıt olmadan, ücretsiz kullan.</p>
+<h2 class="seo-h2" id="seo-h2">Büyük/Küçük Harf ve Yazım Formatı Dönüştürücü</h2>
+<p class="seo-desc" id="seo-desc">Metinlerini kopyalayıp yapıştırarak dilediğin formata saniyeler içinde dönüştürebilirsin. Türkçe karakter hassasiyetine sahip sistemimiz harf dönüşümlerini hatasız yapar. Kayıt olmadan, ücretsiz kullan.</p>
 </div>
 <div class="share-bar">
-    <span class="share-label">Paylaş</span>
+    <span class="share-label" id="share-label">Paylaş</span>
     <a class="share-btn x" href="https://twitter.com/intent/tweet?text=Metin dönüştürücü — tektik.la%0A%0Ahttps%3A%2F%2Ftektik.la%2Fmetin&via=tektik_la" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.742l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg> Twitter</a>
     <a class="share-btn wa" href="https://wa.me/?text=Metin dönüştürücü — tektik.la%0Ahttps%3A%2F%2Ftektik.la%2Fmetin" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> WhatsApp</a>
     <a class="share-btn tg" href="https://t.me/share/url?url=https://tektik.la/metin&text=Metin dönüştürücü — tektik.la" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg> Telegram</a>
     <a class="share-btn rd" href="https://www.reddit.com/submit?url=https%3A//tektik.la/metin&title=Metin%20D%C3%B6n%C3%BC%C5%9Ft%C3%BCr%C3%BCc%C3%BC%20%E2%80%94%20tektik.la%20%C3%BCcretsiz%20online%20ara%C3%A7" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.701zM9.25 12C8.561 12 8 12.562 8 13.25c0 .687.561 1.248 1.25 1.248.687 0 1.248-.561 1.248-1.249 0-.688-.561-1.249-1.249-1.249zm5.5 0c-.687 0-1.248.561-1.248 1.25 0 .687.561 1.248 1.249 1.248.688 0 1.249-.561 1.249-1.249 0-.687-.562-1.249-1.25-1.249zm-5.466 3.99a.327.327 0 0 0-.231.094.33.33 0 0 0 0 .463c.842.842 2.484.913 2.961.913.477 0 2.105-.056 2.961-.913a.361.361 0 0 0 .029-.463.33.33 0 0 0-.464 0c-.547.533-1.684.73-2.512.73-.828 0-1.979-.196-2.512-.73a.326.326 0 0 0-.232-.095z"/></svg> Reddit</a>
-    <button class="share-btn cp" onclick="navigator.clipboard.writeText('https://tektik.la/metin').then(()=>{this.textContent='✓ Kopyalandı!';setTimeout(()=>this.textContent='🔗 Linki Kopyala',2000)})">🔗 Linki Kopyala</button>
+    <button class="share-btn cp" id="btn-copylink" onclick="copyLink(this)">🔗 Linki Kopyala</button>
   </div>
     <footer>
     <p>tektik.la</p>
@@ -144,74 +144,164 @@
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
       info@tektik.la
     </a>
-    <p>© 2025 — Tüm araçlar ücretsiz</p>
+    <p id="footer-text">© 2026 — Tüm araçlar ücretsiz</p>
   </footer>
 </div>
 <script>
-let theme=localStorage.getItem('tektik-theme')||'dark';
-const lang = 'tr';
-let activeMode='uppercase';
-document.documentElement.setAttribute('data-theme',theme);
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
 
-const modes = {
-  uppercase:  { tr:'BÜYÜK HARF',      en:'UPPER CASE',     fn: s=>s.toUpperCase() },
-  lowercase:  { tr:'küçük harf',       en:'lower case',     fn: s=>s.toLowerCase() },
-  titlecase:  { tr:'Başlık Formatı',   en:'Title Case',     fn: s=>s.replace(/\w\S*/g,w=>w[0].toUpperCase()+w.slice(1).toLowerCase()) },
-  sentencecase:{tr:'Cümle formatı',    en:'Sentence case',  fn: s=>s.toLowerCase().replace(/(^\s*\w|[.!?]\s*\w)/g,c=>c.toUpperCase()) },
-  alternating:{ tr:'aLtErNaTiF',       en:'aLtErNaTiNg',    fn: s=>[...s].map((c,i)=>i%2===0?c.toLowerCase():c.toUpperCase()).join('') },
-  reverse:    { tr:'stiX srevelR',     en:'esreveR txeT',   fn: s=>s.split('').reverse().join('') },
-  slug:       { tr:'slug-formatı',     en:'slug-format',    fn: s=>s.toLowerCase().replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ş/g,'s').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ç/g,'c').replace(/[^a-z0-9\s-]/g,'').trim().replace(/\s+/g,'-') },
-  removeSpace:{ tr:'Boşluksuz',        en:'NoSpaces',       fn: s=>s.replace(/\s/g,'') },
-  trim:       { tr:'Boşluk Temizle',   en:'Trim Spaces',    fn: s=>s.split('\n').map(l=>l.trim()).join('\n') },
-  linebreak:  { tr:'Satır → Virgül',   en:'Lines → Commas', fn: s=>s.split('\n').filter(l=>l.trim()).join(', ') },
-  morse:      { tr:'Morse Kodu',       en:'Morse Code',     fn: toMorse },
-  countChars: { tr:'Karakter Sayısı',  en:'Char Count',     fn: s=>`Karakter: ${s.length}\nKelime: ${s.trim()?s.trim().split(/\s+/).length:0}\nSatır: ${s.split('\n').length}` },
-};
+var theme = lsGet('tektik-theme') === 'light' ? 'light' : 'dark';
+var lang = lsGet('tektik-lang') === 'en' ? 'en' : 'tr';
+var activeMode = 'uppercase';
+var hasResult = false;
+document.documentElement.setAttribute('data-theme', theme);
+window.toggleTheme = function(){ theme = theme==='dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', theme); lsSet('tektik-theme', theme); };
 
-const MORSE = {A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..',0:'-----',1:'.----',2:'..---',3:'...--',4:'....-',5:'.....',6:'-....',7:'--...',8:'---..',9:'----.',' ':'/'};
-function toMorse(s){ return s.toUpperCase().split('').map(c=>MORSE[c]||c).join(' '); }
-
-const tx = {
-  tr:{ heroTag:'metin dönüştür', heroH1:'metni<br><em>dönüştür</em>', heroSub:'Büyük/küçük harf, başlık formatı, slug ve daha fazlası.', lblInput:'Metin Girin', lblResult:'Sonuç', copyBtn:'Kopyala', copied:'✓ Kopyalandı', placeholder:'Dönüştürmek istediğiniz metni buraya yazın...', footerText:'© 2025 — Tüm araçlar ücretsiz' },
-  en:{
-    heroTag:'text converter', heroH1:'text<br><em>converter</em>',
-    heroSub:'Transform your text format effortlessly with a single click.',
-    inputPh:'Paste your text here...',
-    btnUpper:'UPPERCASE', btnLower:'lowercase', btnTitle:'Title Case',
-    btnSentence:'Sentence case', btnReverse:'Reverse Text', btnSlug:'URL Slug',
-    btnCopy:'Copy', btnClear:'Clear', copied:'✓ Copied',
-    charCount:'characters', wordCount:'words',
+var LOC = { tr:'tr-TR', en:'en-US' };
+function up(s){ return s.toLocaleUpperCase(LOC[lang]); }
+function lo(s){ return s.toLocaleLowerCase(LOC[lang]); }
+function graphemes(s){
+  if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+    return Array.from(new Intl.Segmenter(undefined, {granularity:'grapheme'}).segment(s), function(x){ return x.segment; });
   }
-};
+  return Array.from(s);
+}
+var WORD_EDGE = "[^\\p{L}\\p{N}\\p{M}'\u2019]";
 
-function toggleTheme(){ theme=theme==='dark'?'light':'dark'; document.documentElement.setAttribute('data-theme',theme); localStorage.setItem('tektik-theme',theme); }
+var MORSE = {A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..',
+  '0':'-----','1':'.----','2':'..---','3':'...--','4':'....-','5':'.....','6':'-....','7':'--...','8':'---..','9':'----.',
+  '.':'.-.-.-',',':'--..--','?':'..--..','!':'-.-.--',"'":'.----.','/':'-..-.','(':'-.--.',')':'-.--.-','&':'.-...',':':'---...',';':'-.-.-.','=':'-...-','+':'.-.-.','-':'-....-','_':'..--.-','"':'.-..-.','$':'...-..-','@':'.--.-.'};
+var MORSE_BASE = {'\u00c7':'C','\u011e':'G','\u0130':'I','\u00d6':'O','\u015e':'S','\u00dc':'U'};
+function toMorse(s){
+  return s.split(/\r?\n/).map(function(line){
+    return Array.from(line).map(function(c){
+      if (/\s/.test(c)) return '/';
+      var u = c.toUpperCase();           // i, \u0131 -> I
+      u = MORSE_BASE[u] || u;
+      return MORSE[u] || '?';
+    }).join(' ').replace(/(\/ ?)+/g, '/').replace(/^\/|\/$/g, '').replace(/\//g, ' / ').replace(/ +/g,' ').trim();
+  }).join('\n');
+}
+
+var SLUG_MAP = {'\u00df':'ss','\u00e6':'ae','\u0153':'oe','\u00f8':'o','\u0111':'d','\u0142':'l','\u00fe':'th','\u0131':'i','\u0130':'i',
+  '\u011f':'g','\u011e':'g','\u00fc':'u','\u00dc':'u','\u015f':'s','\u015e':'s','\u00f6':'o','\u00d6':'o','\u00e7':'c','\u00c7':'c'};
+function toSlug(s){
+  s = s.replace(/['\u2019`]/g, '').replace(/[\u00df\u00e6\u0153\u00f8\u0111\u0142\u00fe\u0131\u0130\u011f\u011e\u00fc\u00dc\u015f\u015e\u00f6\u00d6\u00e7\u00c7]/g, function(c){ return SLUG_MAP[c]; });
+  s = s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  return s.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+
+var modes = {
+  uppercase:   { tr:'B\u00dcY\u00dcK HARF',     en:'UPPER CASE',     fn: function(s){ return up(s); } },
+  lowercase:   { tr:'k\u00fc\u00e7\u00fck harf',      en:'lower case',     fn: function(s){ return lo(s); } },
+  titlecase:   { tr:'Ba\u015fl\u0131k Format\u0131',  en:'Title Case',     fn: function(s){ return lo(s).replace(new RegExp('(^|' + WORD_EDGE + ')(\\p{L})','gu'), function(m,a,b){ return a + up(b); }); } },
+  sentencecase:{ tr:'C\u00fcmle format\u0131',   en:'Sentence case',  fn: function(s){
+      var Q = '["\'\u201c\u2018(\\[]*';
+      return lo(s).replace(new RegExp('(^\\s*' + Q + '|[.!?\u2026]+["\'\u201d\u2019)\\]]*\\s+' + Q + '|\\n\\s*' + Q + ')(\\p{L})','gu'), function(m,a,b){ return a + up(b); });
+  } },
+  alternating: { tr:'aLtErNaTif',      en:'aLtErNaTiNg',    fn: function(s){ var n = 0; return Array.from(s).map(function(c){ if (!/\p{L}/u.test(c)) return c; return (n++ % 2 === 0) ? lo(c) : up(c); }).join(''); } },
+  reverse:     { tr:'stiX srevelR',    en:'esreveR txeT',   fn: function(s){ return graphemes(s).reverse().join(''); } },
+  slug:        { tr:'slug-format\u0131',    en:'slug-format',    fn: toSlug },
+  removeSpace: { tr:'Bo\u015fluksuz',       en:'NoSpaces',       fn: function(s){ return s.replace(/\s/g,''); } },
+  trim:        { tr:'Bo\u015fluk Temizle',  en:'Trim Spaces',    fn: function(s){ return s.split(/\r?\n/).map(function(l){ return l.replace(/[ \t\u00a0]+/g,' ').trim(); }).join('\n'); } },
+  linebreak:   { tr:'Sat\u0131r \u2192 Virg\u00fcl',  en:'Lines \u2192 Commas', fn: function(s){ return s.split(/\r?\n/).map(function(l){ return l.trim(); }).filter(Boolean).join(', '); } },
+  morse:       { tr:'Morse Kodu',      en:'Morse Code',     fn: toMorse },
+  countChars:  { tr:'Karakter Say\u0131s\u0131', en:'Char Count', fn: function(s){
+      var words = s.trim() ? s.trim().split(/\s+/).length : 0;
+      var L = lang === 'en' ? ['Characters','Words','Lines'] : ['Karakter','Kelime','Sat\u0131r'];
+      return L[0] + ': ' + graphemes(s).length + '\n' + L[1] + ': ' + words + '\n' + L[2] + ': ' + s.split(/\r?\n/).length;
+  } }
+};
+// d\u0131\u015far\u0131dan test i\u00e7in
+window.__modes = modes;
+
+var tx = {
+  tr:{ heroTag:'metin d\u00f6n\u00fc\u015ft\u00fcr', heroH1:'metni<br><em>d\u00f6n\u00fc\u015ft\u00fcr</em>', heroSub:'B\u00fcy\u00fck/k\u00fc\u00e7\u00fck harf, ba\u015fl\u0131k format\u0131, slug ve daha fazlas\u0131.',
+    lblInput:'Metin Girin', lblResult:'Sonu\u00e7', copyBtn:'Kopyala', copied:'\u2713 Kopyaland\u0131', copyFail:'Kopyalanamad\u0131',
+    placeholder:'D\u00f6n\u00fc\u015ft\u00fcrmek istedi\u011finiz metni buraya yaz\u0131n...',
+    blog:'Metin Formatlama ve D\u00f6n\u00fc\u015ft\u00fcrme', share:'Payla\u015f', copylink:'\ud83d\udd17 Linki Kopyala', linkcopied:'\u2713 Kopyaland\u0131!',
+    h2:'B\u00fcy\u00fck/K\u00fc\u00e7\u00fck Harf ve Yaz\u0131m Format\u0131 D\u00f6n\u00fc\u015ft\u00fcr\u00fcc\u00fc',
+    desc:'Metinlerini kopyalay\u0131p yap\u0131\u015ft\u0131rarak diledi\u011fin formata saniyeler i\u00e7inde d\u00f6n\u00fc\u015ft\u00fcrebilirsin. T\u00fcrk\u00e7e karakter hassasiyetine sahip sistemimiz harf d\u00f6n\u00fc\u015f\u00fcmlerini hatas\u0131z yapar. Kay\u0131t olmadan, \u00fccretsiz kullan.',
+    footer:'\u00a9 2026 \u2014 T\u00fcm ara\u00e7lar \u00fccretsiz' },
+  en:{ heroTag:'text converter', heroH1:'text<br><em>converter</em>', heroSub:'Change case, make slugs, count characters and more.',
+    lblInput:'Enter text', lblResult:'Result', copyBtn:'Copy', copied:'\u2713 Copied', copyFail:'Copy failed',
+    placeholder:'Type or paste the text you want to convert...',
+    blog:'Text formatting and conversion', share:'Share', copylink:'\ud83d\udd17 Copy link', linkcopied:'\u2713 Copied!',
+    h2:'Upper/Lower Case and Text Format Converter',
+    desc:'Paste your text and convert it to the format you need in seconds. Free, no sign-up.',
+    footer:'\u00a9 2026 \u2014 All tools are free' }
+};
 
 function renderBtns(){
-  const grid=document.getElementById('btns-grid');
-  grid.innerHTML=Object.entries(modes).map(([key,m])=>
-    `<button class="conv-btn${activeMode===key?' active':''}" onclick="setMode('${key}')">${m[lang]}</button>`
-  ).join('');
+  $('btns-grid').innerHTML = Object.keys(modes).map(function(key){
+    return '<button type="button" class="conv-btn' + (activeMode===key ? ' active' : '') + '" onclick="setMode(\'' + key + '\')">' + modes[key][lang] + '</button>';
+  }).join('');
 }
-
-function setMode(m){ activeMode=m; renderBtns(); convert(); }
+window.setMode = function(m){ activeMode = m; renderBtns(); convert(); };
 
 function convert(){
-  const text=document.getElementById('input-text').value;
-  const result=text?modes[activeMode].fn(text):'—';
-  document.getElementById('output-box').textContent=result;
+  var text = $('input-text').value;
+  var out = $('output-box');
+  hasResult = !!text;
+  out.textContent = text ? modes[activeMode].fn(text) : '\u2014';
 }
+window.convert = convert;
 
-function copyOutput(){
-  const text=document.getElementById('output-box').textContent;
-  if(text==='—') return;
-  navigator.clipboard.writeText(text).then(()=>{
-    const btn=document.getElementById('copy-btn');
-    btn.textContent=tx[lang].copied;
-    setTimeout(()=>btn.textContent=tx[lang].copyBtn,2000);
+var copyTimer = null;
+function legacyCopy(text){
+  return new Promise(function(res, rej){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly',''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta); ta.select();
+    var ok = false; try { ok = document.execCommand('copy'); } catch(e){}
+    document.body.removeChild(ta);
+    ok ? res() : rej(new Error('copy'));
   });
 }
+function copyText(text){
+  if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).catch(function(){ return legacyCopy(text); });
+  return legacyCopy(text);
+}
+window.copyOutput = function(){
+  if (!hasResult) return;
+  var btn = $('copy-btn');
+  copyText($('output-box').textContent).then(function(){ btn.textContent = tx[lang].copied; }, function(){ btn.textContent = tx[lang].copyFail; });
+  clearTimeout(copyTimer); copyTimer = setTimeout(function(){ btn.textContent = tx[lang].copyBtn; }, 2000);
+};
+window.copyLink = function(btn){
+  copyText('https://tektik.la/metin').then(function(){ btn.textContent = tx[lang].linkcopied; }, function(){ btn.textContent = tx[lang].copyFail; });
+  setTimeout(function(){ btn.textContent = tx[lang].copylink; }, 2000);
+};
 
+function applyLang(){
+  var d = tx[lang];
+  document.documentElement.lang = lang;
+  $('hero-tag').textContent = d.heroTag;
+  $('hero-h1').innerHTML = d.heroH1;
+  $('hero-sub').textContent = d.heroSub;
+  $('lbl-input').textContent = d.lblInput;
+  $('lbl-result').textContent = d.lblResult;
+  $('copy-btn').textContent = d.copyBtn;
+  $('input-text').placeholder = d.placeholder;
+  $('blog-text').textContent = d.blog;
+  $('share-label').textContent = d.share;
+  $('btn-copylink').textContent = d.copylink;
+  $('seo-h2').textContent = d.h2;
+  $('seo-desc').textContent = d.desc;
+  $('footer-text').textContent = d.footer;
+  $('btn-tr').classList.toggle('active', lang === 'tr');
+  $('btn-en').classList.toggle('active', lang === 'en');
+  renderBtns();
+  convert();
+}
+window.setLang = function(l){ lang = l === 'en' ? 'en' : 'tr'; lsSet('tektik-lang', lang); applyLang(); };
+
+applyLang();
+})();
 </script>
-
 </body>
 </html>
