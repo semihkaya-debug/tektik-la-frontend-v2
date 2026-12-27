@@ -1,5 +1,5 @@
 // GET /api/sayac  ->  { links: <toplam kisaltilan link>, clicks: <toplam insan tiklamasi> }
-// Sadece toplam sayilar doner; adres, slug ya da kisi bilgisi donmez. 5 dakika onbellege alinir.
+// Sadece toplam sayilar doner; adres, slug ya da kisi bilgisi donmez. 1 dakika onbellege alinir.
 // Gerekli ortam degiskeni: SUPABASE_SERVICE_KEY
 
 import { supabaseHeaders } from '../_lib/guard.js';
@@ -20,7 +20,7 @@ export async function onRequestGet({ env }) {
   const key = env.SUPABASE_SERVICE_KEY;
   const headers = {
     'Content-Type': 'application/json',
-    'Cache-Control': 'public, max-age=60, s-maxage=300',
+    'Cache-Control': 'public, max-age=30, s-maxage=60',
     'Access-Control-Allow-Origin': '*',
   };
   if (!key) return new Response(JSON.stringify({ links: null, clicks: null }), { status: 200, headers: { ...headers, 'Cache-Control': 'no-store' } });

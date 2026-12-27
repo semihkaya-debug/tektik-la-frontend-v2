@@ -2129,6 +2129,7 @@ async function shortenLink() {
     if (!repeated) {
       addToHistory(slug, shortUrl, fullUrl, data.stats_url);
       saveStatsLink(slug, data.stats_url, fullUrl);
+      if (counterData && typeof counterData.links === 'number') { counterData.links++; renderCounter(); }
     }
     showStatus('', '');
     // GA: başarılı link kısaltma
