@@ -67,7 +67,12 @@
   footer { border-top:1px solid var(--border); padding:24px 40px; display:flex; justify-content:center; }
   footer p { font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); }
   @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
-  @media(max-width:600px) { header{padding:16px 20px} .hero,.main{padding-left:20px;padding-right:20px} h1{letter-spacing:-3px} .card{padding:24px} .date-row,.add-row{flex-direction:column} .results-grid{grid-template-columns:repeat(2,1fr)} }
+  @media(max-width:600px) { header{padding:16px 20px} .hero,.main{padding-left:20px;padding-right:20px} h1{letter-spacing:-3px} .card{padding:24px} .date-row,.add-row{flex-direction:column;align-items:stretch}.date-field,.add-field{flex:none;width:100%}.date-field input,.add-field input,.add-field select{width:100%} .results-grid{grid-template-columns:repeat(2,1fr)} }
+  label.field-label{display:block}
+  .inc-row{display:flex;align-items:center;gap:8px;margin:0 0 18px;font-family:'Space Mono',monospace;font-size:12px;color:var(--text2);cursor:pointer}
+  .inc-row input{accent-color:var(--accent);width:16px;height:16px}
+  .field-error{color:#ff6060;font-family:'Space Mono',monospace;font-size:12px;margin-top:12px}
+  .detail-note{color:var(--text2);font-size:11px;margin-top:6px}
   .seo-section{max-width:860px;margin:0 auto;padding:40px 40px 60px;border-top:1px solid var(--border);text-align:left}
   .seo-h2{font-size:clamp(18px,2.5vw,24px);font-weight:800;letter-spacing:-0.5px;margin-bottom:12px;color:var(--text)}
   .seo-desc{font-size:14px;color:var(--text2);line-height:1.8;margin-bottom:24px}
@@ -120,9 +125,10 @@
       <div class="card-title" id="diff-title">İki Tarih <em>Arası Fark</em></div>
       <div class="card-desc" id="diff-desc">Başlangıç ve bitiş tarihi seçin</div>
       <div class="date-row">
-        <div class="date-field"><div class="field-label" id="l-start">Başlangıç</div><input type="date" id="date1" oninput="calcDiff()"></div>
-        <div class="date-field"><div class="field-label" id="l-end">Bitiş</div><input type="date" id="date2" oninput="calcDiff()"></div>
+        <div class="date-field"><label class="field-label" id="l-start" for="date1">Başlangıç</label><input type="date" id="date1" oninput="calcDiff()"></div>
+        <div class="date-field"><label class="field-label" id="l-end" for="date2">Bitiş</label><input type="date" id="date2" oninput="calcDiff()"></div>
       </div>
+      <label class="inc-row" for="inc-end"><input type="checkbox" id="inc-end" onchange="calcDiff()"> <span id="l-include">Bitiş gününü de say</span></label>
       <div class="results-grid">
         <div class="result-box"><div class="result-num" id="r-days">—</div><div class="result-lbl" id="rl-days">Gün</div></div>
         <div class="result-box"><div class="result-num" id="r-weeks">—</div><div class="result-lbl" id="rl-weeks">Hafta</div></div>
@@ -137,9 +143,9 @@
       <div class="card-title" id="add-title">Tarihe <em>Süre Ekle</em></div>
       <div class="card-desc" id="add-desc">Bir tarihe gün, hafta veya ay ekleyerek yeni tarihi bul</div>
       <div class="add-row">
-        <div class="add-field"><div class="field-label" id="l-base">Başlangıç tarihi</div><input type="date" id="base-date" oninput="calcAdd()"></div>
-        <div class="add-field"><div class="field-label" id="l-amount">Miktar</div><input type="number" id="add-amount" placeholder="30" oninput="calcAdd()"></div>
-        <div class="add-field"><div class="field-label" id="l-unit">Birim</div>
+        <div class="add-field"><label class="field-label" id="l-base" for="base-date">Başlangıç tarihi</label><input type="date" id="base-date" oninput="calcAdd()"></div>
+        <div class="add-field"><label class="field-label" id="l-amount" for="add-amount">Miktar</label><input type="number" id="add-amount" placeholder="30" step="1" inputmode="numeric" oninput="calcAdd()"></div>
+        <div class="add-field"><label class="field-label" id="l-unit" for="add-unit">Birim</label>
           <select id="add-unit" onchange="calcAdd()">
             <option value="days" id="opt-days">Gün</option>
             <option value="weeks" id="opt-weeks">Hafta</option>
@@ -148,6 +154,7 @@
           </select>
         </div>
       </div>
+      <div class="field-error" id="add-error" role="alert" style="display:none"></div>
       <div class="result-date" id="add-result" style="display:none">
         <div class="result-date-num" id="add-result-date">—</div>
         <div class="result-date-sub" id="add-result-sub">—</div>
@@ -182,109 +189,164 @@
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
       info@tektik.la
     </a>
-    <p>© 2025 — Tüm araçlar ücretsiz</p>
+    <p id="footer-text">© 2026 — Tüm araçlar ücretsiz</p>
   </footer>
 </div>
 <script>
-let theme=localStorage.getItem('tektik-theme')||'dark';
-const lang = 'tr';
-document.documentElement.setAttribute('data-theme',theme);
-
-const tx={
-  tr:{ heroTag:'tarih hesaplama', heroH1:'tarihler<br><em>arası fark</em>', heroSub:'İki tarih arasındaki gün, hafta, ay ve yıl farkını hesapla.', diffTitle:'İki Tarih <em>Arası Fark</em>', diffDesc:'Başlangıç ve bitiş tarihi seçin', lStart:'Başlangıç', lEnd:'Bitiş', rlDays:'Gün', rlWeeks:'Hafta', rlMonths:'Ay', rlYears:'Yıl', addTitle:'Tarihe <em>Süre Ekle</em>', addDesc:'Bir tarihe gün, hafta veya ay ekleyerek yeni tarihi bul', lBase:'Başlangıç tarihi', lAmount:'Miktar', lUnit:'Birim', optDays:'Gün', optWeeks:'Hafta', optMonths:'Ay', optYears:'Yıl', footerText:'© 2025 — Tüm araçlar ücretsiz', detailFn:(d,w,m,y,wd)=>`<strong>${d}</strong> gün · <strong>${w}</strong> hafta · <strong>${m}</strong> ay · <strong>${y}</strong> yıl<br>Hafta içi gün: <strong>${wd}</strong>`, addSubFn:(n,u,base)=>`${base} tarihinden ${n} ${u} sonra` },
-  en:{ heroTag:'date calculator', heroH1:'date<br><em>difference</em>', heroSub:'Calculate days, weeks, months and years between two dates.', diffTitle:'Date <em>Difference</em>', diffDesc:'Select start and end date', lStart:'Start', lEnd:'End', rlDays:'Days', rlWeeks:'Weeks', rlMonths:'Months', rlYears:'Years', addTitle:'Add <em>Duration</em> to Date', addDesc:'Add days, weeks or months to find a new date', lBase:'Start date', lAmount:'Amount', lUnit:'Unit', optDays:'Days', optWeeks:'Weeks', optMonths:'Months', optYears:'Years', footerText:'© 2025 — All tools free', detailFn:(d,w,m,y,wd)=>`<strong>${d}</strong> days · <strong>${w}</strong> weeks · <strong>${m}</strong> months · <strong>${y}</strong> years<br>Weekdays: <strong>${wd}</strong>`, addSubFn:(n,u,base)=>`${n} ${u} after ${base}` }
-};
-
-function toggleTheme(){ theme=theme==='dark'?'light':'dark'; document.documentElement.setAttribute('data-theme',theme); localStorage.setItem('tektik-theme',theme); }
-
-function countWeekdays(d1,d2){
-  let count=0, cur=new Date(d1);
-  while(cur<=d2){ const day=cur.getDay(); if(day!==0&&day!==6) count++; cur.setDate(cur.getDate()+1); }
-  return count;
-}
-
-function calcDiff(){
-  const v1=document.getElementById('date1').value;
-  const v2=document.getElementById('date2').value;
-  if(!v1||!v2) return;
-  const d1=new Date(v1), d2=new Date(v2);
-  const ms=Math.abs(d2-d1);
-  const days=Math.round(ms/86400000);
-  const weeks=Math.floor(days/7);
-  const months=Math.floor(days/30.44);
-  const years=Math.floor(days/365.25);
-  const wd=countWeekdays(d1<d2?d1:d2, d1<d2?d2:d1);
-  document.getElementById('r-days').textContent=days.toLocaleString();
-  document.getElementById('r-weeks').textContent=weeks.toLocaleString();
-  document.getElementById('r-months').textContent=months.toLocaleString();
-  document.getElementById('r-years').textContent=years.toLocaleString();
-  const det=document.getElementById('detail-box');
-  det.style.display='block';
-  det.innerHTML=tx[lang].detailFn(days.toLocaleString(),weeks.toLocaleString(),months.toLocaleString(),years.toLocaleString(),wd.toLocaleString());
-}
-
-function calcAdd(){
-  const base=document.getElementById('base-date').value;
-  const amount=parseInt(document.getElementById('add-amount').value);
-  const unit=document.getElementById('add-unit').value;
-  if(!base||isNaN(amount)) return;
-  const d=new Date(base);
-  if(unit==='days') d.setDate(d.getDate()+amount);
-  else if(unit==='weeks') d.setDate(d.getDate()+amount*7);
-  else if(unit==='months') d.setMonth(d.getMonth()+amount);
-  else if(unit==='years') d.setFullYear(d.getFullYear()+amount);
-  const locale=lang==='tr'?'tr-TR':'en-GB';
-  const resultStr=d.toLocaleDateString(locale,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-  const unitLabel=document.getElementById('add-unit').options[document.getElementById('add-unit').selectedIndex].text.toLowerCase();
-  const res=document.getElementById('add-result');
-  res.style.display='block';
-  document.getElementById('add-result-date').textContent=resultStr;
-  document.getElementById('add-result-sub').textContent=tx[lang].addSubFn(amount,unitLabel,new Date(base).toLocaleDateString(locale,{day:'numeric',month:'long',year:'numeric'}));
-}
-
-// Set today's date as default
-const today=new Date().toISOString().split('T')[0];
-document.getElementById('date1').value=today;
-document.getElementById('base-date').value=today;
-
-</script>
-
-<script>
 (function(){
-  var currentLang = localStorage.getItem('tektik-lang') || 'tr';
-  var EN = {"title": "Date Difference Calculator | tektik.la", "meta": "Calculate the duration between two dates in days, weeks, and months. Free, no sign up.", "h1": "Date Difference<br><em>Calculator</em>", "sub": "Calculate time duration between any two dates instantly for free.", "lblStart": "Start Date", "lblEnd": "End Date", "btnCalc": "Calculate", "btnToday": "Today", "lblDays": "Days", "lblWeeks": "Weeks", "lblMonths": "Months", "lblYears": "Years"};
-  var TR = { title: document.title, meta: (document.querySelector('meta[name="description"]')||{}).content||'' };
+  var theme = localStorage.getItem('tektik-theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', theme);
+  window.toggleTheme = function(){ theme = theme==='dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', theme); localStorage.setItem('tektik-theme', theme); };
 
-  function apply(lang) {
-    var d = lang === 'en' ? EN : TR;
-    if (d.title) document.title = d.title;
-    var m = document.querySelector('meta[name="description"]');
-    if (m && d.meta) m.content = d.meta;
-    var h1 = document.getElementById('hero-h1');
-    if (h1) h1.innerHTML = lang==='en' ? EN.h1 : (TR.h1||h1.innerHTML);
-    var sub = document.getElementById('hero-sub');
-    if (sub) sub.textContent = lang==='en' ? EN.sub : (TR.sub||sub.textContent);
-    var btnTr = document.getElementById('btn-tr');
-    var btnEn = document.getElementById('btn-en');
-    if (btnTr) btnTr.classList.toggle('active', lang==='tr');
-    if (btnEn) btnEn.classList.toggle('active', lang==='en');
-  }
+  var lang = localStorage.getItem('tektik-lang') === 'en' ? 'en' : 'tr';
+  var DAY = 86400000;
 
-  window.setLang = function(lang) {
-    currentLang = lang;
-    localStorage.setItem('tektik-lang', lang);
-    apply(lang);
+  var T = {
+    tr: {
+      title: 'Tarih Hesaplama Aracı — İki Tarih Arası Fark | tektik.la',
+      meta: 'İki tarih arasındaki gün, hafta, ay ve yıl farkını hesapla. Tarihe süre ekle veya çıkar. Ücretsiz.',
+      locale: 'tr-TR',
+      heroTag: 'tarih hesaplama', heroH1: 'tarihler<br><em>arası fark</em>', heroSub: 'İki tarih arasındaki gün, hafta, ay ve yıl farkını hesapla.',
+      diffTitle: 'İki Tarih <em>Arası Fark</em>', diffDesc: 'Başlangıç ve bitiş tarihi seçin',
+      lStart: 'Başlangıç', lEnd: 'Bitiş', lInclude: 'Bitiş gününü de say',
+      rlDays: 'Gün', rlWeeks: 'Hafta', rlMonths: 'Ay', rlYears: 'Yıl',
+      addTitle: 'Tarihe <em>Süre Ekle</em>', addDesc: 'Bir tarihe gün, hafta, ay veya yıl ekle ya da çıkar (çıkarmak için eksi değer yaz)',
+      lBase: 'Başlangıç tarihi', lAmount: 'Miktar', lUnit: 'Birim',
+      optDays: 'Gün', optWeeks: 'Hafta', optMonths: 'Ay', optYears: 'Yıl',
+      footer: '© 2026 — Tüm araçlar ücretsiz',
+      units: { days: ['gün','gün'], weeks: ['hafta','hafta'], months: ['ay','ay'], years: ['yıl','yıl'] },
+      ymd: function(y,m,d){ var a=[]; if(y) a.push(y+' yıl'); if(m) a.push(m+' ay'); if(d||!a.length) a.push(d+' gün'); return a.join(' '); },
+      detail: function(ymd, days, weeks, rem, wd, we){ return '<strong>'+ymd+'</strong><br>Toplam <strong>'+days+'</strong> gün · <strong>'+weeks+'</strong> hafta'+(rem?' '+rem+' gün':'')+'<br>Hafta içi: <strong>'+wd+'</strong> gün · Hafta sonu: <strong>'+we+'</strong> gün'; },
+      reversed: 'Bitiş tarihi başlangıçtan önce. Fark pozitif olarak gösteriliyor.',
+      addSub: function(n,u,base){ return n<0 ? base+' tarihinden '+(-n)+' '+u+' önce' : base+' tarihinden '+n+' '+u+' sonra'; },
+      errInt: 'Miktar tam sayı olmalı (ör. 30 ya da -7).',
+      errRange: 'Sonuç desteklenen tarih aralığının (yıl 1–9999) dışında kalıyor.'
+    },
+    en: {
+      title: 'Date Difference Calculator | tektik.la',
+      meta: 'Calculate the difference between two dates in days, weeks, months and years. Add or subtract time from a date. Free.',
+      locale: 'en-GB',
+      heroTag: 'date calculator', heroH1: 'date<br><em>difference</em>', heroSub: 'Calculate days, weeks, months and years between two dates.',
+      diffTitle: 'Date <em>Difference</em>', diffDesc: 'Select a start and an end date',
+      lStart: 'Start', lEnd: 'End', lInclude: 'Count the end date too',
+      rlDays: 'Days', rlWeeks: 'Weeks', rlMonths: 'Months', rlYears: 'Years',
+      addTitle: 'Add <em>Time</em> to a Date', addDesc: 'Add or subtract days, weeks, months or years (use a negative number to subtract)',
+      lBase: 'Start date', lAmount: 'Amount', lUnit: 'Unit',
+      optDays: 'Days', optWeeks: 'Weeks', optMonths: 'Months', optYears: 'Years',
+      footer: '© 2026 — All tools free',
+      units: { days: ['day','days'], weeks: ['week','weeks'], months: ['month','months'], years: ['year','years'] },
+      ymd: function(y,m,d){ var a=[]; if(y) a.push(y+(y===1?' year':' years')); if(m) a.push(m+(m===1?' month':' months')); if(d||!a.length) a.push(d+(d===1?' day':' days')); return a.join(' '); },
+      detail: function(ymd, days, weeks, rem, wd, we){ return '<strong>'+ymd+'</strong><br>Total <strong>'+days+'</strong> days · <strong>'+weeks+'</strong> weeks'+(rem?' '+rem+(rem===1?' day':' days'):'')+'<br>Weekdays: <strong>'+wd+'</strong> · Weekend days: <strong>'+we+'</strong>'; },
+      reversed: 'The end date is before the start date. The difference is shown as a positive number.',
+      addSub: function(n,u,base){ return n<0 ? (-n)+' '+u+' before '+base : n+' '+u+' after '+base; },
+      errInt: 'Amount must be a whole number (e.g. 30 or -7).',
+      errRange: 'The result is outside the supported date range (years 1–9999).'
+    }
   };
 
-  document.addEventListener('DOMContentLoaded', function(){
-    TR.h1 = (document.getElementById('hero-h1')||{}).innerHTML||null;
-    TR.sub = (document.getElementById('hero-sub')||{}).textContent||null;
-    if (currentLang==='en') apply('en');
-    var btnTr = document.getElementById('btn-tr');
-    var btnEn = document.getElementById('btn-en');
-    if (btnTr) btnTr.classList.toggle('active', currentLang==='tr');
-    if (btnEn) btnEn.classList.toggle('active', currentLang==='en');
-  });
+  function $(id){ return document.getElementById(id); }
+  function nf(n){ return Number(n).toLocaleString(T[lang].locale); }
+
+  /* ---------- Tarih yardımcıları (hepsi UTC, saat dilimi ve yaz saati etkilemez) ---------- */
+  function parseDate(v){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ''); if(!m) return null;
+    var y=+m[1], mo=+m[2], d=+m[3];
+    var dt = new Date(0); dt.setUTCFullYear(y, mo-1, d);
+    if(dt.getUTCFullYear()!==y || dt.getUTCMonth()!==mo-1 || dt.getUTCDate()!==d) return null;
+    return { y:y, m:mo-1, d:d, t:dt.getTime() };
+  }
+  function daysInMonth(y, m){ var dt=new Date(0); dt.setUTCFullYear(y, m+1, 0); return dt.getUTCDate(); }
+  function fromParts(y, m, d){ var dt=new Date(0); dt.setUTCFullYear(y, m, d); return dt; }
+  function parts(t){ var dt=new Date(t); return { y:dt.getUTCFullYear(), m:dt.getUTCMonth(), d:dt.getUTCDate() }; }
+
+  function countWeekdays(startT, n){ // [start, start+n) aralığındaki hafta içi gün sayısı
+    var full = Math.floor(n/7), rem = n%7, wd = full*5, dow = new Date(startT).getUTCDay();
+    for(var i=0;i<rem;i++){ var x=(dow+i)%7; if(x!==0 && x!==6) wd++; }
+    return wd;
+  }
+
+  function resetDiff(){
+    ['r-days','r-weeks','r-months','r-years'].forEach(function(id){ $(id).textContent='—'; });
+    $('detail-box').style.display='none'; $('detail-box').innerHTML='';
+  }
+
+  window.calcDiff = function(){
+    var a = parseDate($('date1').value), b = parseDate($('date2').value);
+    if(!a || !b){ resetDiff(); return; }
+    var reversed = b.t < a.t;
+    var s = reversed ? b : a, e = reversed ? a : b;
+    var endT = e.t + ($('inc-end').checked ? DAY : 0);
+    var ep = parts(endT);
+    var days = Math.round((endT - s.t)/DAY);
+    var y = ep.y - s.y, m = ep.m - s.m, d = ep.d - s.d;
+    if(d < 0){ m--; var pm = ep.m-1, py = ep.y; if(pm<0){ pm=11; py--; } d += daysInMonth(py, pm); }
+    if(m < 0){ y--; m += 12; }
+    var weeks = Math.floor(days/7), remDays = days%7;
+    var wd = countWeekdays(s.t, days), we = days - wd;
+    $('r-days').textContent = nf(days);
+    $('r-weeks').textContent = nf(weeks);
+    $('r-months').textContent = nf(y*12 + m);
+    $('r-years').textContent = nf(y);
+    var box = $('detail-box'); box.style.display='block';
+    box.innerHTML = T[lang].detail(T[lang].ymd(y,m,d), nf(days), nf(weeks), remDays, nf(wd), nf(we)) + (reversed ? '<div class="detail-note">'+T[lang].reversed+'</div>' : '');
+  };
+
+  function addError(msg){ var e=$('add-error'); e.textContent=msg||''; e.style.display=msg?'block':'none'; $('add-result').style.display='none'; }
+
+  window.calcAdd = function(){
+    var base = parseDate($('base-date').value);
+    var raw = $('add-amount').value.trim();
+    var unit = $('add-unit').value;
+    $('add-error').style.display='none';
+    if(!base || raw===''){ $('add-result').style.display='none'; return; }
+    if(!/^[+-]?\d+$/.test(raw)){ addError(T[lang].errInt); return; }
+    var n = parseInt(raw,10);
+    var res;
+    if(unit==='days' || unit==='weeks'){
+      var delta = n*(unit==='weeks'?7:1);
+      if(Math.abs(delta) > 4000000){ addError(T[lang].errRange); return; }
+      res = new Date(base.t + delta*DAY);
+    } else {
+      var months = unit==='years' ? n*12 : n;
+      if(Math.abs(months) > 130000){ addError(T[lang].errRange); return; }
+      var total = base.y*12 + base.m + months;
+      var ny = Math.floor(total/12), nm = ((total%12)+12)%12;
+      res = fromParts(ny, nm, Math.min(base.d, daysInMonth(ny, nm)));   // 31 Ocak + 1 ay = 28 Şubat
+    }
+    var ry = res.getUTCFullYear();
+    if(isNaN(res.getTime()) || ry<1 || ry>9999){ addError(T[lang].errRange); return; }
+    var loc = T[lang].locale;
+    $('add-result').style.display='block';
+    $('add-result-date').textContent = res.toLocaleDateString(loc, { weekday:'long', day:'numeric', month:'long', year:'numeric', timeZone:'UTC' });
+    var u = T[lang].units[unit]; var label = Math.abs(n)===1 ? u[0] : u[1];
+    $('add-result-sub').textContent = T[lang].addSub(n, label, new Date(base.t).toLocaleDateString(loc, { day:'numeric', month:'long', year:'numeric', timeZone:'UTC' }));
+  };
+
+  /* ---------- Dil ---------- */
+  function applyLang(){
+    var t = T[lang];
+    document.documentElement.lang = lang;
+    document.title = t.title;
+    var m = document.querySelector('meta[name="description"]'); if(m) m.content = t.meta;
+    var html = { 'hero-h1':t.heroH1, 'diff-title':t.diffTitle, 'add-title':t.addTitle };
+    var text = { 'hero-tag':t.heroTag, 'hero-sub':t.heroSub, 'diff-desc':t.diffDesc, 'l-start':t.lStart, 'l-end':t.lEnd, 'l-include':t.lInclude,
+      'rl-days':t.rlDays, 'rl-weeks':t.rlWeeks, 'rl-months':t.rlMonths, 'rl-years':t.rlYears, 'add-desc':t.addDesc,
+      'l-base':t.lBase, 'l-amount':t.lAmount, 'l-unit':t.lUnit, 'opt-days':t.optDays, 'opt-weeks':t.optWeeks, 'opt-months':t.optMonths, 'opt-years':t.optYears, 'footer-text':t.footer };
+    Object.keys(html).forEach(function(k){ var el=$(k); if(el) el.innerHTML = html[k]; });
+    Object.keys(text).forEach(function(k){ var el=$(k); if(el) el.textContent = text[k]; });
+    $('btn-tr').classList.toggle('active', lang==='tr');
+    $('btn-en').classList.toggle('active', lang==='en');
+    calcDiff(); calcAdd();
+  }
+  window.setLang = function(l){ lang = l==='en' ? 'en' : 'tr'; try{ localStorage.setItem('tektik-lang', lang); }catch(e){} applyLang(); };
+
+  /* ---------- Başlangıç: bugünün yerel tarihi ---------- */
+  var n = new Date();
+  var pad = function(x){ return (x<10?'0':'')+x; };
+  var today = n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate());
+  $('date1').value = today;
+  $('base-date').value = today;
+  applyLang();
 })();
 </script>
 </body>
