@@ -23,12 +23,12 @@
   * { margin:0; padding:0; box-sizing:border-box; }
   body { font-family:'Bricolage Grotesque',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
   .grid-bg { position:fixed; inset:0; pointer-events:none; opacity:0.03; background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px); background-size:40px 40px; z-index:0; }
-  .content { position:relative; z-index:1; max-width:860px; margin:0 auto;}
+  .content { position:relative; z-index:1; max-width:860px; width:100%; margin:0 auto;}
   header{ padding:0; border-bottom:1px solid var(--border); position:sticky; top:0; background:var(--bg); z-index:100; }
   .logo { font-family:'Space Mono',monospace; font-size:18px; font-weight:700; text-decoration:none; color:var(--text); }
   .logo span { color:var(--accent); }
   .ctrl-btn { background:var(--bg3); border:1px solid var(--border); color:var(--text2); padding:6px 14px; border-radius:6px; cursor:pointer; font-family:'Space Mono',monospace; font-size:12px; transition:all 0.2s; }
-  .ctrl-btn:hover { border-color:var(--accent); color:var(--accent); }
+  .ctrl-btn:hover,.ctrl-btn.active { border-color:var(--accent); color:var(--accent); }
   .hero { padding:60px 40px 40px; max-width:860px; margin:0 auto; }
   .hero-tag { font-family:'Space Mono',monospace; font-size:11px; color:var(--accent); letter-spacing:3px; text-transform:uppercase; margin-bottom:16px; display:flex; align-items:center; gap:8px; }
   .hero-tag::before { content:''; width:24px; height:1px; background:var(--accent); }
@@ -84,7 +84,7 @@
   footer p, footer a { text-decoration:none!important; color:var(--text2)!important; font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); text-decoration:none; }
   footer a:hover { color:var(--accent); }
 
-  @media(max-width:700px) { header{padding:16px 20px} .hero,.main{padding-left:20px;padding-right:20px} h1{letter-spacing:-3px} .card{padding:20px} .editor-grid{grid-template-columns:1fr} }
+  @media(max-width:700px) { header .header-inner{padding:12px 20px} .editor-col{min-width:0} .output-area{height:200px} .share-bar,.seo-section{padding-left:20px;padding-right:20px} footer{flex-wrap:wrap;gap:6px 16px;align-items:center;padding:20px} .hero,.main{padding-left:20px;padding-right:20px} h1{letter-spacing:-3px} .card{padding:20px} .editor-grid{grid-template-columns:1fr} }
   .seo-section{max-width:860px;margin:0 auto;padding:40px 40px 60px;border-top:1px solid var(--border);text-align:left}
   .seo-h2{font-size:clamp(18px,2.5vw,24px);font-weight:800;letter-spacing:-0.5px;margin-bottom:12px;color:var(--text)}
   .seo-desc{font-size:14px;color:var(--text2);line-height:1.8;margin-bottom:24px}
@@ -110,9 +110,9 @@
 </header>
 
   <div class="hero">
-    <div class="hero-tag">metin aracı</div>
-    <h1>türkçe karakter<br><em>düzeltici</em></h1>
-    <p class="hero-sub">İngilizce klavyeyle yazılmış Türkçe metni otomatik olarak düzelt.</p>
+    <div class="hero-tag" id="hero-tag">metin aracı</div>
+    <h1 id="hero-h1">türkçe karakter<br><em>düzeltici</em></h1>
+    <p class="hero-sub" id="hero-sub">İngilizce klavyeyle yazılmış Türkçe metni otomatik olarak düzelt.</p>
   </div>
 
   <div class="main">
@@ -120,53 +120,45 @@
       <div class="editor-grid">
         <div class="editor-col">
           <div class="editor-label">
-            <span>Hatalı Metin</span>
+            <span id="lbl-in">Hatalı Metin</span>
             <span class="char-count" id="in-count">0 karakter</span>
           </div>
-          <textarea id="input" placeholder="Buraya ingilizce klavyeyle yazilmis turkce metni gir...&#10;&#10;Ornek: guzel bir gun, nasil gidiyorsun?" oninput="onInput()"></textarea>
+          <textarea id="input" placeholder="Buraya İngilizce klavyeyle yazılmış Türkçe metni gir..." spellcheck="false" aria-labelledby="lbl-in"></textarea>
         </div>
         <div class="editor-col">
           <div class="editor-label">
-            <span>Düzeltilmiş Metin</span>
+            <span id="lbl-out">Düzeltilmiş Metin</span>
             <span class="char-count" id="out-count">0 karakter</span>
           </div>
-          <div class="output-area" id="output"></div>
+          <div class="output-area" id="output" aria-live="polite" aria-labelledby="lbl-out"></div>
         </div>
       </div>
 
       <div class="stats-row" style="margin-top:16px;" id="stats-row"></div>
 
       <div class="btn-row" style="margin-top:16px;">
-        <button class="btn-primary" onclick="copyOutput()">📋 Kopyala</button>
-        <button class="btn-ghost" onclick="swapTexts()">⇅ Metni Değiştir</button>
-        <button class="btn-ghost" onclick="clearAll()">✕ Temizle</button>
+        <button class="btn-primary" id="copy-btn" onclick="copyOutput()">📋 Kopyala</button>
+        <button class="btn-ghost" id="swap-btn" onclick="swapTexts()">⇅ Çıktıyı girişe al</button>
+        <button class="btn-ghost" id="clear-btn" onclick="clearAll()">✕ Temizle</button>
       </div>
     </div>
 
     <!-- ÖRNEK METİNLER -->
     <div class="card">
-      <div class="card-label">Örnek Metinler</div>
+      <div class="card-label" id="lbl-samples">Örnek Metinler</div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn-ghost" onclick="loadSample(0)" style="font-size:12px;padding:8px 14px;">Günlük konuşma</button>
-        <button class="btn-ghost" onclick="loadSample(1)" style="font-size:12px;padding:8px 14px;">İş yazışması</button>
-        <button class="btn-ghost" onclick="loadSample(2)" style="font-size:12px;padding:8px 14px;">Sosyal medya</button>
+        <button class="btn-ghost" id="s0" onclick="loadSample(0)" style="font-size:12px;padding:8px 14px;">Günlük konuşma</button>
+        <button class="btn-ghost" id="s1" onclick="loadSample(1)" style="font-size:12px;padding:8px 14px;">İş yazışması</button>
+        <button class="btn-ghost" id="s2" onclick="loadSample(2)" style="font-size:12px;padding:8px 14px;">Sosyal medya</button>
       </div>
     </div>
 
-    <!-- DÖNÜŞÜM HARİTASI -->
+    <!-- NASIL ÇALIŞIR -->
     <div class="card">
-      <div class="card-label">Dönüşüm Haritası</div>
-      <div class="map-grid">
-        <div class="map-item"><span class="from">i / I</span><span class="arrow">→</span><span class="to">ı / I</span></div>
-        <div class="map-item"><span class="from">s / S</span><span class="arrow">→</span><span class="to">ş / Ş</span></div>
-        <div class="map-item"><span class="from">g / G</span><span class="arrow">→</span><span class="to">ğ / Ğ</span></div>
-        <div class="map-item"><span class="from">c / C</span><span class="arrow">→</span><span class="to">ç / Ç</span></div>
-        <div class="map-item"><span class="from">o / O</span><span class="arrow">→</span><span class="to">ö / Ö</span></div>
-        <div class="map-item"><span class="from">u / U</span><span class="arrow">→</span><span class="to">ü / Ü</span></div>
-      </div>
-      <p style="margin-top:12px; font-family:'Space Mono',monospace; font-size:11px; color:var(--text2);">
-        * Araç bağlam analizi yaparak hangi kelimelerin Türkçe karakter gerektirdiğini tespit eder.
-      </p>
+      <div class="card-label" id="lbl-how">Nasıl çalışır?</div>
+      <div class="map-grid" id="map-grid"></div>
+      <p id="how-note" style="margin-top:12px; font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); line-height:1.7;"></p>
+      <p id="credit" style="margin-top:8px; font-family:'Space Mono',monospace; font-size:10px; color:var(--text2);"></p>
     </div>
   </div>
 
@@ -175,20 +167,20 @@
 <div style="max-width:860px;margin:0 auto;padding:0 40px 40px;border-top:none">
   <a href="/blog/turkce-karakter-sorunu-ve-cozumu" style="display:inline-flex;align-items:center;gap:8px;font-family:'Space Mono',monospace;font-size:12px;color:var(--text2);text-decoration:none;border:1px solid var(--border);border-radius:8px;padding:10px 16px;transition:all 0.2s" onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text2)'">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-    Türkçe Karakter Sorunu ve Çözümü
+    <span id="blog-text">Türkçe Karakter Sorunu ve Çözümü</span>
   </a>
 </div>
 <div class="seo-section">
-<h2 class="seo-h2">Metinlerini Türkçe Karakterlere Dönüştür</h2>
-<p class="seo-desc">İngilizce klavyeyle yazılmış Türkçe metinleri otomatik olarak düzelt. tektik.la/turkce aracına metnini yapıştır ve tek tıkla karakterleri düzelt. Özellikle sosyal medya paylaşımları veya ödevler için hayat kurtaran bu araç, metnindeki yanlış karakterleri temizler.</p>
+<h2 class="seo-h2" id="seo-h2">Metinlerini Türkçe Karakterlere Dönüştür</h2>
+<p class="seo-desc" id="seo-desc">İngilizce klavyeyle yazılmış Türkçe metinleri otomatik olarak düzelt. tektik.la/turkce aracına metnini yapıştır ve tek tıkla karakterleri düzelt. Özellikle sosyal medya paylaşımları veya ödevler için hayat kurtaran bu araç, metnindeki yanlış karakterleri temizler.</p>
 </div>
 <div class="share-bar">
-    <span class="share-label">Paylaş</span>
+    <span class="share-label" id="share-label">Paylaş</span>
     <a class="share-btn x" href="https://twitter.com/intent/tweet?text=Türkçe karakter düzeltici — tektik.la%0A%0Ahttps%3A%2F%2Ftektik.la%2Fturkce&via=tektik_la" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.742l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg> Twitter</a>
     <a class="share-btn wa" href="https://wa.me/?text=Türkçe karakter düzeltici — tektik.la%0Ahttps%3A%2F%2Ftektik.la%2Fturkce" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> WhatsApp</a>
     <a class="share-btn tg" href="https://t.me/share/url?url=https://tektik.la/turkce&text=Türkçe karakter düzeltici — tektik.la" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg> Telegram</a>
     <a class="share-btn rd" href="https://www.reddit.com/submit?url=https%3A//tektik.la/turkce&title=T%C3%BCrk%C3%A7e%20D%C3%BCzeltici%20%E2%80%94%20tektik.la%20%C3%BCcretsiz%20online%20ara%C3%A7" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.701zM9.25 12C8.561 12 8 12.562 8 13.25c0 .687.561 1.248 1.25 1.248.687 0 1.248-.561 1.248-1.249 0-.688-.561-1.249-1.249-1.249zm5.5 0c-.687 0-1.248.561-1.248 1.25 0 .687.561 1.248 1.249 1.248.688 0 1.249-.561 1.249-1.249 0-.687-.562-1.249-1.25-1.249zm-5.466 3.99a.327.327 0 0 0-.231.094.33.33 0 0 0 0 .463c.842.842 2.484.913 2.961.913.477 0 2.105-.056 2.961-.913a.361.361 0 0 0 .029-.463.33.33 0 0 0-.464 0c-.547.533-1.684.73-2.512.73-.828 0-1.979-.196-2.512-.73a.326.326 0 0 0-.232-.095z"/></svg> Reddit</a>
-    <button class="share-btn cp" onclick="navigator.clipboard.writeText('https://tektik.la/turkce').then(()=>{this.textContent='✓ Kopyalandı!';setTimeout(()=>this.textContent='🔗 Linki Kopyala',2000)})">🔗 Linki Kopyala</button>
+    <button class="share-btn cp" id="btn-copylink" onclick="copyLink(this)">🔗 Linki Kopyala</button>
   </div>
     <footer>
     <p>tektik.la</p>
@@ -196,234 +188,166 @@
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
       info@tektik.la
     </a>
-    <p>© 2025 — Tüm araçlar ücretsiz</p>
+    <p id="footer-text">© 2026 — Tüm araçlar ücretsiz</p>
   </footer>
 </div>
 
-<script>
-let theme = localStorage.getItem('tektik-theme') || 'dark';
-document.documentElement.setAttribute('data-theme', theme);
-function toggleTheme() { theme=theme==='dark'?'light':'dark'; document.documentElement.setAttribute('data-theme',theme); localStorage.setItem('tektik-theme',theme); }
-
-// Türkçe karakter dönüşüm haritası
-// İngilizce klavyeyle yazılan Türkçe'yi düzeltir
-// Kural: bağlam bazlı — hangi harfin nereye gideceğini belirler
-
-// Temel dönüşüm tablosu (belirsiz harfler context ile çözülür)
-const CHAR_MAP = {
-  // Kesin dönüşümler
-  'c': 'ç',   // c → ç (co → ço, ci → çi vb.)
-  'C': 'Ç',
-  's': 'ş',   // s → ş
-  'S': 'Ş',
-  'g': 'ğ',   // g → ğ (ağ, eğ, oğ, uğ vb.)
-  'G': 'Ğ',
-  'i': 'ı',   // i → ı
-  'I': 'İ',
-  'o': 'ö',   // o → ö
-  'O': 'Ö',
-  'u': 'ü',   // u → ü
-  'U': 'Ü',
-};
-
-// Türkçe'de sık kullanılan, bu dönüşümle çözülemeyen istisnalar
-// (örn: "bir", "ve", "da", "de" gibi değişmemesi gerekenler)
-const EXCEPTIONS = new Set([
-  'bir','ve','da','de','ki','mi','mu','mü','ma','me',
-  'ile','bu','su','o','ben','sen','biz','siz',
-  'ama','fakat','veya','ya','yok','var',
-  'ne','bu','su','o','her','hiç','bile','de','da',
-  'gibi','için','kadar','sonra','önce','gore',
-]);
-
-function correctText(text) {
-  // Akıllı harf dönüşümü:
-  // Türkçe'de İngilizce klavyeyle yazılmış metni düzelt
-  // Sadece ASCII harfleri içeren kelimeleri dönüştür
-  
-  const words = text.split(/(\s+|[.,!?;:'"()\[\]{}\-\n\r\t])/);
-  let changed = 0;
-
-  const result = words.map(word => {
-    // Boşluk/noktalama ise dokunma
-    if (!word || /^\s+$/.test(word) || /^[.,!?;:'"()\[\]{}\-]$/.test(word)) return word;
-
-    // Zaten Türkçe karakter içeriyorsa dokunma
-    if (/[çÇşŞğĞıİöÖüÜ]/.test(word)) return word;
-
-    // İstisna kelimeler — değiştirilmez
-    if (EXCEPTIONS.has(word.toLowerCase())) return word;
-
-    // Sadece ASCII harf/rakamdan oluşuyorsa dönüştür
-    const converted = smartConvert(word);
-    if (converted !== word) changed++;
-    return converted;
-  });
-
-  return { text: result.join(''), changed };
-}
-
-function smartConvert(word) {
-  const w = word.toLowerCase();
-  
-  // Türkçe kelime kalıplarına göre dönüşüm
-  // Her harf için bağlama göre karar ver
-  
-  let result = '';
-  for (let i = 0; i < word.length; i++) {
-    const ch = word[i];
-    const lch = ch.toLowerCase();
-    const isUpper = ch !== lch;
-    
-    let converted = ch;
-    
-    if (lch === 'c') {
-      // c → ç her zaman (Türkçe'de 'c' sesi 'c' ile yazılır, 'ç' sesi 'c' ile yazılır İngilizce klavyede)
-      converted = isUpper ? 'Ç' : 'ç';
-    } else if (lch === 's') {
-      converted = isUpper ? 'Ş' : 'ş';
-    } else if (lch === 'g') {
-      // g → ğ sadece ünlüler arasında veya kelime sonunda
-      const prev = i > 0 ? word[i-1].toLowerCase() : '';
-      const next = i < word.length-1 ? word[i+1].toLowerCase() : '';
-      const vowels = 'aeıioöuü';
-      const asciiVowels = 'aeiou';
-      if ((asciiVowels.includes(prev) || vowels.includes(prev)) && 
-          (asciiVowels.includes(next) || vowels.includes(next) || next === '' || /[.,!? ]/.test(next))) {
-        converted = isUpper ? 'Ğ' : 'ğ';
-      }
-    } else if (lch === 'i') {
-      // i → ı (Türkçe'de ı sesi yaygın)
-      converted = isUpper ? 'İ' : 'ı';
-    } else if (lch === 'o') {
-      converted = isUpper ? 'Ö' : 'ö';
-    } else if (lch === 'u') {
-      converted = isUpper ? 'Ü' : 'ü';
-    }
-    
-    result += converted;
-  }
-  
-  return result;
-}
-
-function loadSample(i) {
-  document.getElementById('input').value = samples[i];
-  onInput();
-}
-
-function correctText(text) {
-  const words = text.split(/(\s+|[.,!?;:'"()\[\]{}\-\n\r\t])/);
-  let changed = 0;
-  const result = words.map(word => {
-    if (!word || /^\s+$/.test(word) || /^[.,!?;:'"()\[\]{}\-]$/.test(word)) return word;
-    if (/[çÇşŞğĞıİöÖüÜ]/.test(word)) return word;
-    if (EXCEPTIONS.has(word.toLowerCase())) return word;
-    const converted = smartConvert(word);
-    if (converted !== word) changed++;
-    return converted;
-  });
-  return { text: result.join(''), changed };
-}
-
-function highlightDiffs(original, corrected) {
-  const origWords = original.split(/(\s+|[.,!?;:'"()\-\n])/);
-  const corrWords = corrected.split(/(\s+|[.,!?;:'"()\-\n])/);
-  return corrWords.map((w, i) => {
-    if (origWords[i] && origWords[i].toLowerCase() !== w.toLowerCase()) {
-      return `<span class="diff-changed">${w}</span>`;
-    }
-    return w.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  }).join('');
-}
-
-function onInput() {
-  const input = document.getElementById('input').value;
-  document.getElementById('in-count').textContent = input.length + ' karakter';
-
-  if (!input.trim()) {
-    document.getElementById('output').innerHTML = '';
-    document.getElementById('out-count').textContent = '0 karakter';
-    document.getElementById('stats-row').innerHTML = '';
-    return;
-  }
-
-  const { text: corrected, changed } = correctText(input);
-  document.getElementById('output').innerHTML = highlightDiffs(input, corrected);
-  document.getElementById('out-count').textContent = corrected.length + ' karakter';
-
-  document.getElementById('stats-row').innerHTML = `
-    <div class="stat-pill">Düzeltilen kelime: <strong>${changed}</strong></div>
-    <div class="stat-pill">Toplam kelime: <strong>${input.trim().split(/\s+/).length}</strong></div>
-    <div class="stat-pill">Değişim oranı: <strong>${input.trim().split(/\s+/).length > 0 ? Math.round(changed/input.trim().split(/\s+/).length*100) : 0}%</strong></div>
-  `;
-}
-
-function copyOutput() {
-  const input = document.getElementById('input').value;
-  if (!input.trim()) return;
-  const { text } = correctText(input);
-  navigator.clipboard.writeText(text).then(() => {
-    const btn = document.querySelector('.btn-primary');
-    const orig = btn.textContent;
-    btn.textContent = '✓ Kopyalandı!';
-    setTimeout(() => btn.textContent = orig, 2000);
-  });
-}
-
-function swapTexts() {
-  const input = document.getElementById('input').value;
-  if (!input.trim()) return;
-  const { text } = correctText(input);
-  document.getElementById('input').value = text;
-  onInput();
-}
-
-function clearAll() {
-  document.getElementById('input').value = '';
-  document.getElementById('output').innerHTML = '';
-  document.getElementById('in-count').textContent = '0 karakter';
-  document.getElementById('out-count').textContent = '0 karakter';
-  document.getElementById('stats-row').innerHTML = '';
-}
-</script>
-
+<script src="/turkce/deasciifier.js"></script>
 <script>
 (function(){
-  var currentLang = localStorage.getItem('tektik-lang') || 'tr';
-  var EN = {"title": "Turkish Character Fixer | tektik.la", "meta": "Fix broken Turkish characters in your text instantly. Free, no sign up.", "h1": "Turkish Text<br><em>Repair Tool</em>", "sub": "Fix encoding issues in Turkish text for free with no ads or registration.", "ph": "Paste text with encoding issues (e.g. ð, ý, þ)...", "btnFix": "Fix Characters", "btnCopy": "Copy", "lblStatus": "Text Repaired", "btnClear": "Clear"};
-  var TR = { title: document.title, meta: (document.querySelector('meta[name="description"]')||{}).content||'' };
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
 
-  function apply(lang) {
-    var d = lang === 'en' ? EN : TR;
-    if (d.title) document.title = d.title;
-    var m = document.querySelector('meta[name="description"]');
-    if (m && d.meta) m.content = d.meta;
-    var h1 = document.getElementById('hero-h1');
-    if (h1) h1.innerHTML = lang==='en' ? EN.h1 : (TR.h1||h1.innerHTML);
-    var sub = document.getElementById('hero-sub');
-    if (sub) sub.textContent = lang==='en' ? EN.sub : (TR.sub||sub.textContent);
-    var btnTr = document.getElementById('btn-tr');
-    var btnEn = document.getElementById('btn-en');
-    if (btnTr) btnTr.classList.toggle('active', lang==='tr');
-    if (btnEn) btnEn.classList.toggle('active', lang==='en');
+var theme = lsGet('tektik-theme') === 'light' ? 'light' : 'dark';
+var lang = lsGet('tektik-lang') === 'en' ? 'en' : 'tr';
+document.documentElement.setAttribute('data-theme', theme);
+window.toggleTheme = function(){ theme = theme==='dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', theme); lsSet('tektik-theme', theme); };
+
+var MAX = 200000;
+var SPLIT = /(\s+|[.,!?;:'"()\[\]{}\-\u2013\u2014\u2026\/\\])/;
+var HAS = /[\p{L}\p{N}]/u;
+
+var tx = {
+  tr:{ loc:'tr-TR', heroTag:'metin aracı', heroH1:'türkçe karakter<br><em>düzeltici</em>', heroSub:'İngilizce klavyeyle yazılmış Türkçe metni otomatik olarak düzelt.',
+    lblIn:'Hatalı Metin', lblOut:'Düzeltilmiş Metin', chars:' karakter', ph:'Buraya İngilizce klavyeyle yazılmış Türkçe metni gir...\n\nÖrnek: guzel bir gun, nasil gidiyorsun?',
+    copy:'📋 Kopyala', copied:'✓ Kopyalandı!', copyFail:'Kopyalanamadı', swap:'⇅ Çıktıyı girişe al', clear:'✕ Temizle',
+    samples:'Örnek Metinler', s0:'Günlük konuşma', s1:'İş yazışması', s2:'Sosyal medya',
+    pChanged:'Düzeltilen kelime', pTotal:'Toplam kelime', pRatio:'Değişim oranı', tooLong:'Metin çok uzun: ilk 200.000 karakter düzeltildi, kalanı olduğu gibi bırakıldı.', noLib:'Düzeltici yüklenemedi. Sayfayı yenileyip tekrar dene.',
+    howTitle:'Nasıl çalışır?', howNote:'Araç her harfi körlemesine çevirmez. Kelimenin çevresine bakarak hangi harfin Türkçe karakter olması gerektiğine karar verir. Örneğin aynı “c” bir kelimede “ç”, diğerinde “c” olur.',
+    credit:'Algoritma: Deniz Yüret’in Türkçe modu, JavaScript çevirisi Mustafa Emre Acer.',
+    blog:'Türkçe Karakter Sorunu ve Çözümü', share:'Paylaş', copylink:'🔗 Linki Kopyala', linkcopied:'✓ Kopyalandı!',
+    h2:'Metinlerini Türkçe Karakterlere Dönüştür',
+    desc:'İngilizce klavyeyle yazılmış Türkçe metinleri otomatik olarak düzelt. tektik.la/turkce aracına metnini yapıştır ve tek tıkla karakterleri düzelt. Özellikle sosyal medya paylaşımları veya ödevler için hayat kurtaran bu araç ücretsizdir ve kayıt gerektirmez.',
+    footer:'© 2026 — Tüm araçlar ücretsiz' },
+  en:{ loc:'en-US', heroTag:'text tool', heroH1:'turkish character<br><em>fixer</em>', heroSub:'Automatically restore Turkish letters in text typed on an English keyboard.',
+    lblIn:'Broken text', lblOut:'Fixed text', chars:' characters', ph:'Paste Turkish text typed without Turkish letters...\n\nExample: guzel bir gun, nasil gidiyorsun?',
+    copy:'📋 Copy', copied:'✓ Copied!', copyFail:'Copy failed', swap:'⇅ Use result as input', clear:'✕ Clear',
+    samples:'Sample texts', s0:'Everyday chat', s1:'Work email', s2:'Social media',
+    pChanged:'Fixed words', pTotal:'Total words', pRatio:'Change rate', tooLong:'Text is too long: the first 200,000 characters were fixed, the rest was left as is.', noLib:'The fixer could not load. Reload the page and try again.',
+    howTitle:'How it works', howNote:'The tool does not convert every letter blindly. It looks at the surrounding letters to decide which ones need to become Turkish characters. The same “c” can become “ç” in one word and stay “c” in another.',
+    credit:'Algorithm: Deniz Yüret’s Turkish mode, JavaScript port by Mustafa Emre Acer.',
+    blog:'The Turkish character problem and its fix', share:'Share', copylink:'🔗 Copy link', linkcopied:'✓ Copied!',
+    h2:'Turn Your Text into Proper Turkish Characters',
+    desc:'Automatically fix Turkish text typed on an English keyboard. Paste your text and fix the characters in one click. Free, no sign-up.',
+    footer:'© 2026 — All tools are free' }
+};
+var SAMPLES = [
+  'Merhaba, bugun hava cok guzel. Aksam birlikte yemege cikalim mi? Cocuklari da alirsak daha eglenceli olur.',
+  'Sayin Yetkili, yarinki toplantiya katilamayacagim icin ozur dilerim. Raporu bugun aksama kadar size gonderecegim. Iyi calismalar.',
+  'Bugun macta harika bir gol izledik! Super Lig\u2019de heyecan dorukta, Galatasaray ve Fenerbahce cok guclu gorunuyor. #super_lig'
+];
+var EXAMPLES = [['cocuk','çocuk'],['sicak cay','sıcak çay'],['Istanbul','İstanbul'],['guzel gun','güzel gün'],['kisi','kişi'],['onemli','önemli']];
+
+var engine = null, timer = null;
+function getEngine(){ if (!engine && typeof Deasciifier === 'function') engine = new Deasciifier(); return engine; }
+
+function cpLen(s){ return Array.from(s).length; }
+function esc(s){ return s; }
+
+function runFix(text){
+  var e = getEngine();
+  if (!e) return null;
+  var head = text.slice(0, MAX), tail = text.slice(MAX);
+  var out = e.deasciify(head) + tail;
+  return { out: out, cut: text.length > MAX };
+}
+
+function render(){
+  clearTimeout(timer); timer = null;
+  var d = tx[lang], input = $('input').value, outEl = $('output'), stats = $('stats-row');
+  $('in-count').textContent = cpLen(input).toLocaleString(d.loc) + d.chars;
+  outEl.textContent = '';
+  stats.textContent = '';
+  if (!input.trim()) { $('out-count').textContent = '0' + d.chars; return; }
+  var res = runFix(input);
+  if (!res) { outEl.textContent = d.noLib; $('out-count').textContent = '0' + d.chars; return; }
+  var a = input.split(SPLIT), b = res.out.split(SPLIT), changed = 0, total = 0;
+  var frag = document.createDocumentFragment();
+  for (var i = 0; i < b.length; i++) {
+    var w = b[i];
+    if (HAS.test(w)) total++;
+    if (a[i] !== undefined && a[i] !== w) {
+      changed++;
+      var sp = document.createElement('span'); sp.className = 'diff-changed'; sp.textContent = w; frag.appendChild(sp);
+    } else frag.appendChild(document.createTextNode(w));
   }
-
-  window.setLang = function(lang) {
-    currentLang = lang;
-    localStorage.setItem('tektik-lang', lang);
-    apply(lang);
-  };
-
-  document.addEventListener('DOMContentLoaded', function(){
-    TR.h1 = (document.getElementById('hero-h1')||{}).innerHTML||null;
-    TR.sub = (document.getElementById('hero-sub')||{}).textContent||null;
-    if (currentLang==='en') apply('en');
-    var btnTr = document.getElementById('btn-tr');
-    var btnEn = document.getElementById('btn-en');
-    if (btnTr) btnTr.classList.toggle('active', currentLang==='tr');
-    if (btnEn) btnEn.classList.toggle('active', currentLang==='en');
+  outEl.appendChild(frag);
+  $('out-count').textContent = cpLen(res.out).toLocaleString(d.loc) + d.chars;
+  var pills = [[d.pChanged, changed.toLocaleString(d.loc)], [d.pTotal, total.toLocaleString(d.loc)], [d.pRatio, (total ? Math.round(changed / total * 100) : 0) + '%']];
+  pills.forEach(function(p){
+    var el = document.createElement('div'); el.className = 'stat-pill';
+    el.appendChild(document.createTextNode(p[0] + ': '));
+    var st = document.createElement('strong'); st.textContent = p[1]; el.appendChild(st);
+    stats.appendChild(el);
   });
+  if (res.cut) { var w2 = document.createElement('div'); w2.className = 'stat-pill'; w2.textContent = d.tooLong; stats.appendChild(w2); }
+}
+function onInput(){
+  var n = $('input').value.length;
+  if (n < 20000) render(); else { clearTimeout(timer); timer = setTimeout(render, 300); }
+}
+window.render = render;
+
+window.loadSample = function(i){ $('input').value = SAMPLES[i]; render(); $('input').focus(); };
+
+function correctedText(){ var input = $('input').value; if (!input.trim()) return null; var r = runFix(input); return r ? r.out : null; }
+
+function legacyCopy(text){
+  return new Promise(function(res, rej){
+    var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly','');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.select();
+    var ok = false; try { ok = document.execCommand('copy'); } catch(e){}
+    document.body.removeChild(ta); ok ? res() : rej(new Error('copy'));
+  });
+}
+function copyText(t){
+  if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).catch(function(){ return legacyCopy(t); });
+  return legacyCopy(t);
+}
+var copyTimer = null;
+window.copyOutput = function(){
+  var t = correctedText(); if (t == null) return;
+  var btn = $('copy-btn');
+  copyText(t).then(function(){ btn.textContent = tx[lang].copied; }, function(){ btn.textContent = tx[lang].copyFail; });
+  clearTimeout(copyTimer); copyTimer = setTimeout(function(){ btn.textContent = tx[lang].copy; }, 2000);
+};
+window.copyLink = function(btn){
+  copyText('https://tektik.la/turkce').then(function(){ btn.textContent = tx[lang].linkcopied; }, function(){ btn.textContent = tx[lang].copyFail; });
+  setTimeout(function(){ btn.textContent = tx[lang].copylink; }, 2000);
+};
+window.swapTexts = function(){ var t = correctedText(); if (t == null) return; $('input').value = t; render(); };
+window.clearAll = function(){ $('input').value = ''; render(); $('input').focus(); };
+
+function buildExamples(){
+  var box = $('map-grid'); box.textContent = '';
+  EXAMPLES.forEach(function(p){
+    var it = document.createElement('div'); it.className = 'map-item';
+    var f = document.createElement('span'); f.className = 'from'; f.textContent = p[0];
+    var ar = document.createElement('span'); ar.className = 'arrow'; ar.textContent = '→';
+    var t = document.createElement('span'); t.className = 'to'; t.textContent = p[1];
+    it.appendChild(f); it.appendChild(ar); it.appendChild(t); box.appendChild(it);
+  });
+}
+
+function applyLang(){
+  var d = tx[lang];
+  document.documentElement.lang = lang;
+  $('hero-tag').textContent = d.heroTag; $('hero-h1').innerHTML = d.heroH1; $('hero-sub').textContent = d.heroSub;
+  $('lbl-in').textContent = d.lblIn; $('lbl-out').textContent = d.lblOut; $('input').placeholder = d.ph;
+  $('copy-btn').textContent = d.copy; $('swap-btn').textContent = d.swap; $('clear-btn').textContent = d.clear;
+  $('lbl-samples').textContent = d.samples; $('s0').textContent = d.s0; $('s1').textContent = d.s1; $('s2').textContent = d.s2;
+  $('lbl-how').textContent = d.howTitle; $('how-note').textContent = d.howNote; $('credit').textContent = d.credit;
+  $('blog-text').textContent = d.blog; $('share-label').textContent = d.share; $('btn-copylink').textContent = d.copylink;
+  $('seo-h2').textContent = d.h2; $('seo-desc').textContent = d.desc; $('footer-text').textContent = d.footer;
+  $('btn-tr').classList.toggle('active', lang === 'tr'); $('btn-en').classList.toggle('active', lang === 'en');
+  buildExamples(); render();
+}
+window.setLang = function(l){ lang = l === 'en' ? 'en' : 'tr'; lsSet('tektik-lang', lang); applyLang(); };
+
+$('input').addEventListener('input', onInput);
+applyLang();
 })();
 </script>
 </body>
