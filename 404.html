@@ -113,7 +113,7 @@ const TOOLS = [
   {n:'QR Menü', u:'/qr-menu', k:'qr menu kafe restoran'},
   {n:'Şifre Oluşturucu', u:'/password', k:'sifre password parola'},
   {n:'Kelime Sayacı', u:'/kelime', k:'kelime karakter sayac say'},
-  {n:'Yüzde Hesapla', u:'/yuzde', k:'yuzde indirim artis hesap'},
+  {n:'Pazaryeri Kâr Hesapla', u:'/pazaryeri-kar', k:'pazaryeri kar trendyol hepsiburada komisyon kargo net kar yuzde indirim'},
   {n:'KDV Hesapla', u:'/kdv', k:'kdv vergi fatura fis hesap'},
   {n:'Tarih Hesapla', u:'/tarih', k:'tarih gun fark hesap takvim'},
   {n:'Geri Sayım', u:'/gerisayim', k:'geri sayim sayac dogum gunu etkinlik'},
@@ -141,7 +141,7 @@ const TOOLS = [
   {n:'Dünya Kupası Takvimi', u:'/dk2026', k:'dunya kupasi 2026 mac takvim futbol'},
   {n:'Hizmetler', u:'/hizmetler/', k:'hizmet kartvizit dijital'}
 ];
-const POPULAR = ['/', '/qr', '/password', '/kelime', '/yuzde', '/foto', '/pomodoro', '/json'];
+const POPULAR = ['/', '/qr', '/password', '/kelime', '/kdv', '/foto', '/pomodoro', '/json'];
 
 function fold(s) {
   return String(s).replace(/İ/g, 'i').replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();

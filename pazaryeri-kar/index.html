@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pazaryeri Kâr Hesaplama — Trendyol, Hepsiburada Komisyon ve Kargo | tektik.la</title>
+<script>document.documentElement.setAttribute('data-theme', localStorage.getItem('tektik-theme') || 'dark');</script>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta name="description" content="Trendyol, Hepsiburada, N11 ve Amazon satışlarında komisyon, kargo ve KDV düştükten sonra net kârını, başabaş fiyatını ve hedef marj fiyatını hesapla. Ücretsiz, kayıt yok.">
+<meta name="keywords" content="pazaryeri kar hesaplama, trendyol komisyon hesaplama, hepsiburada komisyon hesaplama, net kar hesaplama, basabas fiyati, kargo komisyon kdv">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://tektik.la/pazaryeri-kar">
+<meta property="og:title" content="Pazaryeri Kâr Hesaplama — Trendyol, Hepsiburada Komisyon ve Kargo | tektik.la">
+<meta property="og:description" content="Komisyon, kargo ve KDV düştükten sonra pazaryeri satışının net kârını, başabaş fiyatını ve hedef marj fiyatını hesaplayın.">
+<meta property="og:url" content="https://tektik.la/pazaryeri-kar">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://tektik.la/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=Space+Mono:wght@400;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"></noscript>
+
+<link rel="stylesheet" href="/tools.css">
+
+<style>
+  .form-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; margin-bottom: 20px; }
+  .grp-title { font-family:'Space Mono',monospace; font-size:11px; color:var(--accent); letter-spacing:1px; text-transform:uppercase; margin:0 0 12px; }
+  .grp-title:not(:first-child) { margin-top: 22px; }
+  .form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; align-items:end; }
+  .fld { min-width:0; }
+  .fld label { display:block; font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); margin-bottom:6px; }
+  .fld .tool-input { width:100%; min-width:0; }
+  select.tool-input { appearance:auto; padding-left:10px; padding-right:6px; text-overflow:ellipsis; }
+  .hint { font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); line-height:1.5; margin-top:6px; }
+  .chk { display:flex; align-items:flex-start; gap:10px; margin-top:16px; font-family:'Space Mono',monospace; font-size:12px; color:var(--text); line-height:1.5; cursor:pointer; }
+  .chk input { margin-top:3px; accent-color: var(--accent); flex-shrink:0; width:16px; height:16px; }
+  .form-actions { display:flex; gap:10px; margin-top:20px; }
+  .form-actions .btn-ghost { flex:1; justify-content:center; }
+  .res-main { text-align:center; padding:28px 20px; background:var(--card); border:1px solid var(--border); border-radius:16px; margin-bottom:12px; }
+  .res-main.pos { border-color: var(--accent); box-shadow: 4px 4px 0 0 var(--accent); }
+  .res-main.neg { border-color: #e55; box-shadow: 4px 4px 0 0 #e55; }
+  .res-label { font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); letter-spacing:2px; text-transform:uppercase; margin-bottom:10px; }
+  .res-big { font-family:'Space Mono',monospace; font-size:clamp(28px,7vw,44px); font-weight:700; color:var(--accent); word-break:break-word; }
+  .res-main.neg .res-big { color:#e55; }
+  .res-sub { font-family:'Space Mono',monospace; font-size:13px; color:var(--text2); margin-top:8px; min-height:20px; }
+  .res-list { display:grid; grid-template-columns:1fr; gap:8px; margin-bottom:12px; }
+  .res-row { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:12px 14px; background:var(--bg3); border:1px solid var(--border); border-radius:10px; }
+  .res-row .rl { font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); min-width:0; }
+  .res-row .rv { font-family:'Space Mono',monospace; font-size:14px; color:var(--text); text-align:right; word-break:break-word; }
+  .res-row .rv.neg { color:#e55; }
+  .status-line { font-family:'Space Mono',monospace; font-size:12px; color:#e55; min-height:18px; margin-bottom:10px; }
+  .disclaimer { font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); line-height:1.6; margin:4px 0 0; }
+  .info-box { background: var(--bg3); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-top: 28px; }
+  .info-title { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--accent); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 12px; }
+  .info-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .info-list li { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--text2); line-height: 1.6; display: flex; gap: 8px; }
+  .info-list li::before { content: '→'; color: var(--accent); flex-shrink: 0; }
+  .seo-section{max-width:860px;margin:0 auto;padding:40px 24px 40px;border-top:1px solid var(--border);text-align:left;position:relative;z-index:1}
+  .seo-h2{font-size:clamp(18px,2.5vw,24px);font-weight:800;letter-spacing:-0.5px;margin-bottom:12px;color:var(--text)}
+  .seo-desc{font-size:14px;color:var(--text2);line-height:1.8}
+  .share-bar{border-top:1px solid var(--border);padding:20px 40px;display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;position:relative;z-index:1}
+  .share-label{font-family:'Space Mono',monospace;font-size:11px;color:var(--text2);letter-spacing:2px;text-transform:uppercase}
+  .share-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);font-family:'Space Mono',monospace;font-size:11px;text-decoration:none;transition:all 0.2s;cursor:pointer}
+  .share-btn:hover{transform:translateY(-1px)}
+  .share-btn.x:hover{border-color:#1d9bf0;color:#1d9bf0}
+  .share-btn.wa:hover{border-color:#25d366;color:#25d366}
+  .share-btn.tg:hover{border-color:#2aabee;color:#2aabee}
+  .share-btn.rd:hover{border-color:#ff4500;color:#ff4500}
+  .share-btn.cp:hover{border-color:var(--accent);color:var(--accent)}
+  .tool-footer { flex-wrap: wrap; }
+  @media (max-width: 500px) {
+    .form-card { padding: 16px; }
+    .share-bar { padding: 20px; }
+    .seo-section { padding: 32px 20px 32px; }
+  }
+  @media (max-width: 420px) { .bl { display: none; } }
+</style>
+
+<script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script","wb02k6uw73");</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-GFPX2NXXR8"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-GFPX2NXXR8');</script>
+
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Pazaryeri Kâr Hesaplama","description":"Komisyon, kargo ve KDV düştükten sonra pazaryeri satışının net kârını hesaplayın.","url":"https://tektik.la/pazaryeri-kar","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"},"publisher":{"@type":"Organization","name":"tektik.la","url":"https://tektik.la"}}
+</script>
+</head>
+<body>
+<div class="grid-bg"></div>
+<header>
+  <div class="header-inner">
+    <a href="/" class="logo">tektik<span>.la</span></a>
+    <div class="header-actions">
+      <a href="/" class="ctrl-btn" id="back-link">←<span class="bl" id="back-text"> Araçlar</span></a>
+      <button class="ctrl-btn active" id="btn-tr" onclick="setLang('tr')">TR</button>
+      <button class="ctrl-btn" id="btn-en" onclick="setLang('en')">EN</button>
+      <button class="ctrl-btn" onclick="toggleTheme()" title="Tema / Theme" aria-label="Theme">◐</button>
+    </div>
+  </div>
+</header>
+<main class="tool-page fade-up">
+  <div class="tool-tag" id="tool-tag">— PAZARYERİ KÂR HESAPLAMA</div>
+  <h1 class="tool-title" id="tool-title">Satıştan geriye <em>ne kalıyor?</em></h1>
+  <p class="tool-desc" id="tool-desc"></p>
+
+  <form class="form-card" id="form" autocomplete="off" onsubmit="return false">
+    <div class="grp-title" id="g-sale">— Satış</div>
+    <div class="form-grid">
+      <div class="fld"><label for="f-price" id="l-price">Satış fiyatı (KDV dahil, ₺)</label><input class="tool-input" id="f-price" inputmode="decimal" placeholder="1200"></div>
+      <div class="fld"><label for="f-vat" id="l-vat">Satış KDV oranı (%)</label><input class="tool-input" id="f-vat" inputmode="decimal" value="20"></div>
+    </div>
+    <div class="grp-title" id="g-cost">— Ürün maliyeti</div>
+    <div class="form-grid">
+      <div class="fld"><label for="f-cost" id="l-cost">Alış fiyatı (KDV dahil, ₺)</label><input class="tool-input" id="f-cost" inputmode="decimal" placeholder="600"></div>
+      <div class="fld"><label for="f-cvat" id="l-cvat">Alış KDV oranı (%)</label><input class="tool-input" id="f-cvat" inputmode="decimal" value="20"></div>
+    </div>
+    <div class="grp-title" id="g-mp">— Pazaryeri kesintileri</div>
+    <div class="form-grid">
+      <div class="fld"><label for="f-comm" id="l-comm">Komisyon oranı (%)</label><input class="tool-input" id="f-comm" inputmode="decimal" placeholder="15"></div>
+      <div class="fld"><label for="f-base" id="l-base">Komisyon neye uygulanır?</label>
+        <select class="tool-input" id="f-base"><option value="in" id="o-in">KDV dahil fiyat</option><option value="ex" id="o-ex">KDV hariç fiyat</option></select></div>
+      <div class="fld"><label for="f-ship" id="l-ship">Kargo (KDV dahil, ₺)</label><input class="tool-input" id="f-ship" inputmode="decimal" placeholder="60"></div>
+      <div class="fld"><label for="f-fee" id="l-fee">Hizmet bedeli (KDV dahil, ₺)</label><input class="tool-input" id="f-fee" inputmode="decimal" placeholder="0"></div>
+      <div class="fld"><label for="f-other" id="l-other">Reklam, paketleme, diğer (KDV dahil, ₺)</label><input class="tool-input" id="f-other" inputmode="decimal" placeholder="0"></div>
+      <div class="fld"><label for="f-evat" id="l-evat">Komisyon/kargo/hizmet KDV (%)</label><input class="tool-input" id="f-evat" inputmode="decimal" value="20"></div>
+    </div>
+    <div class="hint" id="h-base">Oranları ve komisyonun neye uygulandığını satıcı panelinden kontrol et.</div>
+    <label class="chk"><input type="checkbox" id="f-reg" checked><span id="l-reg">KDV mükellefiyim (ödediğim KDV'yi indirebilirim)</span></label>
+    <div class="grp-title" id="g-target">— Hedef</div>
+    <div class="form-grid">
+      <div class="fld"><label for="f-target" id="l-target">Hedef kâr marjı (%)</label><input class="tool-input" id="f-target" inputmode="decimal" value="20"></div>
+    </div>
+    <div class="form-actions"><button type="button" class="btn-ghost" id="reset-btn" onclick="resetAll()">Sıfırla</button></div>
+  </form>
+
+  <div class="status-line" id="status" role="alert"></div>
+  <div class="res-main" id="res-main" aria-live="polite">
+    <div class="res-label" id="r-net-l">Net kâr</div>
+    <div class="res-big" id="r-net">—</div>
+    <div class="res-sub" id="r-sub"></div>
+  </div>
+  <div class="res-list" aria-live="polite">
+    <div class="res-row"><span class="rl" id="rl-hak">Pazaryeri hakedişi (yaklaşık)</span><span class="rv" id="rv-hak">—</span></div>
+    <div class="res-row"><span class="rl" id="rl-ded">Toplam pazaryeri kesintisi</span><span class="rv" id="rv-ded">—</span></div>
+    <div class="res-row"><span class="rl" id="rl-vatpay">Ödenecek net KDV</span><span class="rv" id="rv-vatpay">—</span></div>
+    <div class="res-row"><span class="rl" id="rl-be">Başabaş satış fiyatı (KDV dahil)</span><span class="rv" id="rv-be">—</span></div>
+    <div class="res-row"><span class="rl" id="rl-tp">Hedef marj için satış fiyatı</span><span class="rv" id="rv-tp">—</span></div>
+  </div>
+  <div class="form-actions"><button type="button" class="btn-primary" id="copy-btn" style="flex:1;justify-content:center" onclick="copyResult()">Sonucu kopyala</button></div>
+  <p class="disclaimer" id="disc"></p>
+
+  <div class="info-box">
+    <div class="info-title" id="info-title">— Nasıl hesaplanır?</div>
+    <ul class="info-list"><li id="info-1"></li><li id="info-2"></li><li id="info-3"></li><li id="info-4"></li></ul>
+  </div>
+</main>
+
+<div class="seo-section">
+  <h2 class="seo-h2" id="seo-h2"></h2>
+  <p class="seo-desc" id="seo-desc"></p>
+</div>
+<div class="share-bar">
+    <span class="share-label" id="share-label">Paylaş</span>
+    <a class="share-btn x" href="https://twitter.com/intent/tweet?text=Pazaryeri kâr hesaplama — tektik.la%0A%0Ahttps%3A%2F%2Ftektik.la%2Fpazaryeri-kar&via=tektik_la" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.742l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg> Twitter</a>
+    <a class="share-btn wa" href="https://wa.me/?text=Pazaryeri kâr hesaplama — tektik.la%0Ahttps%3A%2F%2Ftektik.la%2Fpazaryeri-kar" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> WhatsApp</a>
+    <a class="share-btn tg" href="https://t.me/share/url?url=https://tektik.la/pazaryeri-kar&text=Pazaryeri kâr hesaplama — tektik.la" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg> Telegram</a>
+    <a class="share-btn rd" href="https://www.reddit.com/submit?url=https%3A//tektik.la/pazaryeri-kar&title=Pazaryeri%20k%C3%A2r%20hesaplama%20%E2%80%94%20tektik.la" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.701zM9.25 12C8.561 12 8 12.562 8 13.25c0 .687.561 1.248 1.25 1.248.687 0 1.248-.561 1.248-1.249 0-.688-.561-1.249-1.249-1.249zm5.5 0c-.687 0-1.248.561-1.248 1.25 0 .687.561 1.248 1.249 1.248.688 0 1.249-.561 1.249-1.249 0-.687-.562-1.249-1.25-1.249zm-5.466 3.99a.327.327 0 0 0-.231.094.33.33 0 0 0 0 .463c.842.842 2.484.913 2.961.913.477 0 2.105-.056 2.961-.913a.361.361 0 0 0 .029-.463.33.33 0 0 0-.464 0c-.547.533-1.684.73-2.512.73-.828 0-1.979-.196-2.512-.73a.326.326 0 0 0-.232-.095z"/></svg> Reddit</a>
+    <button class="share-btn cp" id="btn-copylink" onclick="copyLink(this)">🔗 Linki Kopyala</button>
+  </div>
+<footer class="tool-footer">
+  <p>tektik.la</p>
+  <a href="https://twitter.com/tektik_la" target="_blank" rel="noopener">𝕏 @tektik_la</a>
+  <a href="mailto:info@tektik.la">info@tektik.la</a>
+  <p id="footer-text">© 2026 — Tüm araçlar ücretsiz</p>
+</footer>
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+var theme = lsGet('tektik-theme') === 'light' ? 'light' : 'dark';
+var lang = lsGet('tektik-lang') === 'en' ? 'en' : 'tr';
+document.documentElement.setAttribute('data-theme', theme);
+window.toggleTheme = function(){ theme = theme === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', theme); lsSet('tektik-theme', theme); };
+
+var tx = {
+  tr:{ back:' Araçlar', tag:'— PAZARYERİ KÂR HESAPLAMA', h1:'Satıştan geriye <em>ne kalıyor?</em>',
+    desc:'Trendyol, Hepsiburada, N11, Amazon gibi pazaryerlerinde komisyon, kargo ve KDV düştükten sonra net kârını hesapla. Oranları sen girersin, hiçbir veri sunucuya gitmez.',
+    gSale:'— Satış', price:'Satış fiyatı (KDV dahil, ₺)', vat:'Satış KDV oranı (%)', gCost:'— Ürün maliyeti', cost:'Alış fiyatı (KDV dahil, ₺)', cvat:'Alış KDV oranı (%)',
+    gMp:'— Pazaryeri kesintileri', comm:'Komisyon oranı (%)', base:'Komisyon neye uygulanır?', oIn:'KDV dahil fiyat', oEx:'KDV hariç fiyat',
+    ship:'Kargo (KDV dahil, ₺)', fee:'Hizmet bedeli (KDV dahil, ₺)', other:'Reklam, paketleme, diğer (KDV dahil, ₺)', evat:'Komisyon/kargo/hizmet KDV (%)',
+    hBase:'Oranları ve komisyonun neye uygulandığını satıcı panelinden kontrol et. Pazaryerine göre değişebilir.',
+    reg:"KDV mükellefiyim (ödediğim KDV'yi indirebilirim)", gTarget:'— Hedef', target:'Hedef kâr marjı (%)', reset:'Sıfırla',
+    net:'Net kâr', hak:'Pazaryeri hakedişi (yaklaşık)', ded:'Toplam pazaryeri kesintisi', vatpay:'Ödenecek net KDV', vatcarry:'Devreden KDV', vatna:'KDV mükellefi değil',
+    be:'Başabaş satış fiyatı (KDV dahil)', tp:'Hedef marj için satış fiyatı', na:'Ulaşılamaz', copy:'Sonucu kopyala', copied:'✓ Kopyalandı!', copyFail:'Kopyalanamadı',
+    marginOn:'kâr marjı', markup:'maliyet üzerinden',
+    hintStart:'Satış fiyatını girince sonuç burada görünür.', errNeg:'Negatif değer girilemez.', errRate:'Oranlar 0 ile 100 arasında olmalı (komisyon 100’den küçük).', errNum:'Geçersiz sayı girdin.',
+    disc:'Bilgilendirme amaçlıdır; resmi muhasebe hesabı değildir. Komisyon, kargo ve hizmet bedellerini satıcı panelinden doğrula, KDV ve vergi durumun için mali müşavirine danış.',
+    infoTitle:'— Nasıl hesaplanır?',
+    info:['KDV mükellefiyseniz: KDV hariç satış − KDV hariç maliyet − komisyon − (kargo, hizmet ve diğer giderler, KDV hariç) = net kâr.',
+      "Komisyon, seçtiğin tabana (KDV dahil ya da KDV hariç fiyat) uygulanır; üzerine komisyon KDV'si eklenir ve KDV mükellefiysen indirilir.",
+      "Başabaş fiyatı net kârın sıfır olduğu satış fiyatıdır; hedef marj fiyatı ise istediğin kâr marjı için gereken fiyattır.",
+      "Hakediş yaklaşık değerdir: satış fiyatından komisyon (KDV dahil), kargo ve hizmet bedeli düşülür. Reklam ve diğer giderler dahil değildir."],
+    h2:'Pazaryeri Komisyon, Kargo ve Net Kâr Hesaplama',
+    seo:'Trendyol, Hepsiburada, N11 veya Amazon’da sattığın ürünün komisyon, kargo, hizmet bedeli ve KDV düştükten sonra sana ne kadar kâr bıraktığını hesapla. Başabaş fiyatını ve istediğin kâr marjı için gereken satış fiyatını bul. Oranları kendin girdiğin için her kategori ve kampanyada güncel kalır. Ücretsiz, kayıt gerekmez.',
+    share:'Paylaş', copylink:'🔗 Linki Kopyala', linkcopied:'✓ Kopyalandı!', footer:'© 2026 — Tüm araçlar ücretsiz',
+    sum:function(r,f){ return 'Satış ' + f.price + ' → net kâr ' + f.net + ' (' + f.margin + ') — tektik.la/pazaryeri-kar'; } },
+  en:{ back:' Tools', tag:'— MARKETPLACE PROFIT CALCULATOR', h1:'What do you <em>actually keep?</em>',
+    desc:'Work out your net profit after commission, shipping and VAT on marketplaces like Trendyol, Hepsiburada, N11 and Amazon. You enter the rates; nothing is sent to a server.',
+    gSale:'— Sale', price:'Sale price (VAT incl., ₺)', vat:'Sales VAT rate (%)', gCost:'— Product cost', cost:'Purchase price (VAT incl., ₺)', cvat:'Purchase VAT rate (%)',
+    gMp:'— Marketplace deductions', comm:'Commission rate (%)', base:'Commission applies to', oIn:'Price incl. VAT', oEx:'Price excl. VAT',
+    ship:'Shipping (VAT incl., ₺)', fee:'Service fee (VAT incl., ₺)', other:'Ads, packaging, other (VAT incl., ₺)', evat:'Commission/shipping/fee VAT (%)',
+    hBase:'Check the rates and what the commission applies to in your seller panel. It can differ by marketplace.',
+    reg:'I am VAT-registered (I can deduct the VAT I pay)', gTarget:'— Target', target:'Target profit margin (%)', reset:'Reset',
+    net:'Net profit', hak:'Marketplace payout (approx.)', ded:'Total marketplace deductions', vatpay:'Net VAT payable', vatcarry:'VAT carried forward', vatna:'Not VAT-registered',
+    be:'Break-even price (VAT incl.)', tp:'Price for target margin', na:'Not reachable', copy:'Copy result', copied:'✓ Copied!', copyFail:'Copy failed',
+    marginOn:'margin', markup:'on cost',
+    hintStart:'Enter the sale price and the result shows up here.', errNeg:'Negative values are not allowed.', errRate:'Rates must be between 0 and 100 (commission below 100).', errNum:'Invalid number.',
+    disc:'For information only; not an official accounting calculation. Verify commission, shipping and fees in your seller panel and ask an accountant about your VAT and tax situation.',
+    infoTitle:'— How it is calculated',
+    info:['If you are VAT-registered: sales excl. VAT − cost excl. VAT − commission − (shipping, fees and other costs excl. VAT) = net profit.',
+      'Commission is applied to the base you choose (price incl. or excl. VAT); commission VAT is added on top and deducted if you are VAT-registered.',
+      'Break-even is the sale price where net profit is zero; the target-margin price is what you need to charge for the margin you want.',
+      'Payout is approximate: the sale price minus commission (incl. VAT), shipping and service fee. Ads and other costs are not included.'],
+    h2:'Marketplace Commission, Shipping and Net Profit Calculator',
+    seo:'Find out how much profit a product leaves you on Trendyol, Hepsiburada, N11 or Amazon after commission, shipping, service fees and VAT. Get the break-even price and the sale price needed for your target margin. You enter the rates yourself, so it stays accurate for every category and campaign. Free, no sign-up.',
+    share:'Share', copylink:'🔗 Copy link', linkcopied:'✓ Copied!', footer:'© 2026 — All tools are free',
+    sum:function(r,f){ return 'Sale ' + f.price + ' → net profit ' + f.net + ' (' + f.margin + ') — tektik.la/pazaryeri-kar'; } }
+};
+
+/* ── Sayı okuma ─────────────────────────────────────── */
+function parseNum(s){
+  s = String(s == null ? '' : s).trim().replace(/\s/g, '');
+  if (s === '') return null;
+  if (s.indexOf(',') >= 0 && s.indexOf('.') >= 0) s = s.replace(/\./g, '').replace(',', '.');
+  else s = s.replace(',', '.');
+  if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)) return NaN;
+  var n = parseFloat(s);
+  return isFinite(n) && Math.abs(n) < 1e12 ? n : NaN;
+}
+var r2 = function(x){ return Math.round(x * 100) / 100; };
+
+/* ── Hesap çekirdeği ───────────────────────────────── */
+// girdi: P,t,Pa,ta,c,base('in'|'ex'),ship,fee,other,v,reg,target
+function compute(i){
+  var P = i.P, t = i.t / 100, ta = i.ta / 100, c = i.c / 100, v = i.v / 100, m = i.target / 100;
+  var ex = i.base === 'ex', X = i.ship + i.fee + i.other;
+  var o = {};
+  if (i.reg) {
+    var rev = P / (1 + t), cost = i.Pa / (1 + ta), B = ex ? rev : P;
+    var comm = B * c, commG = comm * (1 + v), E = X / (1 + v);
+    o.net = rev - cost - comm - E; o.base = rev; o.margin = rev > 0 ? o.net / rev : null;
+    o.markup = cost > 0 ? o.net / cost : null;
+    var outV = P - rev, inV = (i.Pa - cost) + (commG - comm) + (X - E);
+    o.vat = outV - inV; o.commG = commG;
+    var a = 1 / (1 + t) - c * (ex ? 1 / (1 + t) : 1);
+    o.be = a > 1e-12 ? (cost + E) / a : null;
+    var den = a - m / (1 + t);
+    o.tp = den > 1e-12 ? (cost + E) / den : null;
+  } else {
+    var B2 = ex ? P / (1 + t) : P, comm2 = B2 * c * (1 + v);
+    o.net = P - i.Pa - comm2 - X; o.base = P; o.margin = P > 0 ? o.net / P : null;
+    o.markup = i.Pa > 0 ? o.net / i.Pa : null; o.vat = null; o.commG = comm2;
+    var a2 = 1 - c * (1 + v) * (ex ? 1 / (1 + t) : 1);
+    o.be = a2 > 1e-12 ? (i.Pa + X) / a2 : null;
+    var den2 = a2 - m;
+    o.tp = den2 > 1e-12 ? (i.Pa + X) / den2 : null;
+  }
+  o.hak = P - o.commG - i.fee - i.ship;
+  o.ded = o.commG + i.ship + i.fee;
+  return o;
+}
+
+/* ── Biçim ─────────────────────────────────────────── */
+function loc(){ return lang === 'en' ? 'en-US' : 'tr-TR'; }
+function money(n){ return new Intl.NumberFormat(loc(), { style: 'currency', currency: 'TRY', currencyDisplay: 'narrowSymbol', maximumFractionDigits: 2, minimumFractionDigits: 2 }).format(r2(n) + 0); }
+function pctf(n){ return new Intl.NumberFormat(loc(), { style: 'percent', maximumFractionDigits: 2 }).format(n); }
+
+/* ── Girdiler ──────────────────────────────────────── */
+var IDS = { P:'f-price', t:'f-vat', Pa:'f-cost', ta:'f-cvat', c:'f-comm', ship:'f-ship', fee:'f-fee', other:'f-other', v:'f-evat', target:'f-target' };
+var last = null;   // son geçerli sonuç
+function readInputs(){
+  var out = {}, bad = false, neg = false, empty = {};
+  Object.keys(IDS).forEach(function(k){
+    var n = parseNum($(IDS[k]).value);
+    if (n === null) { empty[k] = true; n = 0; }
+    if (isNaN(n)) bad = true; else if (n < 0) neg = true;
+    out[k] = n;
+  });
+  out.base = $('f-base').value === 'ex' ? 'ex' : 'in'; out.reg = $('f-reg').checked;
+  return { v: out, bad: bad, neg: neg, empty: empty };
+}
+function setRows(vals){
+  $('rv-hak').textContent = vals[0]; $('rv-ded').textContent = vals[1]; $('rv-vatpay').textContent = vals[2]; $('rv-be').textContent = vals[3]; $('rv-tp').textContent = vals[4];
+}
+function recalc(){
+  var d = tx[lang], R = readInputs(), v = R.v;
+  var any = ['P','Pa','c','ship','fee','other'].some(function(k){ return !R.empty[k]; });
+  var box = $('res-main'); box.className = 'res-main'; $('rv-vatpay').className = 'rv'; last = null;
+  $('rl-vatpay').textContent = d.vatpay;
+  var err = '';
+  if (R.bad) err = d.errNum; else if (R.neg) err = d.errNeg;
+  else if (v.t >= 100 || v.ta >= 100 || v.c >= 100 || v.v >= 100 || v.target >= 100) err = d.errRate;
+  $('status').textContent = err;
+  if (err || R.empty.P || !(v.P > 0)) {
+    $('r-net').textContent = '—'; $('r-sub').textContent = (!err && !any) ? d.hintStart : (!err && R.empty.P ? d.hintStart : '');
+    setRows(['—','—','—','—','—']); return;
+  }
+  var o = compute(v); last = { v: v, o: o };
+  $('r-net').textContent = money(o.net);
+  box.className = 'res-main ' + (o.net >= 0 ? 'pos' : 'neg');
+  var parts = [];
+  if (o.margin != null) parts.push(pctf(o.margin) + ' ' + d.marginOn);
+  if (o.markup != null) parts.push(pctf(o.markup) + ' ' + d.markup);
+  $('r-sub').textContent = parts.join(' · ');
+  var vp;
+  if (o.vat == null) vp = d.vatna;
+  else if (o.vat >= 0) vp = money(o.vat);
+  else { vp = money(-o.vat); $('rl-vatpay').textContent = d.vatcarry; }
+  setRows([money(o.hak), money(o.ded), vp, o.be != null ? money(o.be) : d.na, o.tp != null ? money(o.tp) : d.na]);
+}
+
+/* ── Kopyalama ─────────────────────────────────────── */
+function legacyCopy(text){
+  return new Promise(function(res, rej){
+    var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.select();
+    var ok = false; try { ok = document.execCommand('copy'); } catch(e){}
+    document.body.removeChild(ta); ok ? res() : rej(new Error('copy'));
+  });
+}
+function copyText(t){
+  if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).catch(function(){ return legacyCopy(t); });
+  return legacyCopy(t);
+}
+function flash(btn, base, ok, okLabel){
+  btn.textContent = ok ? okLabel : tx[lang].copyFail;
+  clearTimeout(btn._t); btn._t = setTimeout(function(){ btn.textContent = base(); }, 1800);
+}
+window.copyResult = function(){
+  if (!last) return;
+  var d = tx[lang], o = last.o, btn = $('copy-btn');
+  var text = d.sum(o, { price: money(last.v.P), net: money(o.net), margin: o.margin != null ? pctf(o.margin) + ' ' + d.marginOn : '' });
+  copyText(text).then(function(){ flash(btn, function(){ return tx[lang].copy; }, true, d.copied); }, function(){ flash(btn, function(){ return tx[lang].copy; }, false); });
+};
+window.copyLink = function(btn){
+  copyText('https://tektik.la/pazaryeri-kar').then(function(){ flash(btn, function(){ return tx[lang].copylink; }, true, tx[lang].linkcopied); }, function(){ flash(btn, function(){ return tx[lang].copylink; }, false); });
+};
+window.resetAll = function(){
+  ['f-price','f-cost','f-comm','f-ship','f-fee','f-other'].forEach(function(id){ $(id).value = ''; });
+  ['f-vat','f-cvat','f-evat'].forEach(function(id){ $(id).value = '20'; }); $('f-target').value = '20';
+  $('f-base').value = 'in'; $('f-reg').checked = true; recalc();
+};
+
+/* ── Dil ───────────────────────────────────────────── */
+function applyLang(){
+  var d = tx[lang]; document.documentElement.lang = lang;
+  $('back-text').textContent = d.back; $('tool-tag').textContent = d.tag; $('tool-title').innerHTML = d.h1; $('tool-desc').textContent = d.desc;
+  var map = { 'g-sale':'gSale','l-price':'price','l-vat':'vat','g-cost':'gCost','l-cost':'cost','l-cvat':'cvat','g-mp':'gMp','l-comm':'comm','l-base':'base','o-in':'oIn','o-ex':'oEx',
+    'l-ship':'ship','l-fee':'fee','l-other':'other','l-evat':'evat','h-base':'hBase','l-reg':'reg','g-target':'gTarget','l-target':'target','reset-btn':'reset',
+    'r-net-l':'net','rl-hak':'hak','rl-ded':'ded','rl-be':'be','rl-tp':'tp','copy-btn':'copy','disc':'disc','info-title':'infoTitle','seo-h2':'h2','seo-desc':'seo',
+    'share-label':'share','btn-copylink':'copylink','footer-text':'footer' };
+  Object.keys(map).forEach(function(id){ $(id).textContent = d[map[id]]; });
+  d.info.forEach(function(t, i){ $('info-' + (i + 1)).textContent = t; });
+  $('btn-tr').classList.toggle('active', lang === 'tr'); $('btn-en').classList.toggle('active', lang === 'en');
+  recalc();
+}
+window.setLang = function(l){ lang = l === 'en' ? 'en' : 'tr'; lsSet('tektik-lang', lang); applyLang(); };
+
+$('form').addEventListener('input', recalc);
+$('form').addEventListener('change', recalc);
+window.__pk = { compute: compute, parseNum: parseNum, state: function(){ return last; } };
+applyLang();
+})();
+</script>
+</body>
+</html>

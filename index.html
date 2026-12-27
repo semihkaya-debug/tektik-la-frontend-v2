@@ -5,9 +5,9 @@
 <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('tektik-theme') || 'dark');</script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ücretsiz Online Araçlar — QR, Çekiliş, Yüzde Hesapla, CV | tektik.la</title>
+<title>Ücretsiz Online Araçlar — QR, Çekiliş, KDV Hesapla, CV | tektik.la</title>
 <meta name="description" content="Reklamsız link kısaltıcı, QR kod ve 25+ ücretsiz araç. Türkçe, hızlı, kayıt gerektirmez.">
-<meta name="keywords" content="ücretsiz online araçlar, türkçe araçlar, link kısaltıcı, qr kod oluşturucu, çekiliş yap, yüzde hesaplama, cv oluşturucu, fotoğraf sıkıştırıcı, kayıtsız araçlar, reklamsız araçlar">
+<meta name="keywords" content="ücretsiz online araçlar, türkçe araçlar, link kısaltıcı, qr kod oluşturucu, çekiliş yap, kdv hesaplama, pazaryeri kâr hesaplama, cv oluşturucu, fotoğraf sıkıştırıcı, kayıtsız araçlar, reklamsız araçlar">
 <meta name="robots" content="index, follow">
 <meta name="author" content="tektik.la">
 <meta name="language" content="tr">
@@ -39,7 +39,7 @@
   "name": "tektik.la",
   "alternateName": "Tektik",
   "url": "https://tektik.la/",
-  "description": "Türkçe ücretsiz online araçlar. Link kısaltıcı, QR kod, çekiliş, yüzde hesaplama, CV oluşturucu ve daha fazlası. Üyeliksiz, reklamsız.",
+  "description": "Türkçe ücretsiz online araçlar. Link kısaltıcı, QR kod, çekiliş, KDV ve pazaryeri kâr hesaplama, CV oluşturucu ve daha fazlası. Üyeliksiz, reklamsız.",
   "inLanguage": "tr-TR",
   "potentialAction": {
     "@type": "SearchAction",
@@ -1866,14 +1866,17 @@
             <div class="tool-desc">25 dakika odaklan, 5 dakika mola ver. Üretkenliği artır.</div>
             <div class="tool-badge pick">✦ Öne Çıkan</div>
           </a>
-          <a href="/yuzde" class="tool-card" data-tag="other">
+          <a href="/pazaryeri-kar" class="tool-card" data-tag="other">
             <div class="tool-icon"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block">
-  <circle cx="8" cy="8" r="4" stroke="currentColor" stroke-width="1.6"/>
-  <circle cx="20" cy="20" r="4" stroke="currentColor" stroke-width="1.6"/>
-  <line x1="5" y1="23" x2="23" y2="5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M4 10l2-5h16l2 5" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M5 10v13h18V10" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+  <line x1="10" y1="20" x2="18" y2="13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="10.5" cy="14" r="1.2" fill="currentColor"/>
+  <circle cx="17.5" cy="19.5" r="1.2" fill="currentColor"/>
 </svg></div>
-            <div class="tool-name">Yüzde Hesaplama</div>
-            <div class="tool-desc">Yüzde al, fark hesapla, oran bul. Hızlı ve kolay.</div>
+            <div class="tool-name">Pazaryeri Kâr Hesaplama</div>
+            <div class="tool-desc">Komisyon, kargo ve KDV sonrası net kârını bul.</div>
+            <div class="tool-badge">Yeni</div>
           </a>
           <a href="/kdv" class="tool-card" data-tag="other">
             <div class="tool-icon"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block">
@@ -2846,7 +2849,7 @@ document.querySelectorAll('#main-tools-grid .tool-card').forEach(function(card) 
           '<a href="/json" class="drawer-chip">JSON Formatlayıcı</a>' +
           '<a href="/qr-menu" class="drawer-chip">QR Menü Oluşturucu</a>' +
           '<a href="/metin" class="drawer-chip">Metin Araçları</a>' +
-          '<a href="/yuzde" class="drawer-chip">Yüzde Hesaplama</a>' +
+          '<a href="/pazaryeri-kar" class="drawer-chip">Pazaryeri Kâr Hesaplama</a>' +
           '<a href="/html-encode" class="drawer-chip">HTML Encode/Decode</a>' +
           '<a href="/binary" class="drawer-chip">Binary Çevirici</a>' +
           '<a href="/foto" class="drawer-chip">Görsel Kırp & Sıkıştır</a>' +
