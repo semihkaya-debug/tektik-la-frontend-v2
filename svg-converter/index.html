@@ -149,6 +149,15 @@
   .bg-color-row span { font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); }
   .bg-disabled { opacity:0.4; pointer-events:none; }
 
+  .paste-wrap { margin-top:20px; }
+  .paste-wrap textarea { width:100%; background:var(--input-bg); border:1px solid var(--border); color:var(--text); padding:12px; border-radius:8px; font-family:'Space Mono',monospace; font-size:12px; resize:vertical; min-height:90px; outline:none; }
+  .paste-wrap textarea:focus { border-color:var(--accent); }
+  .paste-btn { margin-top:8px; flex:none; padding:8px 20px; }
+  .size-info { font-family:'Space Mono',monospace; font-size:12px; color:var(--text2); margin:6px 0 0; }
+  .notes { font-family:'Space Mono',monospace; font-size:11px; color:#e8a33d; margin-top:6px; line-height:1.6; }
+  input[type="range"] { width:100%; accent-color:var(--accent); }
+  .seg-btn:disabled { opacity:.35; cursor:not-allowed; }
+  .opt-label span { letter-spacing:0; }
   /* DOWNLOAD BTN */
   .download-btn {
     width:100%; background:var(--accent); border:none; color:#0a0a0a;
@@ -189,6 +198,8 @@
     .seo-section { padding:0 20px 40px; }
     h1 { letter-spacing:-2px; }
     .options-row { grid-template-columns:1fr; }
+    .content { width:100%; }
+    .main,.card,.opt-block { min-width:0; }
     .dropzone { padding:40px 16px; }
     footer { padding:20px; gap:14px; }
   }
@@ -226,7 +237,12 @@
       <div class="dropzone-sub" id="dz-sub">.svg · Maks 10 MB</div>
       <input type="file" id="file-input" accept=".svg,image/svg+xml">
     </label>
-    <div class="error-msg" id="error-msg"></div>
+    <div class="paste-wrap">
+      <label class="opt-label" id="lbl-paste" for="svg-paste">veya SVG kodunu yapıştır</label>
+      <textarea id="svg-paste" rows="4" spellcheck="false"></textarea>
+      <button type="button" class="seg-btn paste-btn" id="btn-paste" onclick="loadPasted()">Yükle</button>
+    </div>
+    <div class="error-msg" id="error-msg" role="alert"></div>
   </div>
 
   <!-- PREVIEW + OPTIONS -->
@@ -269,18 +285,30 @@
         </div>
       </div>
 
-      <!-- JPG BG COLOR -->
-      <div class="opt-block" id="bg-opt-block" style="margin-bottom:16px;">
-        <label class="opt-label" id="lbl-bg">Arka plan rengi <span id="lbl-bg-note" style="color:var(--text2);font-size:9px;">(JPG için)</span></label>
-        <div class="bg-color-row">
-          <input type="color" id="bg-color" value="#ffffff" onchange="updateBgColor()">
-          <span id="bg-color-val">#ffffff</span>
+      <!-- BG + QUALITY -->
+      <div class="options-row">
+        <div class="opt-block" id="bg-opt-block">
+          <label class="opt-label" id="lbl-bgmode">Arka plan</label>
+          <div class="seg-btns">
+            <button class="seg-btn active" id="bg-transparent" onclick="setBgMode('transparent')">Saydam</button>
+            <button class="seg-btn" id="bg-color-btn" onclick="setBgMode('color')">Renk</button>
+          </div>
+          <div class="bg-color-row" id="bg-color-row" style="display:none">
+            <input type="color" id="bg-color" value="#ffffff" onchange="updateBgColor()" oninput="updateBgColor()" aria-label="Background color">
+            <span id="bg-color-val">#ffffff</span>
+          </div>
+        </div>
+        <div class="opt-block" id="quality-block" style="display:none">
+          <label class="opt-label"><span id="lbl-quality">Kalite</span> <span id="quality-val">92%</span></label>
+          <input type="range" id="quality" min="50" max="100" value="92" oninput="onQuality()" aria-label="Quality">
         </div>
       </div>
-
+      <div class="size-info" id="size-info"></div>
+      <div class="notes" id="notes"></div>
       <button class="download-btn" id="download-btn" onclick="convertAndDownload()">
         <span id="lbl-download">İndir</span>
       </button>
+      <div class="size-info" id="result-info" role="status"></div>
     </div>
   </div>
 
@@ -315,7 +343,7 @@
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
     info@tektik.la
   </a>
-  <p id="footer-text">© 2025 — Tüm araçlar ücretsiz</p>
+  <p id="footer-text">© 2026 — Tüm araçlar ücretsiz</p>
 </footer>
 
 </div>
@@ -324,22 +352,17 @@
 // ============================================
 // STATE
 // ============================================
-let theme = localStorage.getItem('tektik-theme') || 'dark';
-let lang = localStorage.getItem('tektik-lang') || 'tr';
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+let theme = lsGet('tektik-theme') === 'light' ? 'light' : 'dark';
+let lang = lsGet('tektik-lang') === 'en' ? 'en' : 'tr';
 document.documentElement.setAttribute('data-theme', theme);
-
-let currentFile = null;
-let svgText = '';
-let svgWidth = 0;
-let svgHeight = 0;
-let outputFormat = 'png';
-let outputScale = 1;
-let customWidth = 800;
-let bgColor = '#ffffff';
-
-// ============================================
+let fileName = 'image.svg', svgText = '', svgWidth = 0, svgHeight = 0, sizeGuess = false;
+let outputFormat = 'png', outputScale = 1, customWidth = 800, bgMode = 'transparent', bgColor = '#ffffff', quality = 92;
+let lastErr = null, busy = false;
+const MAXSIDE = 16384, MAXPIXELS = 100000000;
+const $ = id => document.getElementById(id);
 // I18N
-// ============================================
 const tx = {
   tr: {
     title:'SVG Dönüştürücü — PNG, JPG, WebP\'ye Çevir | tektik.la',
@@ -367,7 +390,7 @@ const tx = {
     faqA3:'SVG\'nin orijinal viewBox boyutunun katı kadar büyük çıkar. Retina/HiDPI ekranlar için 2× veya 4× tercih edilir. Özel genişlik girersen, yükseklik en-boy oranı korunarak otomatik hesaplanır.',
     faqQ4:'JPG\'de arka plan neden beyaz?',
     faqA4:'JPG formatı transparanlık desteklemez. SVG\'nin transparan bölgeleri JPG\'de bir renkle dolmak zorundadır. Varsayılan beyazdır ama renk seçeneğinden değiştirebilirsin.',
-    footer:'© 2025 — Tüm araçlar ücretsiz',
+    footer:'© 2026 — Tüm araçlar ücretsiz',
   },
   en: {
     title:'SVG Converter — Convert to PNG, JPG, WebP | tektik.la',
@@ -395,284 +418,213 @@ const tx = {
     faqA3:'The output is that many times larger than the SVG\'s original viewBox. 2× or 4× is preferred for Retina/HiDPI screens. If you enter a custom width, height is auto-calculated to preserve aspect ratio.',
     faqQ4:'Why is JPG background white?',
     faqA4:'JPG format does not support transparency. Transparent areas of the SVG must be filled with a color in JPG. The default is white but you can change it from the color picker.',
-    footer:'© 2025 — All tools free',
+    footer:'© 2026 — All tools free',
   }
-};
-
-// ============================================
+};;
+Object.assign(tx.tr, {
+  footer:'© 2026 — Tüm araçlar ücretsiz',
+  lblPaste:'veya SVG kodunu yapıştır', btnPaste:'Yükle', phPaste:'<svg xmlns="http://www.w3.org/2000/svg" ...>',
+  lblBgMode:'Arka plan', bgTransparent:'Saydam', bgColor:'Renk', lblQuality:'Kalite',
+  outInfo:'Çıktı', converting:'Dönüştürülüyor…', done:'✓ İndirildi', sizeGuess:'SVG\'de boyut bulunamadı, 512×512 varsayıldı. Doğru boyut için "Özel" genişlik kullan.',
+  extWarn:'Bu SVG dışarıdan font/görsel çağırıyor. Bunlar çıktıda eksik görünebilir.',
+  errNoFile:'SVG kodu boş.', errTooBigOut:'Çıktı çok büyük (%W×%H px). En fazla %S px kenar ve %P milyon piksel desteklenir. Daha küçük bir ölçek seç.',
+  errEncode:'Görsel oluşturulamadı. Tarayıcı bu boyutu desteklemiyor olabilir; daha küçük bir ölçek dene.', errRender:'SVG çizilemedi. Dosya bozuk ya da desteklenmeyen öğeler içeriyor olabilir.',
+  custom:'Özel'
+});
+Object.assign(tx.en, {
+  footer:'© 2026 — All tools free',
+  lblPaste:'or paste SVG code', btnPaste:'Load', phPaste:'<svg xmlns="http://www.w3.org/2000/svg" ...>',
+  lblBgMode:'Background', bgTransparent:'Transparent', bgColor:'Color', lblQuality:'Quality',
+  outInfo:'Output', converting:'Converting…', done:'✓ Downloaded', sizeGuess:'No size found in the SVG, assumed 512×512. Use a "Custom" width for the right size.',
+  extWarn:'This SVG loads external fonts/images. They may be missing in the output.',
+  errNoFile:'SVG code is empty.', errTooBigOut:'Output is too large (%W×%H px). Max %S px per side and %P million pixels. Pick a smaller scale.',
+  errEncode:'Could not create the image. Your browser may not support this size; try a smaller scale.', errRender:'Could not draw the SVG. The file may be broken or use unsupported elements.',
+  custom:'Custom'
+});
 // THEME / LANG
-// ============================================
-function toggleTheme() {
-  theme = theme === 'dark' ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', theme);
-  localStorage.setItem('tektik-theme', theme);
-}
-
-function setLang(l) {
-  lang = l;
-  localStorage.setItem('tektik-lang', lang);
-  document.getElementById('btn-tr').classList.toggle('active', lang === 'tr');
-  document.getElementById('btn-en').classList.toggle('active', lang === 'en');
-  document.documentElement.lang = lang;
-  applyLang();
-}
-
+function toggleTheme() { theme = theme === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', theme); lsSet('tektik-theme', theme); }
+function setLang(l) { lang = l === 'en' ? 'en' : 'tr'; lsSet('tektik-lang', lang); applyLang(); }
 function applyLang() {
   const t = tx[lang];
+  document.documentElement.lang = lang;
+  $('btn-tr').classList.toggle('active', lang === 'tr'); $('btn-en').classList.toggle('active', lang === 'en');
   document.title = t.title;
-  document.getElementById('hero-tag').textContent = t.heroTag;
-  document.getElementById('hero-h1').innerHTML = t.heroH1;
-  document.getElementById('hero-sub').textContent = t.heroSub;
-  document.getElementById('lbl-upload').textContent = t.lblUpload;
-  document.getElementById('dz-text').textContent = t.dzText;
-  document.getElementById('dz-sub').textContent = t.dzSub;
-  document.getElementById('lbl-options').textContent = t.lblOptions;
-  document.getElementById('lbl-format').textContent = t.lblFormat;
-  document.getElementById('lbl-size').textContent = t.lblSize;
-  document.getElementById('lbl-bg').innerHTML = t.lblBg + ' <span id="lbl-bg-note" style="color:var(--text2);font-size:9px;">' + t.lblBgNote + '</span>';
-  document.getElementById('lbl-remove').textContent = t.lblRemove;
-  document.getElementById('lbl-download').textContent = t.lblDownload;
-  document.getElementById('custom-width').placeholder = t.customPlaceholder;
-  document.getElementById('seo-h2').textContent = t.seoH2;
-  document.getElementById('seo-desc').textContent = t.seoDesc;
-  document.getElementById('faq-q1').textContent = t.faqQ1;
-  document.getElementById('faq-a1').textContent = t.faqA1;
-  document.getElementById('faq-q2').textContent = t.faqQ2;
-  document.getElementById('faq-a2').innerHTML = t.faqA2;
-  document.getElementById('faq-q3').textContent = t.faqQ3;
-  document.getElementById('faq-a3').textContent = t.faqA3;
-  document.getElementById('faq-q4').textContent = t.faqQ4;
-  document.getElementById('faq-a4').textContent = t.faqA4;
-  document.getElementById('footer-text').textContent = t.footer;
-  // Custom seg button label
-  document.getElementById('custom-btn').textContent = lang === 'tr' ? 'Özel' : 'Custom';
+  [['hero-tag','heroTag'],['hero-sub','heroSub'],['lbl-upload','lblUpload'],['dz-text','dzText'],['dz-sub','dzSub'],['lbl-options','lblOptions'],['lbl-format','lblFormat'],['lbl-size','lblSize'],
+   ['lbl-remove','lblRemove'],['seo-h2','seoH2'],['seo-desc','seoDesc'],['faq-q1','faqQ1'],['faq-a1','faqA1'],['faq-q2','faqQ2'],['faq-q3','faqQ3'],['faq-a3','faqA3'],['faq-q4','faqQ4'],['faq-a4','faqA4'],
+   ['footer-text','footer'],['lbl-paste','lblPaste'],['btn-paste','btnPaste'],['lbl-bgmode','lblBgMode'],['bg-transparent','bgTransparent'],['bg-color-btn','bgColor'],['lbl-quality','lblQuality'],['custom-btn','custom']
+  ].forEach(p => { $(p[0]).textContent = t[p[1]]; });
+  $('hero-h1').innerHTML = t.heroH1; $('faq-a2').innerHTML = t.faqA2;
+  $('custom-width').placeholder = t.customPlaceholder; $('svg-paste').placeholder = t.phPaste;
+  if (!busy) $('lbl-download').textContent = t.lblDownload;
+  renderError(); updateInfo();
 }
-
-// ============================================
+// ERRORS
+function showError(key, params) { lastErr = { key, params: params || {} }; renderError(); }
+function clearError() { lastErr = null; renderError(); }
+function renderError() {
+  const el = $('error-msg');
+  if (!lastErr) { el.classList.remove('active'); el.textContent = ''; return; }
+  let m = tx[lang][lastErr.key] || lastErr.key;
+  Object.keys(lastErr.params).forEach(k => { m = m.split('%' + k).join(lastErr.params[k]); });
+  el.textContent = m; el.classList.add('active');
+}
 // FILE HANDLING
-// ============================================
-const dropzone = document.getElementById('dropzone');
-const fileInput = document.getElementById('file-input');
-
-dropzone.addEventListener('dragover', e => {
-  e.preventDefault();
-  dropzone.classList.add('dragover');
-});
+const dropzone = $('dropzone'), fileInput = $('file-input');
+dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('dragover'); });
 dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
-dropzone.addEventListener('drop', e => {
-  e.preventDefault();
-  dropzone.classList.remove('dragover');
-  if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
-});
-fileInput.addEventListener('change', e => {
-  if (e.target.files.length) handleFile(e.target.files[0]);
-});
-
-function showError(msg) {
-  const el = document.getElementById('error-msg');
-  el.textContent = msg;
-  el.classList.add('active');
-  setTimeout(() => el.classList.remove('active'), 5000);
-}
-
-function clearError() {
-  document.getElementById('error-msg').classList.remove('active');
-}
+dropzone.addEventListener('drop', e => { e.preventDefault(); dropzone.classList.remove('dragover'); if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]); });
+fileInput.addEventListener('change', e => { if (e.target.files.length) handleFile(e.target.files[0]); });
 
 function handleFile(file) {
   clearError();
-  const t = tx[lang];
-
-  // Type check
   const isSvg = file.type === 'image/svg+xml' || file.name.toLowerCase().endsWith('.svg');
-  if (!isSvg) {
-    showError(t.errInvalidType);
-    return;
-  }
-  // Size check
-  if (file.size > 10 * 1024 * 1024) {
-    showError(t.errTooBig);
-    return;
-  }
-
+  if (!isSvg) { showError('errInvalidType'); return; }
+  if (file.size > 10 * 1024 * 1024) { showError('errTooBig'); return; }
   const reader = new FileReader();
-  reader.onload = e => {
-    svgText = e.target.result;
-    // Parse to get dimensions
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(svgText, 'image/svg+xml');
-    const svgEl = doc.querySelector('svg');
-    if (!svgEl) {
-      showError(t.errParse);
-      return;
-    }
-    // Get dimensions: width/height attr OR viewBox
-    let w = parseFloat(svgEl.getAttribute('width')) || 0;
-    let h = parseFloat(svgEl.getAttribute('height')) || 0;
-    if (!w || !h) {
-      const vb = svgEl.getAttribute('viewBox');
-      if (vb) {
-        const parts = vb.split(/\s+|,/).map(parseFloat);
-        if (parts.length === 4) {
-          w = parts[2]; h = parts[3];
-        }
-      }
-    }
-    if (!w || !h) {
-      w = 512; h = 512; // fallback
-    }
-    svgWidth = w;
-    svgHeight = h;
-    currentFile = file;
-
-    // Show preview
-    document.getElementById('preview-wrap').classList.add('active');
-    document.getElementById('upload-card').style.display = 'none';
-    document.getElementById('pv-filename').textContent = file.name;
-    const pv = document.getElementById('preview-box');
-    pv.innerHTML = '';
-    const img = document.createElement('img');
-    img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgText)));
-    pv.appendChild(img);
-
-    // Default custom width = svg width
-    document.getElementById('custom-width').value = Math.round(w);
-    customWidth = Math.round(w);
-  };
-  reader.onerror = () => showError(t.errParse);
+  reader.onload = e => processSvg(String(e.target.result), file.name);
+  reader.onerror = () => showError('errParse');
   reader.readAsText(file);
 }
-
-function removeFile() {
-  currentFile = null;
-  svgText = '';
-  fileInput.value = '';
-  document.getElementById('preview-wrap').classList.remove('active');
-  document.getElementById('upload-card').style.display = 'block';
+function loadPasted() {
   clearError();
+  const txt = $('svg-paste').value.trim();
+  if (!txt) { showError('errNoFile'); return; }
+  if (txt.length > 10 * 1024 * 1024) { showError('errTooBig'); return; }
+  processSvg(txt, 'image.svg');
 }
-
-// ============================================
+const UNIT = { '':1, px:1, pt:96/72, pc:16, mm:96/25.4, cm:96/2.54, in:96, em:16, ex:8 };
+function parseLen(v) {
+  if (v == null) return 0;
+  const m = /^\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*([a-z%]*)\s*$/i.exec(v);
+  if (!m || m[2] === '%') return 0;
+  const u = UNIT[m[2].toLowerCase()];
+  const n = parseFloat(m[1]) * (u == null ? 0 : u);
+  return n > 0 && isFinite(n) ? n : 0;
+}
+function parseViewBox(v) {
+  if (!v) return null;
+  const p = v.trim().split(/[\s,]+/).map(parseFloat);
+  return p.length === 4 && p.every(isFinite) && p[2] > 0 && p[3] > 0 ? { x:p[0], y:p[1], w:p[2], h:p[3] } : null;
+}
+function computeSize(svgEl) {
+  const vb = parseViewBox(svgEl.getAttribute('viewBox'));
+  let w = parseLen(svgEl.getAttribute('width')), h = parseLen(svgEl.getAttribute('height'));
+  if (w && h) return { w, h, guess:false };
+  if (w && vb) return { w, h: w * vb.h / vb.w, guess:false };
+  if (h && vb) return { w: h * vb.w / vb.h, h, guess:false };
+  if (vb) return { w: vb.w, h: vb.h, guess:false };
+  return { w: w || 512, h: h || 512, guess:true };
+}
+function processSvg(text, name) {
+  const doc = new DOMParser().parseFromString(text, 'image/svg+xml');
+  const svgEl = doc.documentElement;
+  if (!svgEl || svgEl.localName !== 'svg' || doc.querySelector('parsererror')) { showError('errParse'); return; }
+  const s0 = computeSize(svgEl), s = { w: Math.max(1, Math.round(s0.w * 100) / 100), h: Math.max(1, Math.round(s0.h * 100) / 100), guess: s0.guess };
+  svgText = text; fileName = name; svgWidth = s.w; svgHeight = s.h; sizeGuess = s.guess;
+  $('preview-wrap').classList.add('active'); $('upload-card').style.display = 'none';
+  $('pv-filename').textContent = name;
+  const pv = $('preview-box'); pv.textContent = '';
+  const img = document.createElement('img');
+  img.src = URL.createObjectURL(new Blob([text], { type:'image/svg+xml;charset=utf-8' }));
+  img.onload = () => URL.revokeObjectURL(img.src);
+  img.onerror = () => { URL.revokeObjectURL(img.src); showError('errRender'); };
+  pv.appendChild(img);
+  $('custom-width').value = Math.round(s.w); customWidth = Math.round(s.w);
+  $('result-info').textContent = '';
+  const ext = /(?:xlink:)?href\s*=\s*["']\s*(?:https?:)?\/\//i.test(text) || /url\(\s*["']?\s*https?:/i.test(text) || /@import/i.test(text);
+  const notes = []; if (s.guess) notes.push(tx[lang].sizeGuess); if (ext) notes.push(tx[lang].extWarn);
+  noteKeys = { guess:s.guess, ext }; updateInfo();
+}
+let noteKeys = { guess:false, ext:false };
+function removeFile() {
+  svgText = ''; fileInput.value = ''; $('svg-paste').value = '';
+  $('preview-wrap').classList.remove('active'); $('upload-card').style.display = 'block';
+  noteKeys = { guess:false, ext:false }; clearError(); updateInfo();
+}
 // OPTIONS
-// ============================================
 function setFormat(fmt) {
   outputFormat = fmt;
-  document.querySelectorAll('#format-btns .seg-btn').forEach(b => {
-    b.classList.toggle('active', b.dataset.format === fmt);
-  });
-  // BG color only relevant for JPG
-  document.getElementById('bg-opt-block').classList.toggle('bg-disabled', fmt !== 'jpeg');
+  document.querySelectorAll('#format-btns .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.format === fmt));
+  $('quality-block').style.display = fmt === 'png' ? 'none' : 'block';
+  $('bg-transparent').disabled = fmt === 'jpeg';
+  updateBgUI(); updateInfo();
 }
-
 function setScale(s) {
   outputScale = s;
-  document.querySelectorAll('#size-btns .seg-btn').forEach(b => {
-    b.classList.toggle('active', b.dataset.scale === String(s));
-  });
-  document.getElementById('custom-w-row').style.display = s === 'custom' ? 'flex' : 'none';
+  document.querySelectorAll('#size-btns .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.scale === String(s)));
+  $('custom-w-row').style.display = s === 'custom' ? 'flex' : 'none';
+  updateInfo();
 }
-
-function onCustomWidth() {
-  const v = parseInt(document.getElementById('custom-width').value, 10);
-  if (v >= 16 && v <= 8192) customWidth = v;
+function onCustomWidth() { const v = parseInt($('custom-width').value, 10); if (v >= 16 && v <= 8192) customWidth = v; updateInfo(); }
+function setBgMode(m) { bgMode = m; updateBgUI(); }
+function effectiveBg() { return (outputFormat === 'jpeg' || bgMode === 'color') ? bgColor : null; }
+function updateBgUI() {
+  const color = effectiveBg() !== null;
+  $('bg-transparent').classList.toggle('active', !color); $('bg-color-btn').classList.toggle('active', color);
+  $('bg-color-row').style.display = color ? 'flex' : 'none';
 }
-
-function updateBgColor() {
-  bgColor = document.getElementById('bg-color').value;
-  document.getElementById('bg-color-val').textContent = bgColor;
-}
-
-// ============================================
-// CONVERT & DOWNLOAD
-// ============================================
-function convertAndDownload() {
-  if (!svgText) return;
-  const t = tx[lang];
-
-  // Compute output size
-  let outW, outH;
+function updateBgColor() { bgColor = $('bg-color').value; $('bg-color-val').textContent = bgColor; }
+function onQuality() { quality = parseInt($('quality').value, 10); $('quality-val').textContent = quality + '%'; }
+function outSize() {
+  if (!svgWidth) return null;
   if (outputScale === 'custom') {
-    const v = parseInt(document.getElementById('custom-width').value, 10);
-    if (!v || v < 16 || v > 8192) {
-      showError(t.errCustomWidth);
-      return;
-    }
-    outW = v;
-    outH = Math.round(v * (svgHeight / svgWidth));
-  } else {
-    outW = Math.round(svgWidth * outputScale);
-    outH = Math.round(svgHeight * outputScale);
+    const v = parseInt($('custom-width').value, 10);
+    if (!v || v < 16 || v > 8192) return { bad:true };
+    return { w:v, h:Math.max(1, Math.round(v * svgHeight / svgWidth)) };
   }
-
-  // Render to canvas
-  const canvas = document.createElement('canvas');
-  canvas.width = outW;
-  canvas.height = outH;
-  const ctx = canvas.getContext('2d');
-
-  // JPG needs solid bg
-  if (outputFormat === 'jpeg') {
-    ctx.fillStyle = bgColor;
-    ctx.fillRect(0, 0, outW, outH);
-  }
-
+  return { w:Math.max(1, Math.round(svgWidth * outputScale)), h:Math.max(1, Math.round(svgHeight * outputScale)) };
+}
+function updateInfo() {
+  const el = $('size-info'), box = $('notes');
+  box.textContent = '';
+  if (!svgWidth || !$('preview-wrap').classList.contains('active')) { el.textContent = ''; return; }
+  const o = outSize(), t = tx[lang];
+  el.textContent = !o || o.bad ? '' : t.outInfo + ': ' + o.w + ' × ' + o.h + ' px';
+  if (noteKeys.guess) { const d = document.createElement('div'); d.textContent = t.sizeGuess; box.appendChild(d); }
+  if (noteKeys.ext) { const d = document.createElement('div'); d.textContent = t.extWarn; box.appendChild(d); }
+}
+// CONVERT & DOWNLOAD
+function buildRenderSvg(w, h) {
+  const doc = new DOMParser().parseFromString(svgText, 'image/svg+xml'), el = doc.documentElement;
+  if (!parseViewBox(el.getAttribute('viewBox'))) el.setAttribute('viewBox', '0 0 ' + svgWidth + ' ' + svgHeight);
+  el.setAttribute('width', w); el.setAttribute('height', h);
+  return new XMLSerializer().serializeToString(doc);
+}
+function setBusy(b) { busy = b; const btn = $('download-btn'); btn.disabled = b; $('lbl-download').textContent = b ? tx[lang].converting : tx[lang].lblDownload; }
+function convertAndDownload() {
+  if (!svgText || busy) return;
+  clearError(); $('result-info').textContent = '';
+  const o = outSize();
+  if (!o || o.bad) { showError('errCustomWidth'); return; }
+  if (o.w > MAXSIDE || o.h > MAXSIDE || o.w * o.h > MAXPIXELS) { showError('errTooBigOut', { W:o.w, H:o.h, S:MAXSIDE, P:MAXPIXELS / 1e6 }); return; }
+  setBusy(true);
+  const canvas = document.createElement('canvas'); canvas.width = o.w; canvas.height = o.h;
+  const ctx = canvas.getContext('2d'), bg = effectiveBg();
+  if (!ctx) { setBusy(false); showError('errEncode'); return; }
+  if (bg) { ctx.fillStyle = bg; ctx.fillRect(0, 0, o.w, o.h); }
   const img = new Image();
-  // Inject explicit width/height into SVG for crisp render
-  let renderSvg = svgText;
-  if (!/<svg[^>]+(width|height)=/.test(renderSvg.slice(0, 500))) {
-    renderSvg = renderSvg.replace(/<svg\b/, '<svg width="' + outW + '" height="' + outH + '"');
-  }
-  const svgBlob = new Blob([renderSvg], { type: 'image/svg+xml;charset=utf-8' });
-  const url = URL.createObjectURL(svgBlob);
-
+  const url = URL.createObjectURL(new Blob([buildRenderSvg(o.w, o.h)], { type:'image/svg+xml;charset=utf-8' }));
   img.onload = function() {
-    ctx.drawImage(img, 0, 0, outW, outH);
-    URL.revokeObjectURL(url);
-
-    const mime = outputFormat === 'png' ? 'image/png'
-               : outputFormat === 'jpeg' ? 'image/jpeg'
-               : 'image/webp';
-    const quality = outputFormat === 'png' ? undefined : 0.92;
-
+    ctx.drawImage(img, 0, 0, o.w, o.h); URL.revokeObjectURL(url);
+    const mime = outputFormat === 'png' ? 'image/png' : outputFormat === 'jpeg' ? 'image/jpeg' : 'image/webp';
     canvas.toBlob(blob => {
-      if (!blob) { showError(t.errParse); return; }
+      setBusy(false);
+      if (!blob) { showError('errEncode'); return; }
       const ext = outputFormat === 'jpeg' ? 'jpg' : outputFormat;
-      const baseName = (currentFile?.name || 'image').replace(/\.svg$/i, '');
-      const dlName = baseName + '.' + ext;
-      const dlUrl = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = dlUrl;
-      a.download = dlName;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(dlUrl), 1000);
-    }, mime, quality);
+      const a = document.createElement('a'), dl = URL.createObjectURL(blob);
+      a.href = dl; a.download = fileName.replace(/\.svg$/i, '') + '.' + ext;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(dl), 1000);
+      const kb = blob.size / 1024;
+      $('result-info').textContent = tx[lang].done + ' · ' + o.w + ' × ' + o.h + ' px · ' + (kb >= 1024 ? (kb / 1024).toFixed(2) + ' MB' : kb >= 1 ? Math.round(kb) + ' KB' : blob.size + ' B');
+    }, mime, outputFormat === 'png' ? undefined : quality / 100);
   };
-  img.onerror = function() {
-    URL.revokeObjectURL(url);
-    showError(t.errParse);
-  };
+  img.onerror = function() { URL.revokeObjectURL(url); setBusy(false); showError('errRender'); };
   img.src = url;
 }
-
-// ============================================
 // INIT
-// ============================================
-document.getElementById('btn-tr').classList.toggle('active', lang === 'tr');
-document.getElementById('btn-en').classList.toggle('active', lang === 'en');
-document.documentElement.lang = lang;
-applyLang();
-setFormat('png');
-setScale(1);
+setFormat('png'); setScale(1); onQuality(); applyLang();
 </script>
-
-<!-- Microsoft Clarity -->
-<script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script","wb02k6uw73");</script>
-
-<!-- Google Analytics -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-GFPX2NXXR8"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-GFPX2NXXR8");</script>
 
 </body>
 </html>
