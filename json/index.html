@@ -65,6 +65,9 @@
   .j-brace { color:var(--text2); }
 
   /* ERROR HIGHLIGHT */
+  .err-title { color:var(--err); font-weight:700; margin-bottom:10px; white-space:normal; }
+  .err-hint { color:var(--text); white-space:normal; line-height:1.6; margin-bottom:14px; }
+  .err-pre { color:var(--text2); font-size:12px; overflow:auto; background:var(--input-bg); border:1px solid var(--border); border-radius:8px; padding:10px 12px; }
   .err-line { background:rgba(255,96,96,0.1); display:block; }
 
   /* SHARE BAR */
@@ -83,9 +86,19 @@
   footer a.footer-mail:hover { color:var(--accent); }
   footer p { font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); }
 
+  .content { width:100%; }
+  .pane { min-width:0; }
+  .pane-header { display:flex; align-items:center; justify-content:space-between; padding:8px 16px; }
+  .editor-area { width:100%; min-width:0; min-height:240px; }
+  .output-area { min-width:0; min-height:240px; }
+  .status-bar { flex-wrap:wrap; }
+  .status-ok, .status-err { white-space:normal; }
   @media(max-width:700px) {
     header{padding:14px 20px} .toolbar{padding:8px 16px} .status-bar{padding:8px 16px}
-    .editor-wrap{grid-template-columns:1fr; grid-template-rows:1fr 1fr}
+    .header-inner{flex-wrap:wrap; gap:10px; padding:12px 16px!important} .header-right{flex-wrap:wrap}
+    .status-info{margin-left:0; flex-wrap:wrap; gap:8px}
+    .indent-row{margin-left:0}
+    .editor-wrap{grid-template-columns:1fr; grid-template-rows:auto auto}
     .editor-area{border-right:none; border-bottom:1px solid var(--border)}
     footer{padding:12px 20px}
   }
@@ -109,23 +122,26 @@
   <header>
   <div class="header-inner">    <a href="/" class="logo">tektik<span>.la</span></a>
     <div class="header-right">
-      <button class="ctrl-btn" onclick="loadSample()">Örnek JSON</button>
-      <button class="ctrl-btn" onclick="clearAll()">Temizle</button>
+      <button class="ctrl-btn" id="btn-sample" onclick="loadSample()">Örnek JSON</button>
+      <button class="ctrl-btn" id="btn-clear" onclick="clearAll()">Temizle</button>
       <button class="ctrl-btn active" id="btn-tr" onclick="setLang('tr')">TR</button>
       <button class="ctrl-btn" id="btn-en" onclick="setLang('en')">EN</button>
       <button class="ctrl-btn" onclick="toggleTheme()">◐</button>
     </div>
   </div>
 </header>
-<h1 style="position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden;">JSON Formatter, Validator ve Minifier — Ücretsiz Online</h1>
+<h1 id="seo-h1" style="position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden;">JSON Formatter, Validator ve Minifier — Ücretsiz Online</h1>
   <div class="toolbar">
-    <button class="tool-btn accent" onclick="format()">✦ Formatla</button>
-    <button class="tool-btn" onclick="minify()">Minify</button>
+    <button class="tool-btn accent" id="tb-format" onclick="format()">✦ Formatla</button>
+    <button class="tool-btn" id="tb-minify" onclick="minify()">Minify</button>
     <div class="tool-sep"></div>
-    <button class="tool-btn" onclick="sortKeys()">A→Z Sırala</button>
-    <button class="tool-btn" onclick="copyOutput()">Çıktıyı Kopyala</button>
+    <button class="tool-btn" id="tb-sort" onclick="sortKeys()">A→Z Sırala</button>
+    <button class="tool-btn" id="tb-copy" onclick="copyOutput(this)">Çıktıyı Kopyala</button>
+    <button class="tool-btn" id="tb-download" onclick="downloadOutput()">⬇ İndir (.json)</button>
+    <button class="tool-btn" id="tb-upload" onclick="pickFile()">📂 Dosya yükle</button>
+    <input type="file" id="file-in" accept=".json,.txt,application/json,text/plain" style="display:none" onchange="onFile(event)">
     <div class="indent-row">
-      <span class="indent-label">Girinti:</span>
+      <span class="indent-label" id="indent-label">Girinti:</span>
       <div class="indent-btns">
         <button class="indent-btn active" id="ind-2" onclick="setIndent(2)">2</button>
         <button class="indent-btn" id="ind-4" onclick="setIndent(4)">4</button>
@@ -142,15 +158,15 @@
   <div class="editor-wrap">
     <div class="pane">
       <div class="pane-header">
-        <span>Girdi</span>
-        <button class="pane-copy" onclick="pasteFromClipboard()">⌨ Panodan yapıştır</button>
+        <span id="pane-in">Girdi</span>
+        <button class="pane-copy" id="pane-paste" onclick="pasteFromClipboard()">⌨ Panodan yapıştır</button>
       </div>
-      <textarea class="editor-area" id="input-area" placeholder='{"isim": "tektik", "url": "https://tektik.la", "araçlar": 19}' oninput="onInput()"></textarea>
+      <textarea class="editor-area" id="input-area" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="JSON" placeholder='{"isim": "tektik", "url": "https://tektik.la", "araçlar": 19}' oninput="onInput()"></textarea>
     </div>
     <div class="pane">
       <div class="pane-header">
-        <span>Çıktı</span>
-        <button class="pane-copy" onclick="copyOutput()">Kopyala</button>
+        <span id="pane-out">Çıktı</span>
+        <button class="pane-copy" id="pane-copy" onclick="copyOutput(this)">Kopyala</button>
       </div>
       <div class="output-area" id="output-area"></div>
     </div>
@@ -165,8 +181,8 @@
   </a>
 </div>
 <div class="seo-section">
-<h2 class="seo-h2">Karmaşık JSON Kodlarını Okunabilir Hale Getir</h2>
-<p class="seo-desc">Tek satıra sıkışmış veya bozuk görünen JSON verilerini saniyeler içinde düzenli ve hiyerarşik bir yapıya kavuşturabilirsin. Veriler sadece tarayıcında işlenir, sunucuya gönderilmez.</p>
+<h2 class="seo-h2" id="seo-h2">Karmaşık JSON Kodlarını Okunabilir Hale Getir</h2>
+<p class="seo-desc" id="seo-desc">Tek satıra sıkışmış veya bozuk görünen JSON verilerini saniyeler içinde düzenli ve hiyerarşik bir yapıya kavuşturabilirsin. Veriler sadece tarayıcında işlenir, sunucuya gönderilmez.</p>
 </div>
 <div class="share-bar">
     <span class="share-label">Paylaş</span>
@@ -182,243 +198,428 @@
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
       info@tektik.la
     </a>
-    <p>© 2025 — Tüm araçlar ücretsiz</p>
+    <p id="footer-text">© 2026 — Tüm araçlar ücretsiz</p>
   </footer>
 </div>
 
 <script>
-let theme = localStorage.getItem('tektik-theme') || 'dark';
-let indent = 2;
-let lastFormatted = '';
-document.documentElement.setAttribute('data-theme', theme);
-function toggleTheme() { theme=theme==='dark'?'light':'dark'; document.documentElement.setAttribute('data-theme',theme); localStorage.setItem('tektik-theme',theme); }
-
-function setIndent(v) {
-  indent = v;
-  ['2','4','tab'].forEach(k => document.getElementById('ind-'+k).classList.toggle('active', String(v)===k || (v==='tab' && k==='tab')));
-  if (lastFormatted) format();
-}
-
-function getIndentStr() { return indent === 'tab' ? '\t' : indent; }
-
-function setStatus(ok, msg, info='') {
-  const el = document.getElementById('status-msg');
-  el.innerHTML = ok
-    ? `<span class="status-ok">✓ ${msg}</span>`
-    : `<span class="status-err">✕ ${msg}</span>`;
-  document.getElementById('status-info').textContent = info;
-}
-
-function getStats(obj) {
-  const str = JSON.stringify(obj);
-  const keys = (str.match(/"[^"]+"\s*:/g) || []).length;
-  const size = new Blob([str]).size;
-  return `${keys} anahtar · ${size < 1024 ? size + ' B' : (size/1024).toFixed(1) + ' KB'}`;
-}
-
-function syntaxHighlight(json) {
-  return json
-    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
-    .replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, match => {
-      let cls = 'j-num';
-      if (/^"/.test(match)) {
-        if (/:$/.test(match)) cls = 'j-key';
-        else cls = 'j-str';
-      } else if (/true|false/.test(match)) cls = 'j-bool';
-      else if (/null/.test(match)) cls = 'j-null';
-      return `<span class="${cls}">${match}</span>`;
-    });
-}
-
-function format() {
-  const input = document.getElementById('input-area').value.trim();
-  const area = document.getElementById('input-area');
-  if (!input) { document.getElementById('output-area').textContent = ''; setStatus(true, 'Hazır'); return; }
-  try {
-    const parsed = JSON.parse(input);
-    const formatted = JSON.stringify(parsed, null, getIndentStr());
-    lastFormatted = formatted;
-    document.getElementById('output-area').innerHTML = syntaxHighlight(formatted);
-    area.classList.remove('has-error');
-    setStatus(true, 'Geçerli JSON ✓', getStats(parsed));
-  } catch(e) {
-    area.classList.add('has-error');
-    const msg = e.message.replace(/</g,'&lt;');
-    document.getElementById('output-area').innerHTML = `<span style="color:var(--err)">${msg}</span>`;
-    lastFormatted = '';
-    setStatus(false, e.message);
-  }
-}
-
-function minify() {
-  const input = document.getElementById('input-area').value.trim();
-  if (!input) return;
-  try {
-    const parsed = JSON.parse(input);
-    const minified = JSON.stringify(parsed);
-    lastFormatted = minified;
-    document.getElementById('output-area').innerHTML = syntaxHighlight(minified);
-    document.getElementById('input-area').classList.remove('has-error');
-    setStatus(true, 'Minified ✓', getStats(parsed));
-  } catch(e) {
-    setStatus(false, e.message);
-  }
-}
-
-function sortKeys() {
-  const input = document.getElementById('input-area').value.trim();
-  if (!input) return;
-  try {
-    const parsed = JSON.parse(input);
-    const sorted = sortObj(parsed);
-    const formatted = JSON.stringify(sorted, null, getIndentStr());
-    document.getElementById('input-area').value = formatted;
-    lastFormatted = formatted;
-    document.getElementById('output-area').innerHTML = syntaxHighlight(formatted);
-    setStatus(true, 'Anahtarlar sıralandı ✓', getStats(sorted));
-  } catch(e) {
-    setStatus(false, e.message);
-  }
-}
-
-function sortObj(obj) {
-  if (Array.isArray(obj)) return obj.map(sortObj);
-  if (obj !== null && typeof obj === 'object') {
-    return Object.keys(obj).sort().reduce((acc, k) => { acc[k] = sortObj(obj[k]); return acc; }, {});
-  }
-  return obj;
-}
-
-function copyOutput() {
-  const text = document.getElementById('output-area').innerText;
-  if (!text) return;
-  navigator.clipboard.writeText(text).then(() => {
-    const btn = document.querySelector('[onclick="copyOutput()"]');
-    const orig = btn.textContent;
-    btn.textContent = '✓';
-    setTimeout(() => btn.textContent = orig, 1500);
-  });
-}
-
-async function pasteFromClipboard() {
-  try {
-    const text = await navigator.clipboard.readText();
-    document.getElementById('input-area').value = text;
-    format();
-  } catch(e) {
-    setStatus(false, 'Pano erişimi reddedildi');
-  }
-}
-
-function clearAll() {
-  document.getElementById('input-area').value = '';
-  document.getElementById('output-area').innerHTML = '';
-  document.getElementById('input-area').classList.remove('has-error');
-  lastFormatted = '';
-  setStatus(true, 'Hazır');
-}
-
-function onInput() {
-  const input = document.getElementById('input-area').value.trim();
-  if (!input) { clearAll(); return; }
-  // Otomatik format
-  try {
-    JSON.parse(input);
-    format();
-  } catch(e) {
-    // Yazarken hata verme, sadece göster
-    document.getElementById('input-area').classList.remove('has-error');
-    setStatus(true, 'Yazılıyor...');
-  }
-}
-
-function loadSample() {
-  document.getElementById('input-area').value = `{"site":"tektik.la","slogan":"Tek tıkla hallet.","araçlar":{"toplam":19,"kategoriler":["Eğlence & Sosyal","Metin","Hesaplama","Tasarım","Geliştirici"]},"ücretsiz":true,"kayıt":false,"yıl":2025,"istatistikler":{"günlükZiyaretçi":null,"araçKullanımı":[]}}`;
-  format();
-}
-
-// Init
-setStatus(true, 'Hazır');
-</script>
-
-<script>
 (function(){
-  var _lang = localStorage.getItem('tektik-lang') || 'tr';
-  var _tr_h1 = null, _tr_sub = null;
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
 
-  var _en = {
-    h1: 'json formatter<br><em>& validator</em>',
-    sub: '',
-    title: document.title,
-    meta: (document.querySelector('meta[name="description"]')||{}).content||'',
+  /* ---------- Tema / dil ---------- */
+  var theme = localStorage.getItem('tektik-theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', theme);
+  window.toggleTheme = function(){ theme = theme === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', theme); localStorage.setItem('tektik-theme', theme); };
+  var lang = localStorage.getItem('tektik-lang') === 'en' ? 'en' : 'tr';
+
+  var M = {
+    tr: {
+      title: 'JSON Formatter, Validator ve Minifier — Ücretsiz Online | tektik.la',
+      meta: 'JSON verini formatla, doğrula ve küçült. Hataları satır ve sütunuyla göster. Sayılar ve anahtar sırası aynen korunur. Ücretsiz, tarayıcıda çalışır.',
+      locale: 'tr-TR',
+      seoH1: 'JSON Formatter, Validator ve Minifier — Ücretsiz Online',
+      seoH2: 'Karmaşık JSON Kodlarını Okunabilir Hale Getir',
+      seoDesc: 'Tek satıra sıkışmış veya bozuk görünen JSON verilerini saniyeler içinde düzenli ve hiyerarşik bir yapıya kavuşturabilirsin. Sayılar, anahtar sırası ve yazım aynen korunur. Veriler sadece tarayıcında işlenir, sunucuya gönderilmez.',
+      sample: 'Örnek JSON', clear: 'Temizle', format: '✦ Formatla', minify: 'Minify', sort: 'A→Z Sırala', copyOut: 'Çıktıyı Kopyala', download: '⬇ İndir (.json)', upload: '📂 Dosya yükle',
+      indent: 'Girinti:', input: 'Girdi', output: 'Çıktı', paste: '⌨ Panodan yapıştır', copy: 'Kopyala', footer: '© 2026 — Tüm araçlar ücretsiz',
+      ph: '{"isim": "tektik", "url": "https://tektik.la", "araçlar": 19}',
+      ready: 'Hazır', valid: 'Geçerli JSON ✓', minified: 'Minified ✓', sorted: 'Anahtarlar sıralandı ✓ (girdi değişmedi)',
+      keys: function(n){ return n + ' anahtar'; }, depth: function(d){ return 'derinlik ' + d; },
+      dups: 'Uyarı: tekrar eden anahtar', plain: 'Büyük çıktı: renklendirme kapalı',
+      copied: '✓ Kopyalandı', copyFail: 'Kopyalanamadı. Tarayıcı pano iznini engelledi.', nothing: 'Önce geçerli bir JSON gir.',
+      pasteDenied: 'Pano erişimi reddedildi. Metni elle yapıştır.', fileBig: 'Dosya çok büyük (en fazla 10 MB).', fileFail: 'Dosya okunamadı.',
+      at: function(l, c){ return 'Satır ' + l + ', sütun ' + c; }, errPrefix: 'Geçersiz JSON',
+      err: {
+        end: 'JSON beklenmedik şekilde bitti. Kapanmamış bir { [ ya da " olabilir.',
+        endstr: 'Dize (tırnak) kapatılmamış.',
+        char: function(x){ return 'Beklenmeyen karakter: ' + x; },
+        squote: 'Tek tırnak (\') kullanılmış. JSON\'da çift tırnak (") gerekir.',
+        comment: 'JSON\'da yorum satırı (// ya da /* */) kullanılamaz.',
+        trailing: 'Sondaki virgül fazla. Son öğeden sonra virgül konulamaz.',
+        unquotedkey: 'Anahtar çift tırnak içinde olmalı, ör. "isim": 1',
+        colon: 'Anahtardan sonra iki nokta (:) bekleniyordu.',
+        comma: 'Virgül (,) ya da kapatma işareti bekleniyordu. Öğeler arasında virgül eksik olabilir.',
+        extra: 'JSON bittikten sonra fazladan içerik var.',
+        badvalue: function(w){ return w + ' geçerli bir JSON değeri değil. null, true, false, sayı, dize, dizi ya da nesne kullan.'; },
+        badtoken: function(w){ return 'Tanınmayan ifade: ' + w; },
+        num: 'Geçersiz sayı biçimi.',
+        leadzero: 'Sayı 0 ile başlayamaz (ör. 01). Baştaki sıfırı kaldır.',
+        ctrl: 'Dize içinde satır sonu ya da kontrol karakteri olamaz. Satır sonu için \\n yaz.',
+        esc: function(x){ return 'Geçersiz kaçış dizisi: \\' + x; },
+        hex: '\\u sonrasında 4 onaltılık hane bekleniyordu.',
+        deep: 'JSON çok derin iç içe (1000 seviyeden fazla).'
+      }
+    },
+    en: {
+      title: 'JSON Formatter, Validator & Minifier — Free Online | tektik.la',
+      meta: 'Format, validate and minify JSON. Errors are shown with line and column. Numbers and key order are preserved exactly. Free, runs in your browser.',
+      locale: 'en-GB',
+      seoH1: 'JSON Formatter, Validator and Minifier — Free Online',
+      seoH2: 'Make Messy JSON Readable',
+      seoDesc: 'Turn JSON that is squeezed onto one line or looks broken into a clean, hierarchical structure in seconds. Numbers, key order and spelling are preserved exactly. Your data is processed only in your browser and never sent to a server.',
+      sample: 'Sample JSON', clear: 'Clear', format: '✦ Format', minify: 'Minify', sort: 'A→Z Sort', copyOut: 'Copy output', download: '⬇ Download (.json)', upload: '📂 Upload file',
+      indent: 'Indent:', input: 'Input', output: 'Output', paste: '⌨ Paste from clipboard', copy: 'Copy', footer: '© 2026 — All tools free',
+      ph: '{"name": "tektik", "url": "https://tektik.la", "tools": 19}',
+      ready: 'Ready', valid: 'Valid JSON ✓', minified: 'Minified ✓', sorted: 'Keys sorted ✓ (input unchanged)',
+      keys: function(n){ return n + (n === 1 ? ' key' : ' keys'); }, depth: function(d){ return 'depth ' + d; },
+      dups: 'Warning: duplicate key', plain: 'Large output: highlighting is off',
+      copied: '✓ Copied', copyFail: 'Could not copy. The browser blocked clipboard access.', nothing: 'Enter valid JSON first.',
+      pasteDenied: 'Clipboard access was denied. Paste the text manually.', fileBig: 'File is too large (10 MB max).', fileFail: 'Could not read the file.',
+      at: function(l, c){ return 'Line ' + l + ', column ' + c; }, errPrefix: 'Invalid JSON',
+      err: {
+        end: 'The JSON ended unexpectedly. A { [ or " may be left open.',
+        endstr: 'A string (quote) was never closed.',
+        char: function(x){ return 'Unexpected character: ' + x; },
+        squote: 'A single quote (\') was used. JSON requires double quotes (").',
+        comment: 'Comments (// or /* */) are not allowed in JSON.',
+        trailing: 'Trailing comma. A comma is not allowed after the last item.',
+        unquotedkey: 'Keys must be in double quotes, e.g. "name": 1',
+        colon: 'A colon (:) was expected after the key.',
+        comma: 'A comma (,) or a closing bracket was expected. A comma may be missing between items.',
+        extra: 'There is extra content after the JSON ended.',
+        badvalue: function(w){ return w + ' is not a valid JSON value. Use null, true, false, a number, string, array or object.'; },
+        badtoken: function(w){ return 'Unrecognised token: ' + w; },
+        num: 'Invalid number format.',
+        leadzero: 'A number cannot start with 0 (e.g. 01). Remove the leading zero.',
+        ctrl: 'A string cannot contain a line break or control character. Write \\n for a line break.',
+        esc: function(x){ return 'Invalid escape sequence: \\' + x; },
+        hex: '\\u must be followed by 4 hexadecimal digits.',
+        deep: 'The JSON is nested too deeply (more than 1000 levels).'
+      }
+    }
+  };
+  function T(){ return M[lang]; }
+
+  /* ---------- Ayrıştırıcı: sayıları, anahtar sırasını, tekrarları ve yazımı aynen korur ---------- */
+  function JErr(pos, code, extra){ this.pos = pos; this.code = code; this.extra = extra; }
+  var MAX_DEPTH = 1000;
+
+  function parseJSON(s){
+    var i = 0, n = s.length, depth = 0, maxDepth = 0, keys = 0, dups = [];
+    if (n && s.charCodeAt(0) === 0xFEFF) i = 1;
+    var NUM = /-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/y;
+    var WORD = /[A-Za-z_$][\w$]*/y;
+    function fail(code, pos, extra){ throw new JErr(pos == null ? i : pos, code, extra); }
+    function ws(){ while (i < n) { var c = s.charCodeAt(i); if (c === 32 || c === 9 || c === 10 || c === 13) i++; else break; } }
+    function str(){
+      var start = i; i++;
+      for (;;) {
+        if (i >= n) fail('endstr', start);
+        var c = s.charCodeAt(i);
+        if (c === 34) { i++; return s.slice(start, i); }
+        if (c < 32) fail('ctrl', i);
+        if (c === 92) {
+          var e = s[i + 1];
+          if (e === undefined) fail('endstr', start);
+          if ('"\\/bfnrt'.indexOf(e) >= 0) i += 2;
+          else if (e === 'u') { if (!/^[0-9a-fA-F]{4}$/.test(s.substr(i + 2, 4))) fail('hex', i); i += 6; }
+          else fail('esc', i, e);
+        } else i++;
+      }
+    }
+    function num(){
+      NUM.lastIndex = i;
+      var m = NUM.exec(s);
+      if (!m) fail('num', i);
+      var end = i + m[0].length, nx = s[end];
+      if (nx !== undefined) {
+        if (/[0-9]/.test(nx) && /^-?0$/.test(m[0])) fail('leadzero', i);
+        if (nx === '.' || nx === 'e' || nx === 'E') fail('num', end);
+      }
+      var raw = m[0]; i = end; return raw;
+    }
+    function enter(){ depth++; if (depth > maxDepth) maxDepth = depth; if (depth > MAX_DEPTH) fail('deep'); }
+    function value(){
+      ws();
+      if (i >= n) fail('end', n);
+      var c = s[i];
+      if (c === '{') return obj();
+      if (c === '[') return arr();
+      if (c === '"') return { t: 'str', raw: str() };
+      if (c === '-' || (c >= '0' && c <= '9')) return { t: 'num', raw: num() };
+      if (c === '.' || c === '+') fail('num', i);
+      if (c === "'") fail('squote');
+      if (c === '/') fail('comment');
+      if (/[A-Za-z_$]/.test(c)) {
+        WORD.lastIndex = i; var w = WORD.exec(s)[0];
+        if (w === 'true' || w === 'false') { var p = i; i += w.length; return { t: 'lit', raw: w, cls: 'j-bool', p: p }; }
+        if (w === 'null') { i += 4; return { t: 'lit', raw: w, cls: 'j-null' }; }
+        if (w === 'NaN' || w === 'Infinity' || w === 'undefined') fail('badvalue', i, w);
+        fail('badtoken', i, w);
+      }
+      fail('char', i, c);
+    }
+    function after(close){
+      ws();
+      if (i >= n) fail('end', n);
+      var c = s[i];
+      if (c === ',') { i++; return false; }
+      if (c === close) { i++; return true; }
+      if (c === '/') fail('comment');
+      fail('comma');
+    }
+    function obj(){
+      enter(); i++;
+      var items = [], seen = Object.create(null);
+      ws();
+      if (s[i] === '}') { i++; depth--; return { t: 'obj', items: items }; }
+      for (;;) {
+        ws();
+        if (i >= n) fail('end', n);
+        var c = s[i];
+        if (c !== '"') {
+          if (c === "'") fail('squote');
+          if (c === '}') fail('trailing');
+          if (c === '/') fail('comment');
+          if (/[A-Za-z_$0-9]/.test(c)) fail('unquotedkey');
+          fail('char', i, c);
+        }
+        var k = str();
+        ws();
+        if (i >= n) fail('end', n);
+        if (s[i] !== ':') fail('colon');
+        i++;
+        var v = value();
+        items.push({ k: k, v: v });
+        keys++;
+        var dk = JSON.parse(k);
+        if (seen[dk] === 1) { if (dups.length < 5 && dups.indexOf(dk) < 0) dups.push(dk); }
+        seen[dk] = 1;
+        if (after('}')) break;
+      }
+      depth--; return { t: 'obj', items: items };
+    }
+    function arr(){
+      enter(); i++;
+      var items = [];
+      ws();
+      if (s[i] === ']') { i++; depth--; return { t: 'arr', items: items }; }
+      for (;;) {
+        ws();
+        if (s[i] === ']') fail('trailing');
+        items.push(value());
+        if (after(']')) break;
+      }
+      depth--; return { t: 'arr', items: items };
+    }
+    var root = value();
+    ws();
+    if (i < n) { if (s[i] === '/') fail('comment'); fail('extra'); }
+    return { ast: root, keys: keys, depth: maxDepth, dups: dups };
+  }
+
+  function lineCol(s, pos){
+    var line = 1, last = -1;
+    for (var k = 0; k < pos && k < s.length; k++) if (s.charCodeAt(k) === 10) { line++; last = k; }
+    return { line: line, col: pos - last };
+  }
+
+  /* ---------- Yazdırma (düz metin + renkli HTML tek geçişte) ---------- */
+  function esc(x){ return x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+  function render(ast, pretty, indentStr, withHtml){
+    var t = [], h = withHtml ? [] : null;
+    function emit(cls, raw){ t.push(raw); if (h) h.push(cls ? '<span class="' + cls + '">' + esc(raw) + '</span>' : esc(raw)); }
+    function pad(l){ var r = ''; for (var q = 0; q < l; q++) r += indentStr; return r; }
+    function walk(node, lvl){
+      if (node.t === 'obj') {
+        if (!node.items.length) { emit('', '{}'); return; }
+        emit('', pretty ? '{\n' : '{');
+        for (var a = 0; a < node.items.length; a++) {
+          if (pretty) emit('', pad(lvl + 1));
+          emit('j-key', node.items[a].k);
+          emit('', pretty ? ': ' : ':');
+          walk(node.items[a].v, lvl + 1);
+          if (a < node.items.length - 1) emit('', pretty ? ',\n' : ',');
+        }
+        emit('', pretty ? '\n' + pad(lvl) + '}' : '}');
+      } else if (node.t === 'arr') {
+        if (!node.items.length) { emit('', '[]'); return; }
+        emit('', pretty ? '[\n' : '[');
+        for (var b = 0; b < node.items.length; b++) {
+          if (pretty) emit('', pad(lvl + 1));
+          walk(node.items[b], lvl + 1);
+          if (b < node.items.length - 1) emit('', pretty ? ',\n' : ',');
+        }
+        emit('', pretty ? '\n' + pad(lvl) + ']' : ']');
+      } else if (node.t === 'str') emit('j-str', node.raw);
+      else if (node.t === 'num') emit('j-num', node.raw);
+      else emit(node.cls, node.raw);
+    }
+    walk(ast, 0);
+    return { text: t.join(''), html: h ? h.join('') : null };
+  }
+
+  function sortAst(node){
+    if (node.t === 'obj') {
+      var items = node.items.map(function(it){ return { k: it.k, d: JSON.parse(it.k), v: sortAst(it.v) }; });
+      items.sort(function(x, y){ return x.d < y.d ? -1 : x.d > y.d ? 1 : 0; });
+      return { t: 'obj', items: items };
+    }
+    if (node.t === 'arr') return { t: 'arr', items: node.items.map(sortAst) };
+    return node;
+  }
+
+  /* ---------- Durum ---------- */
+  var indent = 2, mode = 'format', cache = null, lastText = '', timer = null;
+  var BIG = 1500000;
+
+  function setStatus(kind, msg, info){
+    var el = $('status-msg'); el.textContent = '';
+    var sp = document.createElement('span'); sp.className = kind === 'err' ? 'status-err' : 'status-ok';
+    sp.textContent = msg; el.appendChild(sp);
+    $('status-info').textContent = info || '';
+  }
+  function indentStr(){ return indent === 'tab' ? '\t' : new Array(indent + 1).join(' '); }
+
+  function getParsed(src){
+    if (cache && cache.src === src) return cache;
+    var r;
+    try { r = { src: src, ok: true, res: parseJSON(src) }; }
+    catch (e) {
+      if (!(e instanceof JErr)) throw e;
+      r = { src: src, ok: false, err: e };
+    }
+    cache = r; return r;
+  }
+
+  function showError(r, explicit){
+    var e = r.err, m = T().err[e.code], msg = typeof m === 'function' ? m(e.code === 'char' ? JSON.stringify(e.extra) : e.extra) : m;
+    var lc = lineCol(r.src, e.pos);
+    var out = $('output-area'); out.textContent = '';
+    var title = document.createElement('div'); title.className = 'err-title'; title.textContent = T().errPrefix + ' — ' + T().at(lc.line, lc.col); out.appendChild(title);
+    var hint = document.createElement('div'); hint.className = 'err-hint'; hint.textContent = msg; out.appendChild(hint);
+    var lines = r.src.split('\n'), text = lines[lc.line - 1] || '', col = lc.col - 1, from = Math.max(0, col - 40);
+    var snippet = text.slice(from, from + 100).replace(/\t/g, ' ').replace(/\r$/, '');
+    var pre = document.createElement('div'); pre.className = 'err-pre';
+    pre.textContent = snippet + '\n' + new Array(Math.max(0, col - from) + 1).join(' ') + '^';
+    out.appendChild(pre);
+    $('input-area').classList.add('has-error');
+    lastText = '';
+    setStatus('err', T().at(lc.line, lc.col) + ': ' + msg, '');
+    if (explicit) {
+      var ta = $('input-area');
+      try {
+        if (!(window.matchMedia && matchMedia('(pointer:coarse)').matches)) ta.focus();
+        ta.setSelectionRange(e.pos, Math.min(e.pos + 1, r.src.length));
+        var lh = parseFloat(getComputedStyle(ta).lineHeight) || 22;
+        ta.scrollTop = Math.max(0, (lc.line - 3) * lh);
+      } catch (x) {}
+    }
+  }
+
+  function draw(r){
+    var res = r.res, ast = res.ast;
+    if (mode === 'sort') ast = sortAst(ast);
+    var pretty = mode !== 'min';
+    var withHtml = r.src.length <= BIG;
+    var o = render(ast, pretty, indentStr(), withHtml);
+    lastText = o.text;
+    var out = $('output-area');
+    if (o.html !== null) out.innerHTML = o.html; else out.textContent = o.text;
+    $('input-area').classList.remove('has-error');
+    var size = new Blob([o.text]).size;
+    var parts = [T().keys(res.keys), size < 1024 ? size + ' B' : (size / 1024).toFixed(1) + ' KB', T().depth(res.depth)];
+    if (!withHtml) parts.push(T().plain);
+    if (res.dups.length) parts.push(T().dups + ': ' + res.dups.join(', '));
+    setStatus('ok', mode === 'min' ? T().minified : mode === 'sort' ? T().sorted : T().valid, parts.join(' · '));
+  }
+
+  function reset(){
+    $('output-area').textContent = '';
+    $('input-area').classList.remove('has-error');
+    lastText = ''; cache = null; setStatus('ok', T().ready, '');
+  }
+
+  function run(newMode, explicit){
+    var src = $('input-area').value;
+    if (!src.trim()) { reset(); return; }
+    var r = getParsed(src);
+    if (!r.ok) { showError(r, explicit); return; }
+    mode = newMode; draw(r);
+  }
+
+  window.format = function(){ run('format', true); };
+  window.minify = function(){ run('min', true); };
+  window.sortKeys = function(){ run('sort', true); };
+  window.onInput = function(){
+    clearTimeout(timer);
+    var len = $('input-area').value.length;
+    timer = setTimeout(function(){ run('format', false); }, len > 300000 ? 700 : 250);
+  };
+  window.setIndent = function(v){
+    indent = v;
+    ['2', '4', 'tab'].forEach(function(k){ $('ind-' + k).classList.toggle('active', String(v) === k); });
+    var src = $('input-area').value;
+    if (!src.trim()) return;
+    var r = getParsed(src);
+    if (r.ok) { if (mode === 'min') mode = 'format'; draw(r); }
+  };
+  window.clearAll = function(){ $('input-area').value = ''; reset(); };
+  window.loadSample = function(){
+    $('input-area').value = '{"site":"tektik.la","slogan":"Tek tıkla hallet.","araçlar":{"toplam":19,"kategoriler":["Eğlence & Sosyal","Metin","Hesaplama","Tasarım","Geliştirici"]},"ücretsiz":true,"kayıt":false,"yıl":2026,"kimlik":12345678901234567890,"istatistikler":{"günlükZiyaretçi":null,"araçKullanımı":[]}}';
+    run('format', false);
   };
 
-  function _applyLang(lang) {
-    _lang = lang;
-    localStorage.setItem('tektik-lang', lang);
-    var h1 = document.getElementById('hero-h1');
-    var sub = document.getElementById('hero-sub');
-    if (lang === 'en') {
-      if (h1 && _en.h1) h1.innerHTML = _en.h1;
-      if (sub && _en.sub) sub.textContent = _en.sub;
-    } else {
-      if (h1 && _tr_h1) h1.innerHTML = _tr_h1;
-      if (sub && _tr_sub) sub.textContent = _tr_sub;
-    }
-    var btnTr = document.getElementById('btn-tr');
-    var btnEn = document.getElementById('btn-en');
-    if (btnTr) btnTr.classList.toggle('active', lang==='tr');
-    if (btnEn) btnEn.classList.toggle('active', lang==='en');
+  function flash(btn, text){
+    if (!btn) return;
+    if (btn._orig === undefined) btn._orig = btn.textContent;
+    btn.textContent = text;
+    clearTimeout(btn._t); btn._t = setTimeout(function(){ btn.textContent = btn._orig; btn._orig = undefined; }, 1500);
   }
-
-  window.setLang = _applyLang;
-
-  document.addEventListener('DOMContentLoaded', function(){
-    var h1 = document.getElementById('hero-h1');
-    var sub = document.getElementById('hero-sub');
-    if (h1) _tr_h1 = h1.innerHTML;
-    if (sub) _tr_sub = sub.textContent;
-    _applyLang(_lang);
-  });
-})();
-</script>
-
-<script>
-(function(){
-  var _trLabels = [("Güzelleştir", "Beautify"), ("Sıkıştır", "Minify"), ("Doğrula", "Validate"), ("Kopyala", "Copy"), ("Temizle", "Clear"), ("Geçerli JSON ✓", "Valid JSON ✓")];
-  var _trPhs = [("JSON yapıştırın...", "Paste JSON here...")];
-
-  function _applyDomLang(lang) {
-    if (lang === 'en') {
-      // Text node'larını çevir
-      _trLabels.forEach(function(pair) {
-        document.querySelectorAll('button, label, span, div, p, h2, h3, td, th, option').forEach(function(el) {
-          if (el.children.length === 0 && el.textContent.trim() === pair[0]) {
-            el.textContent = pair[1];
-          }
-        });
-      });
-      // Placeholder'ları çevir
-      _trPhs.forEach(function(pair) {
-        document.querySelectorAll('input, textarea').forEach(function(el) {
-          if (el.placeholder && el.placeholder.indexOf(pair[0]) !== -1) {
-            el.placeholder = el.placeholder.replace(pair[0], pair[1]);
-          }
-        });
-      });
-    }
+  function legacyCopy(text){
+    var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+    document.body.appendChild(ta); ta.select();
+    var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta); return ok;
   }
-
-  var _origSetLang = window.setLang;
-  window.setLang = function(lang) {
-    if (_origSetLang) _origSetLang(lang);
-    _applyDomLang(lang);
+  window.copyOutput = function(btn){
+    if (!lastText) { setStatus('err', T().nothing, ''); return; }
+    var done = function(){ flash(btn, T().copied); };
+    var fail = function(){ if (legacyCopy(lastText)) done(); else setStatus('err', T().copyFail, ''); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(lastText).then(done, fail); else fail();
+  };
+  window.pasteFromClipboard = function(){
+    if (!navigator.clipboard || !navigator.clipboard.readText) { setStatus('err', T().pasteDenied, ''); return; }
+    navigator.clipboard.readText().then(function(text){ $('input-area').value = text; run('format', false); }, function(){ setStatus('err', T().pasteDenied, ''); });
+  };
+  window.downloadOutput = function(){
+    if (!lastText) { setStatus('err', T().nothing, ''); return; }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([lastText], { type: 'application/json;charset=utf-8' }));
+    a.download = 'tektik-json.json'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  };
+  window.pickFile = function(){ $('file-in').click(); };
+  window.onFile = function(ev){
+    var f = ev.target.files && ev.target.files[0]; if (!f) return;
+    if (f.size > 10 * 1024 * 1024) { setStatus('err', T().fileBig, ''); ev.target.value = ''; return; }
+    var fr = new FileReader();
+    fr.onload = function(){ $('input-area').value = String(fr.result || ''); run('format', false); };
+    fr.onerror = function(){ setStatus('err', T().fileFail, ''); };
+    fr.readAsText(f); ev.target.value = '';
   };
 
-  document.addEventListener('DOMContentLoaded', function() {
-    var lang = localStorage.getItem('tektik-lang') || 'tr';
-    if (lang === 'en') _applyDomLang('en');
-  });
+  /* ---------- Dil ---------- */
+  function applyLang(){
+    var t = T();
+    document.documentElement.lang = lang;
+    document.title = t.title;
+    var m = document.querySelector('meta[name="description"]'); if (m) m.content = t.meta;
+    var map = { 'seo-h1': t.seoH1, 'seo-h2': t.seoH2, 'seo-desc': t.seoDesc, 'btn-sample': t.sample, 'btn-clear': t.clear, 'tb-format': t.format, 'tb-minify': t.minify, 'tb-sort': t.sort,
+      'tb-copy': t.copyOut, 'tb-download': t.download, 'tb-upload': t.upload, 'indent-label': t.indent, 'pane-in': t.input, 'pane-out': t.output, 'pane-paste': t.paste, 'pane-copy': t.copy, 'footer-text': t.footer };
+    Object.keys(map).forEach(function(k){ var el = $(k); if (el) { el.textContent = map[k]; if (el._orig !== undefined) el._orig = map[k]; } });
+    $('input-area').placeholder = t.ph;
+    $('btn-tr').classList.toggle('active', lang === 'tr');
+    $('btn-en').classList.toggle('active', lang === 'en');
+    var src = $('input-area').value;
+    if (!src.trim()) setStatus('ok', t.ready, '');
+    else { cache = null; var r = getParsed(src); if (r.ok) draw(r); else showError(r, false); }
+  }
+  window.setLang = function(l){ lang = l === 'en' ? 'en' : 'tr'; try { localStorage.setItem('tektik-lang', lang); } catch (e) {} applyLang(); };
+
+  applyLang();
 })();
 </script>
 </body>
