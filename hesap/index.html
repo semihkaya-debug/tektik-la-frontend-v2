@@ -2,632 +2,729 @@
 <html lang="tr" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<script>document.documentElement.setAttribute('data-theme',localStorage.getItem('tektik-theme')||'dark')</script>
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('tektik-theme')||'dark')}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bileşik Faiz & Emeklilik Hesaplayıcı — Enflasyonlu | tektik.la</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta name="description" content="Bileşik faiz ve emeklilik hesaplayıcı. Faiz sıklığı, stopaj ve enflasyon etkisini gör, gerçekçi birikim planı yap. Ücretsiz, Türkçe ve İngilizce.">
+<meta name="keywords" content="bileşik faiz hesaplama, emeklilik hesaplayıcı, birikim hesaplama, enflasyon etkisi, stopaj hesaplama, ne zaman emekli olurum, aylık birikim hesaplama">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://tektik.la/hesap">
+<meta property="og:title" content="Bileşik Faiz & Emeklilik Hesaplayıcı — Enflasyonlu | tektik.la">
+<meta property="og:description" content="Birikiminin enflasyon sonrası gerçek değerini ve emeklilik için gereken tutarı hesapla.">
+<meta property="og:url" content="https://tektik.la/hesap">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://tektik.la/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
-<meta name="description" content="Bileşik faiz ve emeklilik hesaplayıcı. Enflasyon etkisini gör, gerçekçi birikim planı yap. Türkiye için özel hesaplama.">
-<meta name="keywords" content="bileşik faiz hesaplama, emeklilik hesaplayıcı, birikim hesaplama, enflasyon etkisi, ne zaman emekli olurum, aylık birikim hesaplama">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Hangi getiri oranını kullanmalıyım?", "acceptedAnswer": {"@type": "Answer", "text": "Gerçekçi ve muhafazakâr bir oran seç. Bankanın tabela faizi, fon ya da hisse gibi araçlarda geçmiş getiri geleceği garanti etmez. Sonucu ±5 puanlık senaryolarla birlikte oku ve getiriyi her zaman enflasyonla birlikte düşün."}}, {"@type": "Question", "name": "Faiz üzerindeki vergi (stopaj) hesaba dahil mi?", "acceptedAnswer": {"@type": "Answer", "text": "Varsayılan olarak hayır, Stopaj alanı 0. Mevduat ve fon getirisinden stopaj kesilir. Oran hesap türüne, vadeye ve açılış tarihine göre değişir ve zaman zaman güncellenir. Güncel oranı bankandan ya da Resmî Gazete'den kontrol edip Stopaj alanına yazarsan araç faizi net orana çevirir."}}, {"@type": "Question", "name": "Bileşim sıklığı ne demek?", "acceptedAnswer": {"@type": "Answer", "text": "Kazanılan faizin ana paraya ne sıklıkla eklendiğidir. Aynı yıllık oranda daha sık bileşim biraz daha fazla kazandırır. Örnek: %12 yıllık oranla 100.000 ₺ bir yılda, aylık bileşimle yaklaşık 112.683 ₺, yıllık bileşimle 112.000 ₺ olur."}}, {"@type": "Question", "name": "Reel değer nedir?", "acceptedAnswer": {"@type": "Answer", "text": "Nominal birikimin enflasyondan arındırılmış halidir. Gelecekteki tutar, enflasyon oranıyla yıl sayısı kadar bölünerek bugünkü alım gücüne çevrilir. Yüksek enflasyonda nominal rakam büyük görünür, ama reel değer çok daha küçük olabilir."}}, {"@type": "Question", "name": "Emeklilik hesabı nasıl çalışıyor?", "acceptedAnswer": {"@type": "Answer", "text": "Bugünkü aylık giderin emeklilik yaşındaki karşılığı enflasyonla hesaplanır. Emeklilikte de gider her ay enflasyon kadar artar ve birikim getiri kazanmaya devam eder. Seçtiğin süre boyunca bu çekimleri karşılayacak birikim \"gereken birikim\" olarak gösterilir. Aylık birikim, getiri ve süre aynı sabit varsayımlarla ilerler, gerçek hayatta oranlar değişir."}}]}</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-GFPX2NXXR8"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-GFPX2NXXR8");</script>
+<script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","vzkd0dklo1");</script>
 <style>
 :root[data-theme="dark"]{--bg:#0a0a0a;--bg3:#1a1a1a;--border:#2a2a2a;--text:#f0f0f0;--text2:#888;--accent:#c8f530;--accent2:#a0d020;--card:#141414;--input-bg:#0f0f0f;--green:#4ade80;--red:#f87171;--blue:#60a5fa;--orange:#fb923c}
 :root[data-theme="light"]{--bg:#f5f5f0;--bg3:#e5e4de;--border:#d0cfc8;--text:#111;--text2:#666;--accent:#5a9e00;--accent2:#4a8500;--card:#fff;--input-bg:#fafaf8;--green:#16a34a;--red:#dc2626;--blue:#2563eb;--orange:#ea580c}
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'Bricolage Grotesque',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
 .grid-bg{position:fixed;inset:0;pointer-events:none;opacity:0.03;background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px);background-size:40px 40px;z-index:0}
-.content{position:relative;z-index:1 max-width:860px; margin:0 auto;}
+.content{position:relative;z-index:1;max-width:860px;margin:0 auto}
 header{padding:0;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg);z-index:1000}
+.header-inner{max-width:860px;margin:0 auto;width:100%;padding:16px 40px;display:flex;align-items:center;justify-content:space-between}
 .logo{font-family:'Space Mono',monospace;font-size:18px;font-weight:700;text-decoration:none;color:var(--text)}
 .logo span{color:var(--accent)}
+.hdr-actions{display:flex;gap:8px}
 .ctrl-btn{background:var(--bg3);border:1px solid var(--border);color:var(--text2);padding:6px 14px;border-radius:6px;cursor:pointer;font-family:'Space Mono',monospace;font-size:12px;transition:all 0.2s}
 .ctrl-btn:hover,.ctrl-btn.active{border-color:var(--accent);color:var(--accent)}
-.hero{padding:50px 40px 24px;max-width:860px;margin:0 auto}
+.hero{padding:50px 40px 24px}
 .hero-tag{font-family:'Space Mono',monospace;font-size:11px;color:var(--accent);letter-spacing:3px;text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:8px}
 .hero-tag::before{content:'';width:24px;height:1px;background:var(--accent)}
-h1{font-size:clamp(48px,7vw,88px);font-weight:800;line-height:0.95;letter-spacing:-3px;margin-bottom:10px}
+h1{font-size:clamp(44px,7vw,88px);font-weight:800;line-height:0.95;letter-spacing:-3px;margin-bottom:10px}
 h1 em{font-style:normal;color:var(--accent)}
-.hero-sub{font-size:15px;color:var(--text2)}
-.main{max-width:860px;margin:0 auto;padding:0 40px 80px}
-
-/* SEKMELER */
-.tabs{display:flex;gap:4px;background:var(--bg3);border-radius:10px;padding:4px;margin-bottom:24px;width:fit-content}
-.tab{padding:10px 24px;border-radius:7px;border:none;background:transparent;color:var(--text2);font-family:'Space Mono',monospace;font-size:12px;cursor:pointer;transition:all 0.2s;white-space:nowrap}
-.tab.active{background:var(--card);color:var(--text);border:1px solid var(--border)}
+.hero-sub{font-size:15px;color:var(--text2);line-height:1.5}
+.main{padding:0 40px 40px}
+.top-row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
+.tabs{display:flex;gap:4px;background:var(--bg3);border-radius:10px;padding:4px;flex:1;max-width:420px}
+.tab{flex:1;padding:10px 12px;border-radius:7px;border:1px solid transparent;background:transparent;color:var(--text2);font-family:'Space Mono',monospace;font-size:12px;cursor:pointer;transition:all 0.2s;white-space:nowrap}
+.tab.active{background:var(--card);color:var(--text);border-color:var(--border)}
+.cur-wrap{display:flex;align-items:center;gap:8px}
+.cur-label{font-family:'Space Mono',monospace;font-size:10px;color:var(--text2);letter-spacing:1px;text-transform:uppercase}
+.cur-wrap select{width:auto;min-width:130px}
 .tab-panel{display:none}
 .tab-panel.active{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
-
-/* FORM */
-.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;min-width:0}
 .card-label{font-family:'Space Mono',monospace;font-size:10px;color:var(--text2);letter-spacing:2px;text-transform:uppercase;margin-bottom:16px}
-.field{margin-bottom:14px}
-.field-label{font-family:'Space Mono',monospace;font-size:10px;color:var(--text2);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
-.field-label span{color:var(--accent);font-size:12px;font-weight:700}
-input[type="number"],select{width:100%;background:var(--input-bg);border:1px solid var(--border);color:var(--text);padding:11px 14px;border-radius:8px;font-family:'Space Mono',monospace;font-size:13px;outline:none;transition:border-color 0.2s}
+.field{margin-bottom:14px;min-width:0}
+.field-label{font-family:'Space Mono',monospace;font-size:10px;color:var(--text2);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:14px}
+.field-label span.u{color:var(--accent);font-size:12px;font-weight:700}
+input[type="number"],select{width:100%;background:var(--input-bg);border:1px solid var(--border);color:var(--text);padding:11px 14px;border-radius:8px;font-family:'Space Mono',monospace;font-size:13px;outline:none;transition:border-color 0.2s;min-width:0}
 input[type="number"]:focus,select:focus{border-color:var(--accent)}
-input[type="range"]{width:100%;accent-color:var(--accent);margin-top:4px}
+input.bad{border-color:var(--red)}
+.hint{font-family:'Space Mono',monospace;font-size:10px;color:var(--text2);line-height:1.5;margin-top:5px;text-transform:none;letter-spacing:0}
 .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.btn-primary{width:100%;background:var(--accent);color:#0a0a0a;border:none;padding:13px;border-radius:10px;font-family:'Space Mono',monospace;font-size:13px;font-weight:700;cursor:pointer;transition:all 0.2s;margin-top:8px}
-.btn-primary:hover{opacity:0.9;transform:translateY(-1px)}
-
-/* SONUÇ */
-.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
-.result-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.chk{display:flex;align-items:flex-start;gap:10px;margin:2px 0 14px;font-family:'Space Mono',monospace;font-size:11px;color:var(--text);line-height:1.5;cursor:pointer}
+.chk input{margin-top:2px;accent-color:var(--accent);flex-shrink:0;width:16px;height:16px}
+.err{display:none;background:rgba(248,113,113,0.08);border:1px solid var(--red);color:var(--red);border-radius:10px;padding:12px 14px;font-family:'Space Mono',monospace;font-size:12px;line-height:1.5;margin-bottom:12px}
+.err.show{display:block}
+.btn-row{display:flex;gap:10px;margin-top:6px}
+.btn{flex:1;background:var(--bg3);color:var(--text);border:1px solid var(--border);padding:12px;border-radius:10px;font-family:'Space Mono',monospace;font-size:12px;cursor:pointer;transition:all 0.2s}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);color:#0a0a0a;border-color:var(--accent);font-weight:700}
+.btn.primary:hover{opacity:0.9;color:#0a0a0a}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.result-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px 16px;min-width:0}
 .result-card.accent{background:rgba(200,245,48,0.08);border-color:var(--accent)}
-.result-card.warning{background:rgba(248,113,113,0.08);border-color:var(--red)}
 .result-label{font-family:'Space Mono',monospace;font-size:10px;color:var(--text2);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
-.result-val{font-size:20px;font-weight:800;letter-spacing:-0.5px;color:var(--text)}
+.result-val{font-size:20px;font-weight:800;letter-spacing:-0.5px;color:var(--text);overflow-wrap:anywhere}
 .result-val.green{color:var(--green)}
 .result-val.red{color:var(--red)}
 .result-val.blue{color:var(--blue)}
 .result-val.orange{color:var(--orange)}
-.result-sub{font-family:'Space Mono',monospace;font-size:10px;color:var(--text2);margin-top:3px}
-
-/* TABLO */
-.tablo-wrap{margin-top:16px;border:1px solid var(--border);border-radius:10px;overflow:hidden;max-height:300px;overflow-y:auto}
+.result-sub{font-family:'Space Mono',monospace;font-size:10px;color:var(--text2);margin-top:3px;line-height:1.4}
+.eff{font-family:'Space Mono',monospace;font-size:11px;color:var(--text2);margin:0 0 12px;line-height:1.5}
+.tablo-wrap{margin-top:12px;border:1px solid var(--border);border-radius:10px;max-height:300px;overflow:auto}
 .tablo{width:100%;border-collapse:collapse;font-family:'Space Mono',monospace;font-size:11px}
-.tablo th{background:var(--bg3);padding:8px 12px;text-align:right;color:var(--text2);font-size:10px;letter-spacing:1px;text-transform:uppercase;position:sticky;top:0}
+.tablo th{background:var(--bg3);padding:8px 12px;text-align:right;color:var(--text2);font-size:10px;letter-spacing:1px;text-transform:uppercase;position:sticky;top:0;white-space:nowrap}
 .tablo th:first-child{text-align:left}
-.tablo td{padding:7px 12px;text-align:right;border-top:1px solid var(--border);color:var(--text)}
+.tablo td{padding:7px 12px;text-align:right;border-top:1px solid var(--border);color:var(--text);white-space:nowrap}
 .tablo td:first-child{text-align:left;color:var(--text2)}
 .tablo tr:hover td{background:var(--bg3)}
-
-/* EMEKLİLİK ÖZEL */
-.emeklilik-ozet{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:16px}
-.emek-progress{width:100%;height:8px;background:var(--border);border-radius:4px;margin:10px 0}
-.emek-progress-bar{height:100%;background:var(--accent);border-radius:4px;transition:width 0.5s}
-.senaryo-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
-.senaryo{border:1px solid var(--border);border-radius:8px;padding:12px;text-align:center}
+.ozet{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:12px}
+.ozet-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
+.ozet-top .t{font-size:13px;font-weight:700}
+.ozet-top .p{font-family:'Space Mono',monospace;font-size:12px;color:var(--accent)}
+.prog{width:100%;height:8px;background:var(--border);border-radius:4px;margin:10px 0}
+.prog-bar{height:100%;background:var(--accent);border-radius:4px;transition:width 0.4s}
+.ozet-txt{font-family:'Space Mono',monospace;font-size:11px;color:var(--text2);line-height:1.5}
+.sen-title{font-family:'Space Mono',monospace;font-size:10px;color:var(--text2);letter-spacing:1px;text-transform:uppercase;margin:14px 0 10px}
+.senaryo-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.senaryo{border:1px solid var(--border);border-radius:8px;padding:12px;text-align:center;min-width:0}
 .senaryo.iyi{border-color:var(--green);background:rgba(74,222,128,0.06)}
 .senaryo.orta{border-color:var(--orange);background:rgba(251,146,60,0.06)}
 .senaryo.kotu{border-color:var(--red);background:rgba(248,113,113,0.06)}
 .senaryo-label{font-family:'Space Mono',monospace;font-size:9px;color:var(--text2);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
-.senaryo-val{font-size:16px;font-weight:800}
-
-/* SHARE */
-.share-bar{border-top:1px solid var(--border);padding:20px 40px;display:flex; justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
+.senaryo-val{font-size:15px;font-weight:800;overflow-wrap:anywhere}
+.info-box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;font-size:13px;color:var(--text2);line-height:1.7;margin-top:20px}
+.info-box b{color:var(--text)}
+.info-box code{font-family:'Space Mono',monospace;font-size:12px;color:var(--accent);word-break:break-word}
+.disc{border-color:var(--orange);background:rgba(251,146,60,0.06)}
+.rel{max-width:860px;margin:0 auto;padding:0 40px 24px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.rel a{display:inline-flex;align-items:center;gap:8px;font-family:'Space Mono',monospace;font-size:12px;color:var(--text2);text-decoration:none;border:1px solid var(--border);border-radius:8px;padding:9px 14px;transition:all .2s}
+.rel a:hover{border-color:var(--accent);color:var(--accent)}
+.rel .rel-l{font-family:'Space Mono',monospace;font-size:10px;color:var(--text2);letter-spacing:1px;text-transform:uppercase;width:100%}
+.share-bar{border-top:1px solid var(--border);padding:20px 40px;display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
 .share-label{font-family:'Space Mono',monospace;font-size:11px;color:var(--text2);letter-spacing:2px;text-transform:uppercase}
-.share-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);font-family:'Space Mono',monospace;font-size:11px;text-decoration:none;transition:all 0.2s;cursor:pointer}
+.share-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);font-family:'Space Mono',monospace;font-size:11px;text-decoration:none;cursor:pointer;transition:all 0.2s}
 .share-btn:hover{transform:translateY(-1px)}
 .share-btn.x:hover{border-color:#1d9bf0;color:#1d9bf0}
 .share-btn.wa:hover{border-color:#25d366;color:#25d366}
 .share-btn.tg:hover{border-color:#2aabee;color:#2aabee}
+.share-btn.rd:hover{border-color:#ff4500;color:#ff4500}
 .share-btn.cp:hover{border-color:var(--accent);color:var(--accent)}
-footer{border-top:1px solid var(--border);padding:20px 40px;display:flex;justify-content:center}
+.seo-section{padding:40px 40px 50px;border-top:1px solid var(--border);text-align:left}
+.seo-h2{font-size:clamp(18px,2.5vw,24px);font-weight:800;letter-spacing:-0.5px;margin-bottom:12px;color:var(--text)}
+.seo-desc{font-size:14px;color:var(--text2);line-height:1.8;margin-bottom:24px}
+.seo-faq{display:flex;flex-direction:column;gap:10px}
+.seo-faq-item{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px}
+.seo-faq-q{font-size:13px;font-weight:700;margin-bottom:5px;color:var(--text)}
+.seo-faq-a{font-size:13px;color:var(--text2);line-height:1.7}
+footer{border-top:1px solid var(--border);padding:20px 40px;display:flex;justify-content:center;gap:16px;flex-wrap:wrap;align-items:center}
 footer p,footer a{font-family:'Space Mono',monospace;font-size:11px;color:var(--text2)!important;text-decoration:none!important}
 footer a:hover{color:var(--accent)!important}
-@media(max-width:768px){header{padding:16px 20px}.hero,.main{padding-left:20px;padding-right:20px}.tab-panel.active,.two-col,.result-grid,.senaryo-grid{grid-template-columns:1fr}}
-
-  .seo-section{max-width:860px;margin:0 auto;padding:40px 40px 60px;border-top:1px solid var(--border);text-align:left}
-  .seo-h2{font-size:clamp(18px,2.5vw,24px);font-weight:800;letter-spacing:-0.5px;margin-bottom:12px;color:var(--text)}
-  .seo-desc{font-size:14px;color:var(--text2);line-height:1.8;margin-bottom:24px}
-  .seo-faq{display:flex;flex-direction:column;gap:10px}
-  .seo-faq-item{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px}
-  .seo-faq-q{font-size:13px;font-weight:700;margin-bottom:5px;color:var(--text)}
-  .seo-faq-a{font-size:13px;color:var(--text2);line-height:1.7}
-  .header-inner { max-width: 860px; margin: 0 auto; width: 100%; padding: 16px 40px; display: flex; align-items: center; justify-content: space-between; }
+@media(max-width:768px){.header-inner{padding:14px 20px}.hero{padding:36px 20px 20px}.main{padding-left:20px;padding-right:20px}.rel,.seo-section,.share-bar,footer{padding-left:20px;padding-right:20px}.tab-panel.active{grid-template-columns:1fr}.top-row{flex-direction:column;align-items:stretch}.tabs{max-width:none}.cur-wrap{justify-content:space-between}.cur-wrap select{flex:1}.card{padding:18px}.tab{font-size:11px;padding:10px 6px}h1{letter-spacing:-2px}}
+@media(max-width:420px){.senaryo-grid{grid-template-columns:1fr}.two-col{gap:10px}.result-val{font-size:18px}}
 </style>
-<link rel="canonical" href="https://tektik.la/hesap">
-<script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script","wb02k6uw73");</script>
 </head>
 <body>
 <div class="grid-bg"></div>
 <div class="content">
 <header>
-  <div class="header-inner">  <a href="/" class="logo">tektik<span>.la</span></a>
-  <div style="display:flex;gap:8px">
-    <button class="ctrl-btn active" id="btn-tr" onclick="setLang('tr')">TR</button>
-    <button class="ctrl-btn" id="btn-en" onclick="setLang('en')">EN</button>
-    <button class="ctrl-btn" onclick="toggleTheme()">◐</button>
+  <div class="header-inner">
+    <a href="/" class="logo">tektik<span>.la</span></a>
+    <div class="hdr-actions">
+      <button class="ctrl-btn active" id="btn-tr" type="button">TR</button>
+      <button class="ctrl-btn" id="btn-en" type="button">EN</button>
+      <button class="ctrl-btn" id="btn-theme" type="button" aria-label="Tema / Theme">◐</button>
+    </div>
   </div>
-</div>
 </header>
 
 <div class="hero">
-  <div class="hero-tag">finansal araçlar</div>
-  <h1>bileşik faiz &<br><em>emeklilik</em> hesaplayıcı</h1>
-  <p class="hero-sub">Enflasyon etkisini gör. Gerçekçi birikim planı yap. Türkiye için özel hesaplama.</p>
+  <div class="hero-tag" data-i="tag">finansal araçlar</div>
+  <h1 data-i="h1">bileşik faiz &amp;<br><em>emeklilik</em> hesaplayıcı</h1>
+  <p class="hero-sub" data-i="sub">Enflasyon etkisini gör. Gerçekçi birikim planı yap. Faiz sıklığı ve stopajı hesaba kat.</p>
 </div>
 
 <div class="main">
-  <div class="tabs">
-    <button class="tab active" onclick="switchTab('faiz')">📈 Bileşik Faiz</button>
-    <button class="tab" onclick="switchTab('emeklilik')">🏖 Emeklilik</button>
+  <div class="top-row">
+    <div class="tabs" role="tablist">
+      <button class="tab active" id="tab-faiz" type="button" role="tab" data-i="tabF">📈 Bileşik Faiz</button>
+      <button class="tab" id="tab-emek" type="button" role="tab" data-i="tabE">🏖 Emeklilik</button>
+    </div>
+    <div class="cur-wrap">
+      <span class="cur-label" data-i="curL">Para birimi</span>
+      <select id="c-para" aria-label="Para birimi / Currency">
+        <option value="₺">₺ TL</option>
+        <option value="$">$ USD</option>
+        <option value="€">€ EUR</option>
+        <option value="£">£ GBP</option>
+        <option value="¥">¥ JPY</option>
+        <option value="CHF">CHF</option>
+      </select>
+    </div>
   </div>
 
   <!-- BİLEŞİK FAİZ -->
   <div class="tab-panel active" id="panel-faiz">
     <div class="card">
-      <div class="card-label">Bileşik Faiz Hesaplama</div>
-
+      <div class="card-label" data-i="fT">Bileşik Faiz Hesaplama</div>
       <div class="field">
-        <div class="field-label">Başlangıç Sermayesi <span id="f-para-label">₺</span> <span id="f-anapara-val"></span></div>
-        <input type="number" id="f-anapara" value="100000" min="0" oninput="calcFaiz()">
+        <div class="field-label"><span data-i="fAna">Başlangıç Sermayesi</span><span class="u cur-u"></span></div>
+        <input type="number" id="f-anapara" value="100000" min="0" step="any" inputmode="decimal">
       </div>
       <div class="field">
-        <div class="field-label">Aylık Ek Yatırım <span id="f-para-label2">₺</span> <span id="f-ekl-val"></span></div>
-        <input type="number" id="f-ekl" value="5000" min="0" oninput="calcFaiz()">
+        <div class="field-label"><span data-i="fEkl">Aylık Ek Yatırım</span><span class="u cur-u"></span></div>
+        <input type="number" id="f-ekl" value="5000" min="0" step="any" inputmode="decimal">
       </div>
       <div class="two-col">
         <div class="field">
-          <div class="field-label">Yıllık Faiz Oranı (%)</div>
-          <input type="number" id="f-faiz" value="45" min="0" max="200" oninput="calcFaiz()">
+          <div class="field-label"><span data-i="fFaiz">Yıllık Faiz Oranı (%)</span></div>
+          <input type="number" id="f-faiz" value="45" min="0" step="any" inputmode="decimal">
         </div>
         <div class="field">
-          <div class="field-label">Süre (Yıl)</div>
-          <input type="number" id="f-sure" value="10" min="1" max="50" oninput="calcFaiz()">
+          <div class="field-label"><span data-i="fSure">Süre (Yıl)</span></div>
+          <input type="number" id="f-sure" value="10" min="1" max="60" step="1" inputmode="numeric">
         </div>
       </div>
       <div class="two-col">
         <div class="field">
-          <div class="field-label">Enflasyon Oranı (%)</div>
-          <input type="number" id="f-enflasyon" value="35" min="0" max="200" oninput="calcFaiz()">
+          <div class="field-label"><span data-i="fEnf">Enflasyon Oranı (%)</span></div>
+          <input type="number" id="f-enf" value="35" min="0" step="any" inputmode="decimal">
         </div>
         <div class="field">
-          <div class="field-label">Bileşim Sıklığı</div>
-          <select id="f-bilesim" onchange="calcFaiz()">
-            <option value="12">Aylık</option>
-            <option value="4">3 Ayda Bir</option>
-            <option value="2">6 Ayda Bir</option>
-            <option value="1">Yıllık</option>
-          </select>
-        </div>
-        <div class="field">
-          <div class="field-label">Para Birimi</div>
-          <select id="f-para" onchange="calcFaiz()">
-            <option value="₺">₺ Türk Lirası</option>
-            <option value="$">$ Dolar</option>
-            <option value="€">€ Euro</option>
-            <option value="£">£ Sterlin</option>
-            <option value="¥">¥ Japon Yeni</option>
-            <option value="CHF">₣ İsviçre Frangı</option>
-            <option value="₿">₿ Bitcoin</option>
-          </select>
+          <div class="field-label"><span data-i="fStop">Stopaj / Vergi (%)</span></div>
+          <input type="number" id="f-stopaj" value="0" min="0" max="100" step="any" inputmode="decimal">
         </div>
       </div>
-      <button class="btn-primary" onclick="calcFaiz()">Hesapla</button>
+      <div class="field">
+        <div class="field-label"><span data-i="fBil">Bileşim Sıklığı</span></div>
+        <select id="f-bilesim">
+          <option value="12" data-i="bil12">Aylık</option>
+          <option value="4" data-i="bil4">3 Ayda Bir</option>
+          <option value="2" data-i="bil2">6 Ayda Bir</option>
+          <option value="1" data-i="bil1">Yıllık</option>
+        </select>
+        <div class="hint" data-i="stopHint">Stopaj isteğe bağlı: faiz bu oranda azaltılarak net getiri hesaplanır. Güncel oranı bankandan veya Resmî Gazete'den kontrol et. Örnek oranlar kullanılmıştır.</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" id="f-copy" type="button" data-i="copy">Sonucu Kopyala</button>
+        <button class="btn" id="f-reset" type="button" data-i="reset">Sıfırla</button>
+      </div>
     </div>
-
     <div>
-      <div class="result-grid" id="faiz-sonuc" style="display:none">
-        <div class="result-card accent">
-          <div class="result-label">Toplam Birikim</div>
-          <div class="result-val green" id="f-toplam"></div>
-          <div class="result-sub" id="f-toplam-sub"></div>
+      <div class="err" id="f-err" role="alert"></div>
+      <div id="f-out">
+        <div class="result-grid">
+          <div class="result-card accent">
+            <div class="result-label" data-i="fR1">Toplam Birikim</div>
+            <div class="result-val green" id="f-toplam"></div>
+            <div class="result-sub" id="f-toplam-sub"></div>
+          </div>
+          <div class="result-card">
+            <div class="result-label" data-i="fR2">Reel Değer (Enflasyon Sonrası)</div>
+            <div class="result-val orange" id="f-reel"></div>
+            <div class="result-sub" data-i="fR2s">Bugünkü alım gücüyle</div>
+          </div>
+          <div class="result-card">
+            <div class="result-label" data-i="fR3">Toplam Yatırım</div>
+            <div class="result-val" id="f-yatirim"></div>
+            <div class="result-sub" data-i="fR3s">Anapara + ek yatırımlar</div>
+          </div>
+          <div class="result-card">
+            <div class="result-label" data-i="fR4">Faiz Kazancı</div>
+            <div class="result-val green" id="f-kazanc"></div>
+            <div class="result-sub" id="f-kazanc-sub"></div>
+          </div>
         </div>
-        <div class="result-card">
-          <div class="result-label">Reel Değer (Enflasyon Sonrası)</div>
-          <div class="result-val orange" id="f-reel"></div>
-          <div class="result-sub">Bugünkü alım gücüyle</div>
+        <div class="eff" id="f-eff"></div>
+        <div class="tablo-wrap">
+          <table class="tablo">
+            <thead><tr><th data-i="thY">Yıl</th><th data-i="thB">Birikim</th><th data-i="thR">Reel Değer</th><th data-i="thK">Kazanç</th></tr></thead>
+            <tbody id="f-body"></tbody>
+          </table>
         </div>
-        <div class="result-card">
-          <div class="result-label">Toplam Yatırım</div>
-          <div class="result-val" id="f-yatirim"></div>
-          <div class="result-sub">Anapara + Eklemeler</div>
-        </div>
-        <div class="result-card">
-          <div class="result-label">Faiz Kazancı</div>
-          <div class="result-val green" id="f-kazanc"></div>
-          <div class="result-sub" id="f-kazanc-sub"></div>
-        </div>
-      </div>
-
-      <div class="tablo-wrap" id="faiz-tablo" style="display:none">
-        <table class="tablo">
-          <thead><tr><th>Yıl</th><th>Birikim</th><th>Reel Değer</th><th>Faiz Kazancı</th></tr></thead>
-          <tbody id="faiz-tablo-body"></tbody>
-        </table>
       </div>
     </div>
   </div>
 
   <!-- EMEKLİLİK -->
-  <div class="tab-panel" id="panel-emeklilik">
+  <div class="tab-panel" id="panel-emek">
     <div class="card">
-      <div class="card-label">Emeklilik Planlama</div>
-
+      <div class="card-label" data-i="eT">Emeklilik Planlama</div>
       <div class="two-col">
         <div class="field">
-          <div class="field-label">Şu Anki Yaşın</div>
-          <input type="number" id="e-yas" value="30" min="18" max="65" oninput="calcEmek()">
+          <div class="field-label"><span data-i="eYas">Şu Anki Yaşın</span></div>
+          <input type="number" id="e-yas" value="30" min="16" max="80" step="1" inputmode="numeric">
         </div>
         <div class="field">
-          <div class="field-label">Emeklilik Yaşın</div>
-          <input type="number" id="e-emek-yas" value="60" min="40" max="70" oninput="calcEmek()">
+          <div class="field-label"><span data-i="eEYas">Emeklilik Yaşın</span></div>
+          <input type="number" id="e-emekyas" value="60" min="17" max="100" step="1" inputmode="numeric">
         </div>
       </div>
       <div class="field">
-        <div class="field-label">Mevcut Birikim <span id="e-para-label">(₺)</span></div>
-        <input type="number" id="e-mevcut" value="50000" min="0" oninput="calcEmek()">
+        <div class="field-label"><span data-i="eMev">Mevcut Birikim</span><span class="u cur-u"></span></div>
+        <input type="number" id="e-mevcut" value="50000" min="0" step="any" inputmode="decimal">
       </div>
       <div class="field">
-        <div class="field-label">Aylık Birikim <span id="e-para-label2">(₺)</span></div>
-        <input type="number" id="e-aylik" value="8000" min="0" oninput="calcEmek()">
+        <div class="field-label"><span data-i="eAy">Aylık Birikim</span><span class="u cur-u"></span></div>
+        <input type="number" id="e-aylik" value="8000" min="0" step="any" inputmode="decimal">
+      </div>
+      <label class="chk"><input type="checkbox" id="e-artir"><span data-i="eArtir">Aylık birikimi her yıl enflasyon kadar artır</span></label>
+      <div class="two-col">
+        <div class="field">
+          <div class="field-label"><span data-i="eGet">Yıllık Getiri (%)</span></div>
+          <input type="number" id="e-getiri" value="40" min="0" step="any" inputmode="decimal">
+        </div>
+        <div class="field">
+          <div class="field-label"><span data-i="eEnf">Enflasyon (%)</span></div>
+          <input type="number" id="e-enf" value="30" min="0" step="any" inputmode="decimal">
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label"><span data-i="eGid">Aylık Emeklilik Gideri (bugünkü)</span><span class="u cur-u"></span></div>
+        <input type="number" id="e-gider" value="25000" min="0" step="any" inputmode="decimal">
       </div>
       <div class="two-col">
         <div class="field">
-          <div class="field-label">Yıllık Getiri (%)</div>
-          <input type="number" id="e-getiri" value="40" min="0" max="200" oninput="calcEmek()">
+          <div class="field-label"><span data-i="eSure">Emeklilik Süresi (Yıl)</span></div>
+          <input type="number" id="e-sure" value="25" min="1" max="60" step="1" inputmode="numeric">
         </div>
         <div class="field">
-          <div class="field-label">Enflasyon (%)</div>
-          <input type="number" id="e-enflasyon" value="30" min="0" max="200" oninput="calcEmek()">
+          <div class="field-label"><span data-i="fStop2">Stopaj / Vergi (%)</span></div>
+          <input type="number" id="e-stopaj" value="0" min="0" max="100" step="any" inputmode="decimal">
         </div>
       </div>
-      <div class="field">
-        <div class="field-label">Aylık Emeklilik Gideri <span id="e-para-label3">(₺)</span> bugünkü</div>
-        <input type="number" id="e-gider" value="25000" min="0" oninput="calcEmek()">
+      <div class="btn-row">
+        <button class="btn primary" id="e-copy" type="button" data-i="copy">Sonucu Kopyala</button>
+        <button class="btn" id="e-reset" type="button" data-i="reset">Sıfırla</button>
       </div>
-      <div class="two-col">
-        <div class="field">
-          <div class="field-label">Emeklilik Süresi (Yıl)</div>
-          <input type="number" id="e-emek-sure" value="25" min="5" max="50" oninput="calcEmek()">
-        </div>
-        <div class="field">
-          <div class="field-label">Para Birimi</div>
-          <select id="e-para" onchange="calcEmek()">
-            <option value="₺">₺ Türk Lirası</option>
-            <option value="$">$ Dolar</option>
-            <option value="€">€ Euro</option>
-            <option value="£">£ Sterlin</option>
-            <option value="¥">¥ Japon Yeni</option>
-            <option value="CHF">₣ İsviçre Frangı</option>
-            <option value="₿">₿ Bitcoin</option>
-          </select>
-        </div>
-      </div>
-      <button class="btn-primary" onclick="calcEmek()">Hesapla</button>
     </div>
-
-    <div id="emek-sonuc" style="display:none">
-      <div class="emeklilik-ozet">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-          <div style="font-size:13px;font-weight:700">Emekliliğe Hazırlık</div>
-          <div style="font-family:'Space Mono',monospace;font-size:12px;color:var(--accent)" id="e-hazirlik-pct">%0</div>
+    <div>
+      <div class="err" id="e-err" role="alert"></div>
+      <div id="e-out">
+        <div class="ozet">
+          <div class="ozet-top"><div class="t" data-i="eHaz">Emekliliğe Hazırlık</div><div class="p" id="e-pct">%0</div></div>
+          <div class="prog"><div class="prog-bar" id="e-prog" style="width:0%"></div></div>
+          <div class="ozet-txt" id="e-ozet"></div>
         </div>
-        <div class="emek-progress"><div class="emek-progress-bar" id="e-progress" style="width:0%"></div></div>
-        <div style="font-family:'Space Mono',monospace;font-size:11px;color:var(--text2)" id="e-hazirlik-text"></div>
-      </div>
-
-      <div class="result-grid">
-        <div class="result-card accent">
-          <div class="result-label">Emeklilikte Toplam Birikim</div>
-          <div class="result-val green" id="e-toplam"></div>
-          <div class="result-sub">Nominal değer</div>
+        <div class="result-grid">
+          <div class="result-card accent">
+            <div class="result-label" data-i="eR1">Emeklilikte Toplam Birikim</div>
+            <div class="result-val green" id="e-toplam"></div>
+            <div class="result-sub" data-i="eR1s">Nominal değer</div>
+          </div>
+          <div class="result-card">
+            <div class="result-label" data-i="eR2">Reel Değer (Bugünkü Para)</div>
+            <div class="result-val orange" id="e-reel"></div>
+            <div class="result-sub" data-i="eR2s">Enflasyon sonrası</div>
+          </div>
+          <div class="result-card">
+            <div class="result-label" data-i="eR3">Gereken Birikim</div>
+            <div class="result-val blue" id="e-gerek"></div>
+            <div class="result-sub" id="e-gerek-sub"></div>
+          </div>
+          <div class="result-card">
+            <div class="result-label" id="e-fark-l"></div>
+            <div class="result-val" id="e-fark"></div>
+            <div class="result-sub" id="e-fark-sub"></div>
+          </div>
         </div>
-        <div class="result-card">
-          <div class="result-label">Reel Değer (Bugünkü Para)</div>
-          <div class="result-val orange" id="e-reel"></div>
-          <div class="result-sub">Enflasyon sonrası</div>
+        <div class="sen-title" data-i="senT">3 Senaryo (emeklilikteki birikim)</div>
+        <div class="senaryo-grid">
+          <div class="senaryo iyi"><div class="senaryo-label" data-i="senI">İyimser (+5 puan)</div><div class="senaryo-val" style="color:var(--green)" id="e-sen-iyi"></div></div>
+          <div class="senaryo orta"><div class="senaryo-label" data-i="senO">Orta (girilen)</div><div class="senaryo-val" style="color:var(--orange)" id="e-sen-orta"></div></div>
+          <div class="senaryo kotu"><div class="senaryo-label" data-i="senK">Kötümser (−5 puan)</div><div class="senaryo-val" style="color:var(--red)" id="e-sen-kotu"></div></div>
         </div>
-        <div class="result-card">
-          <div class="result-label">Gereken Birikim</div>
-          <div class="result-val blue" id="e-gereken"></div>
-          <div class="result-sub" id="e-gereken-sub"></div>
+        <div class="tablo-wrap">
+          <table class="tablo">
+            <thead><tr><th data-i="thAge">Yaş</th><th data-i="thB">Birikim</th><th data-i="thR">Reel Değer</th><th data-i="thInv">Yatırılan</th></tr></thead>
+            <tbody id="e-body"></tbody>
+          </table>
         </div>
-        <div class="result-card" id="e-fark-card">
-          <div class="result-label" id="e-fark-label">Fark</div>
-          <div class="result-val" id="e-fark"></div>
-          <div class="result-sub" id="e-fark-sub"></div>
-        </div>
-      </div>
-
-      <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--text2);letter-spacing:1px;text-transform:uppercase;margin:16px 0 10px">3 Senaryo</div>
-      <div class="senaryo-grid">
-        <div class="senaryo iyi">
-          <div class="senaryo-label">İyimser (+5%)</div>
-          <div class="senaryo-val" style="color:var(--green)" id="e-sen-iyi"></div>
-        </div>
-        <div class="senaryo orta">
-          <div class="senaryo-label">Orta (Girilen)</div>
-          <div class="senaryo-val" style="color:var(--orange)" id="e-sen-orta"></div>
-        </div>
-        <div class="senaryo kotu">
-          <div class="senaryo-label">Kötümser (-5%)</div>
-          <div class="senaryo-val" style="color:var(--red)" id="e-sen-kotu"></div>
-        </div>
-      </div>
-
-      <div class="tablo-wrap" style="margin-top:16px">
-        <table class="tablo">
-          <thead><tr><th>Yaş</th><th>Birikim</th><th>Reel Değer</th><th>Aylık Çekim</th></tr></thead>
-          <tbody id="emek-tablo-body"></tbody>
-        </table>
       </div>
     </div>
   </div>
-</div><!-- /main -->
 
-
-
-<div style="max-width:860px;margin:0 auto;padding:0 40px 40px;border-top:none">
-  <a href="/blog/emeklilik-ve-bilesik-faiz-hesaplama-rehberi" style="display:inline-flex;align-items:center;gap:8px;font-family:'Space Mono',monospace;font-size:12px;color:var(--text2);text-decoration:none;border:1px solid var(--border);border-radius:8px;padding:10px 16px;transition:all 0.2s" onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text2)'">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-    Emeklilik ve Bileşik Faiz Hesaplama
-  </a>
+  <div class="info-box" id="how">
+    <b data-i="howT">Nasıl hesaplanıyor?</b><br>
+    <span data-i="howB">Her ay: <code>yeni bakiye = bakiye × (1 + aylık faiz) + aylık ek yatırım</code>. Aylık faiz, seçilen bileşim sıklığından bulunur: <code>(1 + yıllık oran ÷ sıklık)^(sıklık ÷ 12) − 1</code>. Stopaj girersen yıllık oran önce <code>oran × (1 − stopaj)</code> ile net orana çevrilir. Reel değer: <code>nominal ÷ (1 + enflasyon)^yıl</code>. Ek yatırımlar ay sonunda yapılır.</span>
+  </div>
+  <div class="info-box disc" id="disc">
+    <b data-i="discT">Uyarı</b><br>
+    <span data-i="discB">Bu araç bilgilendirme amaçlıdır, yatırım tavsiyesi değildir. Başlangıçtaki oranlar yalnızca örnektir ve güncel olmayabilir. Gelecekteki getiri ve enflasyon belirsizdir, sonuçlar garanti değildir. Kararlarını vermeden önce lisanslı bir uzmana danış.</span>
+  </div>
 </div>
+
+<div class="rel">
+  <div class="rel-l" data-i="relL">İlgili araçlar</div>
+  <a href="/blog/emeklilik-ve-bilesik-faiz-hesaplama-rehberi" data-i="relB">📖 Emeklilik ve Bileşik Faiz Rehberi</a>
+  <a href="/kdv" data-i="relK">KDV Hesaplama</a>
+  <a href="/pazaryeri-kar" data-i="relP">Pazaryeri Kâr Hesaplama</a>
+  <a href="/gerisayim" data-i="relG">Geri Sayım</a>
+</div>
+
 <div class="seo-section">
-<h2 class="seo-h2">Emeklilik Hesaplama ve Bileşik Faiz Hesaplama Aracı</h2>
-<p class="seo-desc">Geleceğinizi planlamak için en doğru emeklilik hesaplama araçlarını kullanarak birikimlerinizi yönetin. Yatırımlarınızın zaman içindeki getirisini görmek için bileşik faiz hesaplama modülümüzü kullanabilir, finansal hedeflerinize ne kadar sürede ulaşacağınızı saniyeler içinde görebilirsiniz.</p>
+  <h2 class="seo-h2" data-i="seoH">Bileşik Faiz ve Emeklilik Hesaplama Aracı</h2>
+  <p class="seo-desc" data-i="seoD">Birikimlerinin zaman içinde nasıl büyüyeceğini, enflasyondan sonra gerçek değerinin ne olacağını ve emeklilikte hayat standardını korumak için ne kadar birikim gerektiğini tek sayfada hesapla. Faiz sıklığını, stopajı ve para birimini seçebilir, sonucu yıl yıl tabloda görebilirsin.</p>
+  <div class="seo-faq">
+<div class="seo-faq-item"><div class="seo-faq-q" data-i="faq1q">Hangi getiri oranını kullanmalıyım?</div><div class="seo-faq-a" data-i="faq1a">Gerçekçi ve muhafazakâr bir oran seç. Bankanın tabela faizi, fon ya da hisse gibi araçlarda geçmiş getiri geleceği garanti etmez. Sonucu ±5 puanlık senaryolarla birlikte oku ve getiriyi her zaman enflasyonla birlikte düşün.</div></div>
+<div class="seo-faq-item"><div class="seo-faq-q" data-i="faq2q">Faiz üzerindeki vergi (stopaj) hesaba dahil mi?</div><div class="seo-faq-a" data-i="faq2a">Varsayılan olarak hayır, Stopaj alanı 0. Mevduat ve fon getirisinden stopaj kesilir. Oran hesap türüne, vadeye ve açılış tarihine göre değişir ve zaman zaman güncellenir. Güncel oranı bankandan ya da Resmî Gazete'den kontrol edip Stopaj alanına yazarsan araç faizi net orana çevirir.</div></div>
+<div class="seo-faq-item"><div class="seo-faq-q" data-i="faq3q">Bileşim sıklığı ne demek?</div><div class="seo-faq-a" data-i="faq3a">Kazanılan faizin ana paraya ne sıklıkla eklendiğidir. Aynı yıllık oranda daha sık bileşim biraz daha fazla kazandırır. Örnek: %12 yıllık oranla 100.000 ₺ bir yılda, aylık bileşimle yaklaşık 112.683 ₺, yıllık bileşimle 112.000 ₺ olur.</div></div>
+<div class="seo-faq-item"><div class="seo-faq-q" data-i="faq4q">Reel değer nedir?</div><div class="seo-faq-a" data-i="faq4a">Nominal birikimin enflasyondan arındırılmış halidir. Gelecekteki tutar, enflasyon oranıyla yıl sayısı kadar bölünerek bugünkü alım gücüne çevrilir. Yüksek enflasyonda nominal rakam büyük görünür, ama reel değer çok daha küçük olabilir.</div></div>
+<div class="seo-faq-item"><div class="seo-faq-q" data-i="faq5q">Emeklilik hesabı nasıl çalışıyor?</div><div class="seo-faq-a" data-i="faq5a">Bugünkü aylık giderin emeklilik yaşındaki karşılığı enflasyonla hesaplanır. Emeklilikte de gider her ay enflasyon kadar artar ve birikim getiri kazanmaya devam eder. Seçtiğin süre boyunca bu çekimleri karşılayacak birikim "gereken birikim" olarak gösterilir. Aylık birikim, getiri ve süre aynı sabit varsayımlarla ilerler, gerçek hayatta oranlar değişir.</div></div>
+  </div>
 </div>
+
 <div class="share-bar">
-  <span class="share-label">Paylaş</span>
-  <a class="share-btn x" href="https://twitter.com/intent/tweet?text=Bileşik faiz ve emeklilik hesaplayıcı — tektik.la&url=https://tektik.la/hesap" target="_blank" rel="noopener">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.742l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-    Twitter
-  </a>
-  <a class="share-btn wa" href="https://wa.me/?text=Bileşik faiz hesaplayıcı: https://tektik.la/hesap" target="_blank" rel="noopener">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-    WhatsApp
-  </a>
-  <a class="share-btn tg" href="https://t.me/share/url?url=https://tektik.la/hesap" target="_blank" rel="noopener">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
-    Telegram
-  </a>
-  <button class="share-btn cp" onclick="navigator.clipboard.writeText('https://tektik.la/hesap').then(()=>{this.textContent='✓ Kopyalandı!';setTimeout(()=>this.textContent='🔗 Linki Kopyala',2000)})">🔗 Linki Kopyala</button>
-</div>
+    <span class="share-label" id="share-label">Paylaş</span>
+    <a class="share-btn x" href="https://twitter.com/intent/tweet?text=Bileşik faiz ve emeklilik hesaplayıcı — tektik.la%0A%0Ahttps%3A%2F%2Ftektik.la%2Fhesap&via=tektik_la" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.742l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg> Twitter</a>
+    <a class="share-btn wa" href="https://wa.me/?text=Bileşik faiz ve emeklilik hesaplayıcı — tektik.la%0Ahttps%3A%2F%2Ftektik.la%2Fhesap" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> WhatsApp</a>
+    <a class="share-btn tg" href="https://t.me/share/url?url=https://tektik.la/hesap&text=Bileşik faiz ve emeklilik hesaplayıcı — tektik.la" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg> Telegram</a>
+    <a class="share-btn rd" href="https://www.reddit.com/submit?url=https%3A//tektik.la/hesap&title=Bile%C5%9Fik%20faiz%20ve%20emeklilik%20hesaplay%C4%B1c%C4%B1%20%E2%80%94%20tektik.la" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.701zM9.25 12C8.561 12 8 12.562 8 13.25c0 .687.561 1.248 1.25 1.248.687 0 1.248-.561 1.248-1.249 0-.688-.561-1.249-1.249-1.249zm5.5 0c-.687 0-1.248.561-1.248 1.25 0 .687.561 1.248 1.249 1.248.688 0 1.249-.561 1.249-1.249 0-.687-.562-1.249-1.25-1.249zm-5.466 3.99a.327.327 0 0 0-.231.094.33.33 0 0 0 0 .463c.842.842 2.484.913 2.961.913.477 0 2.105-.056 2.961-.913a.361.361 0 0 0 .029-.463.33.33 0 0 0-.464 0c-.547.533-1.684.73-2.512.73-.828 0-1.979-.196-2.512-.73a.326.326 0 0 0-.232-.095z"/></svg> Reddit</a>
+    <button class="share-btn cp" id="btn-copylink" >🔗 Linki Kopyala</button>
+  </div>
+
+
 <footer>
   <p>tektik.la</p>
   <a href="mailto:info@tektik.la" style="display:flex;align-items:center;gap:6px">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
     info@tektik.la
   </a>
-  <p>© 2025 — Tüm araçlar ücretsiz</p>
+  <p data-i="foot">© 2026 — Tüm araçlar ücretsiz</p>
 </footer>
 </div>
 
 <script>
-function toggleTheme(){var t=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',t);localStorage.setItem('tektik-theme',t)}
-var _lang=localStorage.getItem('tektik-lang')||'tr';
-function setLang(l){_lang=l;localStorage.setItem('tektik-lang',l);document.getElementById('btn-tr').classList.toggle('active',l==='tr');document.getElementById('btn-en').classList.toggle('active',l==='en')}
-setLang(_lang);
+(function(){
+'use strict';
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+var $=function(id){return document.getElementById(id);};
 
-function switchTab(tab){
-  document.querySelectorAll('.tab').forEach(function(b,i){b.classList.toggle('active',['faiz','emeklilik'][i]===tab)});
-  document.querySelectorAll('.tab-panel').forEach(function(p){p.classList.remove('active')});
-  document.getElementById('panel-'+tab).classList.add('active');
-}
+var lang=lsGet('tektik-lang')==='en'?'en':'tr';
+var tab='faiz';
 
-function getPara(){
-  var aktif = document.querySelector('.tab-panel.active');
-  if(aktif && aktif.id==='panel-emeklilik'){
-    return document.getElementById('e-para') ? document.getElementById('e-para').value : '₺';
+/* ---------- Statik metinlerin İngilizcesi (TR metni HTML'de duruyor) ---------- */
+var EN={
+ tag:'financial tools',
+ h1:'compound interest &amp;<br><em>retirement</em> calculator',
+ sub:'See the effect of inflation. Plan realistic savings. Account for compounding frequency and withholding tax.',
+ tabF:'📈 Compound Interest', tabE:'🏖 Retirement', curL:'Currency',
+ fT:'Compound Interest Calculator', fAna:'Starting Amount', fEkl:'Monthly Contribution',
+ fFaiz:'Annual Interest Rate (%)', fSure:'Years', fEnf:'Inflation Rate (%)', fStop:'Withholding Tax (%)', fStop2:'Withholding Tax (%)',
+ fBil:'Compounding Frequency', bil12:'Monthly', bil4:'Quarterly', bil2:'Semi-annually', bil1:'Annually',
+ stopHint:'Tax is optional: interest is reduced by this rate to get the net return. Check the current rate with your bank or the official gazette. Sample values are used.',
+ copy:'Copy Result', reset:'Reset',
+ fR1:'Total Savings', fR2:'Real Value (After Inflation)', fR2s:"In today's purchasing power", fR3:'Total Invested', fR3s:'Principal + contributions', fR4:'Interest Earned',
+ thY:'Year', thB:'Balance', thR:'Real Value', thK:'Earnings', thAge:'Age', thInv:'Invested',
+ eT:'Retirement Planning', eYas:'Your Age', eEYas:'Retirement Age', eMev:'Current Savings', eAy:'Monthly Savings',
+ eArtir:'Raise monthly savings by inflation every year', eGet:'Annual Return (%)', eEnf:'Inflation (%)',
+ eGid:'Monthly Spending in Retirement (today)', eSure:'Years in Retirement',
+ eHaz:'Retirement Readiness', eR1:'Savings at Retirement', eR1s:'Nominal value', eR2:"Real Value (Today's Money)", eR2s:'After inflation', eR3:'Required Savings',
+ senT:'3 Scenarios (savings at retirement)', senI:'Optimistic (+5 pts)', senO:'Base (entered)', senK:'Pessimistic (−5 pts)',
+ howT:'How is it calculated?',
+ howB:'Each month: <code>new balance = balance × (1 + monthly rate) + monthly contribution</code>. The monthly rate comes from the compounding frequency: <code>(1 + annual rate ÷ frequency)^(frequency ÷ 12) − 1</code>. If you enter withholding tax, the annual rate is first reduced to <code>rate × (1 − tax)</code>. Real value: <code>nominal ÷ (1 + inflation)^years</code>. Contributions are made at the end of each month.',
+ discT:'Disclaimer',
+ discB:'This tool is for information only and is not investment advice. The starting rates are examples and may be out of date. Future returns and inflation are uncertain and results are not guaranteed. Consult a licensed professional before making decisions.',
+ relL:'Related tools', relB:'📖 Retirement and Compound Interest Guide', relK:'VAT Calculator', relP:'Marketplace Profit Calculator', relG:'Countdown',
+ seoH:'Compound Interest and Retirement Calculator',
+ seoD:'See on one page how your savings grow over time, what they are worth after inflation, and how much you need to keep your standard of living in retirement. Choose the compounding frequency, withholding tax and currency, and read the result year by year in the table.',
+ faq1q:'Which rate of return should I use?',
+ faq1a:"Use a realistic, conservative rate. A bank's advertised rate is not guaranteed, and past returns on funds or stocks do not predict the future. Read the result together with the ±5 point scenarios and always think of returns alongside inflation.",
+ faq2q:'Is tax (withholding) on interest included?',
+ faq2a:'By default no, the tax field is 0. Tax is withheld from deposit and fund earnings. The rate depends on the account type, term and opening date, and changes from time to time. Check the current rate with your bank or the official gazette and enter it in the tax field, and the tool turns the interest into a net rate.',
+ faq3q:'What does compounding frequency mean?',
+ faq3a:'It is how often earned interest is added to the principal. At the same annual rate, more frequent compounding earns slightly more. Example: at 12% a year, 100,000 grows to about 112,683 in one year with monthly compounding and 112,000 with annual compounding.',
+ faq4q:'What is real value?',
+ faq4a:"It is the nominal amount with inflation removed. A future amount is divided by the inflation rate once for every year, which converts it to today's purchasing power. When inflation is high the nominal figure looks big, but the real value can be much smaller.",
+ faq5q:'How does the retirement calculation work?',
+ faq5a:'Your monthly spending today is projected to your retirement age with inflation. In retirement spending keeps rising with inflation each month and your savings keep earning returns. The amount that covers these withdrawals for the years you choose is shown as the required savings. Savings, return and term follow the same fixed assumptions, while real rates change.',
+ foot:'© 2026 — All tools are free'
+};
+var TR={}; /* yüklenirken DOM'dan doldurulur */
+
+/* ---------- Dinamik metinler ---------- */
+var T={
+ tr:{
+  yearsAfter:function(n){return n+' yıl sonra nominal değer';},
+  ratio:function(p){return 'Kazanç / yatırım: %'+p;},
+  eff:function(p,s){return 'Efektif yıllık getiri: %'+p+(s?' (stopaj sonrası)':'');},
+  yr:function(n){return n+'. yıl';}, age:function(n){return n+' yaş';},
+  need:function(n,m){return m+' yıl boyunca ilk ay '+n+' çekim için';},
+  fazla:'Fazla Birikim', eksik:'Eksik Birikim', fazlaS:'Hedefini aşıyorsun 🎉',
+  eksikS:function(x){return 'Hedef için aylık birikim: '+x;},
+  ozet:function(y,ea,g,gb){return y+' yıl sonra '+ea+' yaşında emekli. İlk ay gider: '+g+' (bugünkü '+gb+')';},
+  big:'999 trilyondan büyük', tril:'trilyon', mil:'milyar', mly:'milyon',
+  errRange:function(l,a,b){return l+' için '+a+' ile '+b+' arasında bir değer gir.';},
+  errBad:function(l){return l+' geçerli bir sayı olmalı.';},
+  errAge:'Emeklilik yaşı, şu anki yaşından büyük olmalı.',
+  errTooBig:'Değerler çok büyük, sonuç hesaplanamadı.',
+  copied:'✓ Kopyalandı', copyFail:'Kopyalanamadı, metni elle seç', linkcopy:'🔗 Linki Kopyala', share:'Paylaş',
+  title:'Bileşik Faiz & Emeklilik Hesaplayıcı — Enflasyonlu | tektik.la',
+  lbl:{'f-anapara':'Başlangıç sermayesi','f-ekl':'Aylık ek yatırım','f-faiz':'Faiz oranı','f-sure':'Süre','f-enf':'Enflasyon','f-stopaj':'Stopaj','e-yas':'Şu anki yaş','e-emekyas':'Emeklilik yaşı','e-mevcut':'Mevcut birikim','e-aylik':'Aylık birikim','e-getiri':'Getiri','e-enf':'Enflasyon','e-gider':'Emeklilik gideri','e-sure':'Emeklilik süresi','e-stopaj':'Stopaj'},
+  cp:{
+   f:function(o){return 'Bileşik faiz sonucu ('+o.sure+' yıl)\nToplam birikim: '+o.top+'\nReel değer: '+o.reel+'\nToplam yatırım: '+o.inv+'\nFaiz kazancı: '+o.kaz+'\nhttps://tektik.la/hesap';},
+   e:function(o){return 'Emeklilik planı ('+o.yas+' → '+o.emek+' yaş)\nEmeklilikte birikim: '+o.top+'\nReel değer: '+o.reel+'\nGereken birikim: '+o.gerek+'\nHazırlık: %'+o.haz+'\nhttps://tektik.la/hesap';}
   }
-  return document.getElementById('f-para') ? document.getElementById('f-para').value : '₺';
-}
-function fmtE(n){
-  var p=document.getElementById('e-para')?document.getElementById('e-para').value:'₺';
-  if(n>=1e9) return (n/1e9).toFixed(2)+'M '+p;
-  if(n>=1e6) return (n/1e6).toFixed(2)+'M '+p;
-  if(n>=1e3) return (n/1e3).toFixed(1)+'B '+p;
-  return Math.round(n)+' '+p;
-}
-function fmt(n){ var p=getPara(); return Math.round(n).toLocaleString('tr-TR')+' '+p; }
-function fmtK(n){
-  var p=getPara();
-  if(n>=1e9) return (n/1e9).toFixed(2)+'M '+p;
-  if(n>=1e6) return (n/1e6).toFixed(2)+'M '+p;
-  if(n>=1e3) return (n/1e3).toFixed(1)+'B '+p;
-  return Math.round(n)+' '+p;
+ },
+ en:{
+  yearsAfter:function(n){return 'Nominal value after '+n+' years';},
+  ratio:function(p){return 'Earnings / invested: '+p+'%';},
+  eff:function(p,s){return 'Effective annual return: '+p+'%'+(s?' (after tax)':'');},
+  yr:function(n){return 'Year '+n;}, age:function(n){return 'Age '+n;},
+  need:function(n,m){return 'First-month withdrawal '+n+' for '+m+' years';},
+  fazla:'Surplus', eksik:'Shortfall', fazlaS:'You exceed your target 🎉',
+  eksikS:function(x){return 'Monthly savings needed: '+x;},
+  ozet:function(y,ea,g,gb){return 'Retire at '+ea+' in '+y+' years. First-month spending: '+g+' (today '+gb+')';},
+  big:'over 999 trillion', tril:'T', mil:'B', mly:'M',
+  errRange:function(l,a,b){return 'Enter a value for '+l+' between '+a+' and '+b+'.';},
+  errBad:function(l){return l+' must be a valid number.';},
+  errAge:'Retirement age must be greater than your current age.',
+  errTooBig:'Values are too large to calculate.',
+  copied:'✓ Copied', copyFail:'Could not copy, select the text manually', linkcopy:'🔗 Copy Link', share:'Share',
+  title:'Compound Interest & Retirement Calculator with Inflation | tektik.la',
+  lbl:{'f-anapara':'Starting amount','f-ekl':'Monthly contribution','f-faiz':'Interest rate','f-sure':'Years','f-enf':'Inflation','f-stopaj':'Tax','e-yas':'Current age','e-emekyas':'Retirement age','e-mevcut':'Current savings','e-aylik':'Monthly savings','e-getiri':'Return','e-enf':'Inflation','e-gider':'Retirement spending','e-sure':'Years in retirement','e-stopaj':'Tax'},
+  cp:{
+   f:function(o){return 'Compound interest result ('+o.sure+' years)\nTotal savings: '+o.top+'\nReal value: '+o.reel+'\nTotal invested: '+o.inv+'\nInterest earned: '+o.kaz+'\nhttps://tektik.la/hesap';},
+   e:function(o){return 'Retirement plan (age '+o.yas+' → '+o.emek+')\nSavings at retirement: '+o.top+'\nReal value: '+o.reel+'\nRequired savings: '+o.gerek+'\nReadiness: '+o.haz+'%\nhttps://tektik.la/hesap';}
+  }
+ }
+};
+
+/* ---------- Doğrulama kuralları ---------- */
+var BIG=1e12;
+var RULES={
+ f:[['f-anapara',0,BIG],['f-ekl',0,BIG],['f-faiz',0,500],['f-sure',1,60,true,true],['f-enf',0,500],['f-stopaj',0,100]],
+ e:[['e-yas',16,80,true,true],['e-emekyas',17,100,true,true],['e-mevcut',0,BIG],['e-aylik',0,BIG],['e-getiri',0,500],['e-enf',0,500],['e-gider',0,BIG],['e-sure',1,60,true,true],['e-stopaj',0,100]]
+};
+function nf(d){return new Intl.NumberFormat(lang==='en'?'en-US':'tr-TR',{maximumFractionDigits:d,minimumFractionDigits:0});}
+function numShow(n){return nf(2).format(n);}
+function readPanel(p){
+ var vals={},err=null,bad=null;
+ RULES[p].forEach(function(r){
+  var el=$(r[0]);el.classList.remove('bad');
+  if(err)return;
+  var raw=el.value,v;
+  if((el.validity&&el.validity.badInput)){err=T[lang].errBad(T[lang].lbl[r[0]]);bad=el;return;}
+  if(raw===''||raw==null){ if(r[4]){err=T[lang].errRange(T[lang].lbl[r[0]],numShow(r[1]),numShow(r[2]));bad=el;return;} v=0; }
+  else v=Number(raw);
+  if(!isFinite(v)||v<r[1]||v>r[2]||(r[3]&&Math.floor(v)!==v)){err=T[lang].errRange(T[lang].lbl[r[0]],numShow(r[1]),numShow(r[2]));bad=el;return;}
+  vals[r[0]]=v;
+ });
+ if(!err&&p==='e'&&vals['e-emekyas']<=vals['e-yas']){err=T[lang].errAge;bad=$('e-emekyas');}
+ if(bad)bad.classList.add('bad');
+ return {vals:vals,err:err};
 }
 
-// ── BİLEŞİK FAİZ ─────────────────────────────────────
+/* ---------- Saf hesap fonksiyonları ---------- */
+function netNominal(rPct,sPct){return rPct/100*(1-sPct/100);}
+function faizCalc(p){
+ var r=netNominal(p.faiz,p.stopaj);
+ var im=Math.pow(1+r/p.n,p.n/12)-1;
+ var b=p.anapara,inv=p.anapara,rows=[],y,m;
+ for(y=1;y<=p.sure;y++){
+  for(m=0;m<12;m++){b=b*(1+im)+p.ekl;}
+  inv+=p.ekl*12;
+  rows.push({yil:y,birikim:b,reel:b/Math.pow(1+p.enf/100,y),yatirim:inv,kazanc:b-inv});
+ }
+ return {rows:rows,son:rows[rows.length-1],inv:inv,efektif:Math.pow(1+r/p.n,p.n)-1};
+}
+function accumulate(mevcut,aylik,getiriPct,stopajPct,yillar,enfPct,artir,rowsOut,yas){
+ var i=netNominal(getiriPct,stopajPct)/12,b=mevcut,inv=mevcut,a=aylik,y,m;
+ for(y=1;y<=yillar;y++){
+  for(m=0;m<12;m++){b=b*(1+i)+a;inv+=a;}
+  if(rowsOut)rowsOut.push({yas:yas+y,birikim:b,reel:b/Math.pow(1+enfPct/100,y),yatirim:inv});
+  if(artir)a*=1+enfPct/100;
+ }
+ return b;
+}
+function emekCalc(p){
+ var yillar=p.emekyas-p.yas,rows=[];
+ var son=accumulate(p.mevcut,p.aylik,p.getiri,p.stopaj,yillar,p.enf,p.artir,rows,p.yas);
+ var sonReel=son/Math.pow(1+p.enf/100,yillar);
+ var i=netNominal(p.getiri,p.stopaj)/12;
+ var g=Math.pow(1+p.enf/100,1/12)-1;
+ var W0=p.gider*Math.pow(1+p.enf/100,yillar);
+ var N=p.sure*12,q=(1+g)/(1+i),sum;
+ if(Math.abs(q-1)<1e-12)sum=N;else sum=(1-Math.pow(q,N))/(1-q);
+ var gerek=W0/(1+i)*sum;
+ var fark=son-gerek;
+ var haz=gerek>0?Math.min(100,son/gerek*100):100;
+ var senI=accumulate(p.mevcut,p.aylik,p.getiri+5,p.stopaj,yillar,p.enf,p.artir),
+     senK=accumulate(p.mevcut,p.aylik,Math.max(0,p.getiri-5),p.stopaj,yillar,p.enf,p.artir);
+ var need=null;
+ if(fark<0){
+  var b0=accumulate(p.mevcut,0,p.getiri,p.stopaj,yillar,p.enf,p.artir);
+  var b1=accumulate(0,1,p.getiri,p.stopaj,yillar,p.enf,p.artir);
+  need=b1>0?Math.max(0,(gerek-b0)/b1):null;
+ }
+ return {rows:rows,son:son,sonReel:sonReel,gerek:gerek,W0:W0,fark:fark,haz:haz,yillar:yillar,senI:senI,senO:son,senK:senK,need:need};
+}
+
+/* ---------- Biçimleme ---------- */
+function sym(){return $('c-para').value;}
+function withSym(s){var p=sym();if(lang==='tr')return s+' '+p;return p==='CHF'?s+' CHF':p+s;}
+function full(n){return withSym(nf(0).format(Math.round(n)));}
+function compact(n){
+ var a=Math.abs(n),t=T[lang];
+ if(!isFinite(n))return '—';
+ if(a>=1e15)return t.big;
+ var U=[[1e12,t.tril],[1e9,t.mil],[1e6,t.mly]],k;
+ for(k=0;k<U.length;k++){
+  if(a>=U[k][0]){
+   var v=n/U[k][0];
+   if(Math.abs(Math.round(v*100)/100)>=1000&&k>0){k--;v=n/U[k][0];}
+   var s=nf(2).format(v);
+   return withSym(lang==='tr'?s+' '+U[k][1]:s+U[k][1]);
+  }
+ }
+ return full(n);
+}
+function pct(x){return nf(1).format(x);}
+function set(id,txt,full_){var el=$(id);el.textContent=txt;if(full_!==undefined)el.title=full_;}
+
+/* ---------- Arayüz: faiz ---------- */
+var last={f:null,e:null};
+function showErr(p,msg){
+ var e=$(p+'-err'),o=$(p+'-out');
+ if(msg){e.textContent=msg;e.classList.add('show');o.style.display='none';}
+ else{e.classList.remove('show');e.textContent='';o.style.display='';}
+}
 function calcFaiz(){
-  var para = getPara();
-  var pl = document.getElementById('f-para-label'); if(pl) pl.textContent='('+para+')';
-  var pl2 = document.getElementById('f-para-label2'); if(pl2) pl2.textContent='('+para+')';
-  var anapara = parseFloat(document.getElementById('f-anapara').value)||0;
-  var ekl     = parseFloat(document.getElementById('f-ekl').value)||0;
-  var faiz    = parseFloat(document.getElementById('f-faiz').value)||0;
-  var sure    = parseInt(document.getElementById('f-sure').value)||0;
-  var enf     = parseFloat(document.getElementById('f-enflasyon').value)||0;
-  var n       = parseInt(document.getElementById('f-bilesim').value)||12;
-
-  if(!sure) return;
-
-  var r = faiz/100/n;
-  var rows = [];
-  var birikim = anapara;
-  var topYatirim = anapara;
-
-  for(var y=1; y<=sure; y++){
-    for(var m=0; m<12; m++){
-      birikim = birikim*(1+r) + ekl;
-    }
-    topYatirim += ekl*12;
-    var reel = birikim / Math.pow(1+enf/100, y);
-    rows.push({yil:y, birikim:birikim, reel:reel, kazanc:birikim-topYatirim});
-  }
-
-  var son = rows[rows.length-1];
-  document.getElementById('f-toplam').textContent = fmtK(son.birikim);
-  document.getElementById('f-toplam-sub').textContent = sure+' yıl sonra nominal değer';
-  document.getElementById('f-reel').textContent = fmtK(son.reel);
-  document.getElementById('f-yatirim').textContent = fmtK(topYatirim);
-  document.getElementById('f-kazanc').textContent = fmtK(son.kazanc);
-  document.getElementById('f-kazanc-sub').textContent = 'Toplam yatırımın %'+Math.round(son.kazanc/topYatirim*100)+'i kadar kazanç';
-
-  document.getElementById('faiz-sonuc').style.display='grid';
-  document.getElementById('faiz-tablo').style.display='block';
-
-  var tbody = document.getElementById('faiz-tablo-body');
-  tbody.innerHTML = rows.map(function(r){
-    return '<tr><td>'+r.yil+'. Yıl</td><td>'+fmtK(r.birikim)+'</td><td>'+fmtK(r.reel)+'</td><td style="color:var(--green)">'+fmtK(r.kazanc)+'</td></tr>';
-  }).join('');
+ var r=readPanel('f');
+ if(r.err){showErr('f',r.err);last.f=null;return null;}
+ var v=r.vals,t=T[lang];
+ var res=faizCalc({anapara:v['f-anapara'],ekl:v['f-ekl'],faiz:v['f-faiz'],sure:v['f-sure'],enf:v['f-enf'],stopaj:v['f-stopaj'],n:parseInt($('f-bilesim').value,10)||12});
+ if(!isFinite(res.son.birikim)||res.son.birikim>=1e15*1000){showErr('f',t.errTooBig);last.f=null;return null;}
+ showErr('f','');
+ var s=res.son;
+ set('f-toplam',compact(s.birikim),full(s.birikim));
+ set('f-toplam-sub',t.yearsAfter(v['f-sure']));
+ set('f-reel',compact(s.reel),full(s.reel));
+ set('f-yatirim',compact(res.inv),full(res.inv));
+ set('f-kazanc',compact(s.kazanc),full(s.kazanc));
+ set('f-kazanc-sub',res.inv>0?t.ratio(pct(s.kazanc/res.inv*100)):'—');
+ set('f-eff',t.eff(pct(res.efektif*100),v['f-stopaj']>0));
+ $('f-body').innerHTML=res.rows.map(function(x){return '<tr><td>'+t.yr(x.yil)+'</td><td>'+full(x.birikim)+'</td><td>'+full(x.reel)+'</td><td style="color:var(--green)">'+full(x.kazanc)+'</td></tr>';}).join('');
+ last.f={sure:v['f-sure'],top:full(s.birikim),reel:full(s.reel),inv:full(res.inv),kaz:full(s.kazanc)};
+ return res;
 }
-
-// ── EMEKLİLİK ────────────────────────────────────────
 function calcEmek(){
-  var ep = document.getElementById('e-para') ? document.getElementById('e-para').value : '₺';
-  var el1=document.getElementById('e-para-label'); if(el1) el1.textContent='('+ep+')';
-  var el2=document.getElementById('e-para-label2'); if(el2) el2.textContent='('+ep+')';
-  var el3=document.getElementById('e-para-label3'); if(el3) el3.textContent='('+ep+')';
-  var yas      = parseInt(document.getElementById('e-yas').value)||30;
-  var emekYas  = parseInt(document.getElementById('e-emek-yas').value)||60;
-  var mevcut   = parseFloat(document.getElementById('e-mevcut').value)||0;
-  var aylik    = parseFloat(document.getElementById('e-aylik').value)||0;
-  var getiri   = parseFloat(document.getElementById('e-getiri').value)||0;
-  var enf      = parseFloat(document.getElementById('e-enflasyon').value)||0;
-  var gider    = parseFloat(document.getElementById('e-gider').value)||0;
-  var emekSure = parseInt(document.getElementById('e-emek-sure').value)||25;
-
-  var yillar = emekYas - yas;
-  if(yillar <= 0) return;
-
-  var rGetiri = (getiri - enf)/100;
-  var r = getiri/100/12;
-  var rows = [];
-
-  // Birikim hesapla
-  var birikim = mevcut;
-  for(var y=0; y<yillar; y++){
-    for(var m=0; m<12; m++){
-      birikim = birikim*(1+r) + aylik;
-    }
-    var reel = birikim / Math.pow(1+enf/100, y+1);
-    rows.push({yas:yas+y+1, birikim:birikim, reel:reel});
-  }
-
-  var sonBirikim = rows[rows.length-1].birikim;
-  var sonReel = rows[rows.length-1].reel;
-
-  // Emeklilikte gereken birikim (bugünkü giderin gelecekteki değeri)
-  var gelecekGider = gider * Math.pow(1+enf/100, yillar);
-  var aylikCekim = gelecekGider;
-  var emekR = getiri/100/12;
-  var gerekBirikim;
-  if(emekR > 0){
-    gerekBirikim = aylikCekim * (1 - Math.pow(1+emekR, -emekSure*12)) / emekR;
-  } else {
-    gerekBirikim = aylikCekim * emekSure * 12;
-  }
-
-  var hazirlik = Math.min(100, (sonBirikim/gerekBirikim)*100);
-  var fark = sonBirikim - gerekBirikim;
-
-  // Senaryo
-  function calcSen(extraGetiri){
-    var rS = (getiri+extraGetiri)/100/12;
-    var b = mevcut;
-    for(var y=0; y<yillar; y++) for(var m=0; m<12; m++) b = b*(1+rS)+aylik;
-    return b;
-  }
-
-  document.getElementById('e-toplam').textContent = fmtE(sonBirikim);
-  document.getElementById('e-reel').textContent = fmtE(sonReel);
-  document.getElementById('e-gereken').textContent = fmtE(gerekBirikim);
-  document.getElementById('e-gereken-sub').textContent = emekSure+' yıl '+fmt(aylikCekim)+'/ay için';
-
-  document.getElementById('e-fark').textContent = fmtE(Math.abs(fark));
-  document.getElementById('e-fark').className = 'result-val '+(fark>=0?'green':'red');
-  document.getElementById('e-fark-label').textContent = fark>=0?'Fazla Birikim':'Eksik Birikim';
-  document.getElementById('e-fark-sub').textContent = fark>=0?'Hedefinizi aşıyorsunuz 🎉':'Aylık birikimi artırın';
-
-  document.getElementById('e-hazirlik-pct').textContent = '%'+Math.round(hazirlik);
-  document.getElementById('e-progress').style.width = hazirlik+'%';
-  document.getElementById('e-progress').style.background = hazirlik>=80?'var(--green)':hazirlik>=50?'var(--orange)':'var(--red)';
-  document.getElementById('e-hazirlik-text').textContent = yillar+' yıl sonra '+emekYas+' yaşında emeklilik · Aylık gider: '+fmtE(aylikCekim)+' (enflasyonlu)';
-
-  document.getElementById('e-sen-iyi').textContent = fmtE(calcSen(5));
-  document.getElementById('e-sen-orta').textContent = fmtE(sonBirikim);
-  document.getElementById('e-sen-kotu').textContent = fmtE(calcSen(-5));
-
-  // Tablo
-  var tbody = document.getElementById('emek-tablo-body');
-  tbody.innerHTML = rows.map(function(r,i){
-    var aylikC = i===rows.length-1 ? fmt(aylikCekim) : '—';
-    return '<tr><td>'+r.yas+' yaş</td><td>'+fmtE(r.birikim)+'</td><td>'+fmtE(r.reel)+'</td><td style="color:var(--text2)">'+aylikC+'</td></tr>';
-  }).join('');
-
-  document.getElementById('emek-sonuc').style.display='block';
+ var r=readPanel('e');
+ if(r.err){showErr('e',r.err);last.e=null;return null;}
+ var v=r.vals,t=T[lang];
+ var res=emekCalc({yas:v['e-yas'],emekyas:v['e-emekyas'],mevcut:v['e-mevcut'],aylik:v['e-aylik'],artir:$('e-artir').checked,getiri:v['e-getiri'],enf:v['e-enf'],gider:v['e-gider'],sure:v['e-sure'],stopaj:v['e-stopaj']});
+ if(!isFinite(res.son)||!isFinite(res.gerek)||res.son>=1e18||res.gerek>=1e18){showErr('e',t.errTooBig);last.e=null;return null;}
+ showErr('e','');
+ set('e-toplam',compact(res.son),full(res.son));
+ set('e-reel',compact(res.sonReel),full(res.sonReel));
+ set('e-gerek',compact(res.gerek),full(res.gerek));
+ set('e-gerek-sub',t.need(compact(res.W0),v['e-sure']));
+ var ok=res.fark>=0;
+ set('e-fark-l',ok?t.fazla:t.eksik);
+ set('e-fark',compact(Math.abs(res.fark)),full(Math.abs(res.fark)));
+ $('e-fark').className='result-val '+(ok?'green':'red');
+ set('e-fark-sub',ok?t.fazlaS:(res.need!=null?t.eksikS(compact(res.need)):'—'));
+ var hz=Math.round(res.haz);
+ set('e-pct','%'+hz);
+ var pb=$('e-prog');pb.style.width=res.haz+'%';pb.style.background=res.haz>=80?'var(--green)':res.haz>=50?'var(--orange)':'var(--red)';
+ set('e-ozet',t.ozet(res.yillar,v['e-emekyas'],compact(res.W0),compact(v['e-gider'])));
+ set('e-sen-iyi',compact(res.senI));set('e-sen-orta',compact(res.senO));set('e-sen-kotu',compact(res.senK));
+ $('e-body').innerHTML=res.rows.map(function(x){return '<tr><td>'+t.age(x.yas)+'</td><td>'+full(x.birikim)+'</td><td>'+full(x.reel)+'</td><td>'+full(x.yatirim)+'</td></tr>';}).join('');
+ last.e={yas:v['e-yas'],emek:v['e-emekyas'],top:full(res.son),reel:full(res.sonReel),gerek:full(res.gerek),haz:hz};
+ return res;
+}
+function calcAll(){
+ var p=sym();
+ var us=document.querySelectorAll('.cur-u');for(var i=0;i<us.length;i++)us[i].textContent='('+p+')';
+ calcFaiz();calcEmek();
 }
 
-// İlk hesaplama
-calcFaiz();
-calcEmek();
-</script>
+/* ---------- Dil, tema, sekme ---------- */
+function applyLang(l){
+ lang=l;lsSet('tektik-lang',l);
+ document.documentElement.lang=l;
+ var els=document.querySelectorAll('[data-i]');
+ for(var i=0;i<els.length;i++){
+  var k=els[i].getAttribute('data-i');
+  if(l==='en'&&EN[k]!==undefined)els[i].innerHTML=EN[k];
+  else if(TR[k]!==undefined)els[i].innerHTML=TR[k];
+ }
+ $('btn-tr').classList.toggle('active',l==='tr');
+ $('btn-en').classList.toggle('active',l==='en');
+ document.title=T[l].title;
+ var sl=$('share-label');if(sl)sl.textContent=T[l].share;
+ var cl=$('btn-copylink');if(cl)cl.textContent=T[l].linkcopy;
+ calcAll();
+}
+function switchTab(t){
+ tab=t;
+ $('tab-faiz').classList.toggle('active',t==='faiz');
+ $('tab-emek').classList.toggle('active',t==='emek');
+ $('panel-faiz').classList.toggle('active',t==='faiz');
+ $('panel-emek').classList.toggle('active',t==='emek');
+}
+function copyText(txt,btn,orig){
+ function ok(){btn.textContent=T[lang].copied;setTimeout(function(){btn.textContent=orig();},2000);}
+ function fail(){
+  var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+  var done=false;try{done=document.execCommand('copy');}catch(e){}
+  document.body.removeChild(ta);
+  if(done)ok();else{btn.textContent=T[lang].copyFail;setTimeout(function(){btn.textContent=orig();},2500);}
+ }
+ try{
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok,fail);return;}
+ }catch(e){}
+ fail();
+}
+function resetPanel(p){
+ var ids=RULES[p].map(function(r){return r[0];});
+ ids.forEach(function(id){var el=$(id);el.value=el.defaultValue;el.classList.remove('bad');});
+ if(p==='f')$('f-bilesim').value='12';else $('e-artir').checked=false;
+ if(p==='f')calcFaiz();else calcEmek();
+}
 
-<script>
-(function(){
-  var _lang = localStorage.getItem('tektik-lang') || 'tr';
-  var _tr_h1 = null, _tr_sub = null;
+/* ---------- Başlat ---------- */
+var tr0=document.querySelectorAll('[data-i]');
+for(var q=0;q<tr0.length;q++){TR[tr0[q].getAttribute('data-i')]=tr0[q].innerHTML;}
+/* h1 ve metinlerin TR kopyası: tx.tr buradan */
+$('btn-tr').addEventListener('click',function(){applyLang('tr');});
+$('btn-en').addEventListener('click',function(){applyLang('en');});
+$('btn-theme').addEventListener('click',function(){
+ var t=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+ document.documentElement.setAttribute('data-theme',t);lsSet('tektik-theme',t);
+});
+$('tab-faiz').addEventListener('click',function(){switchTab('faiz');});
+$('tab-emek').addEventListener('click',function(){switchTab('emek');});
+$('c-para').addEventListener('change',calcAll);
+['f-anapara','f-ekl','f-faiz','f-sure','f-enf','f-stopaj','f-bilesim'].forEach(function(id){
+ $(id).addEventListener('input',calcFaiz);$(id).addEventListener('change',calcFaiz);
+});
+['e-yas','e-emekyas','e-mevcut','e-aylik','e-getiri','e-enf','e-gider','e-sure','e-stopaj','e-artir'].forEach(function(id){
+ $(id).addEventListener('input',calcEmek);$(id).addEventListener('change',calcEmek);
+});
+$('f-copy').addEventListener('click',function(){var r=calcFaiz();if(r&&last.f)copyText(T[lang].cp.f(last.f),this,function(){return EN.copy&&lang==='en'?EN.copy:TR.copy;});});
+$('e-copy').addEventListener('click',function(){var r=calcEmek();if(r&&last.e)copyText(T[lang].cp.e(last.e),this,function(){return EN.copy&&lang==='en'?EN.copy:TR.copy;});});
+$('f-reset').addEventListener('click',function(){resetPanel('f');});
+$('e-reset').addEventListener('click',function(){resetPanel('e');});
+var cl0=$('btn-copylink');
+if(cl0)cl0.addEventListener('click',function(){copyText('https://tektik.la/hesap',this,function(){return T[lang].linkcopy;});});
+applyLang(lang);
 
-  var _en = {
-    h1: 'compound interest &<br><em>retirement</em> calculator',
-    sub: '',
-    title: document.title,
-    meta: (document.querySelector('meta[name="description"]')||{}).content||'',
-  };
-
-  function _applyLang(lang) {
-    _lang = lang;
-    localStorage.setItem('tektik-lang', lang);
-    var h1 = document.getElementById('hero-h1');
-    var sub = document.getElementById('hero-sub');
-    if (lang === 'en') {
-      if (h1 && _en.h1) h1.innerHTML = _en.h1;
-      if (sub && _en.sub) sub.textContent = _en.sub;
-    } else {
-      if (h1 && _tr_h1) h1.innerHTML = _tr_h1;
-      if (sub && _tr_sub) sub.textContent = _tr_sub;
-    }
-    var btnTr = document.getElementById('btn-tr');
-    var btnEn = document.getElementById('btn-en');
-    if (btnTr) btnTr.classList.toggle('active', lang==='tr');
-    if (btnEn) btnEn.classList.toggle('active', lang==='en');
-  }
-
-  window.setLang = _applyLang;
-
-  document.addEventListener('DOMContentLoaded', function(){
-    var h1 = document.getElementById('hero-h1');
-    var sub = document.getElementById('hero-sub');
-    if (h1) _tr_h1 = h1.innerHTML;
-    if (sub) _tr_sub = sub.textContent;
-    _applyLang(_lang);
-  });
+window.__h={faizCalc:faizCalc,emekCalc:emekCalc,compact:compact,full:full,calcFaiz:calcFaiz,calcEmek:calcEmek,applyLang:applyLang,switchTab:switchTab,accumulate:accumulate,netNominal:netNominal};
 })();
-</script>
 
-<script>
-(function(){
-  var _trLabels = [("Mevcut Birikim", "Current Savings"), ("Aylık Katkı", "Monthly Contribution"), ("Yıllık Getiri Oranı", "Annual Return Rate"), ("Yatırım Süresi", "Investment Period"), ("Enflasyon Oranı", "Inflation Rate"), ("Hesapla", "Calculate"), ("Sıfırla", "Reset"), ("Toplam Birikim", "Total Savings"), ("Reel Değer", "Real Value (Inflation Adjusted)"), ("Toplam Katkı", "Total Contribution"), ("Toplam Faiz Getirisi", "Total Interest Earned")];
-  var _trPhs = [];
-
-  function _applyDomLang(lang) {
-    if (lang === 'en') {
-      // Text node'larını çevir
-      _trLabels.forEach(function(pair) {
-        document.querySelectorAll('button, label, span, div, p, h2, h3, td, th, option').forEach(function(el) {
-          if (el.children.length === 0 && el.textContent.trim() === pair[0]) {
-            el.textContent = pair[1];
-          }
-        });
-      });
-      // Placeholder'ları çevir
-      _trPhs.forEach(function(pair) {
-        document.querySelectorAll('input, textarea').forEach(function(el) {
-          if (el.placeholder && el.placeholder.indexOf(pair[0]) !== -1) {
-            el.placeholder = el.placeholder.replace(pair[0], pair[1]);
-          }
-        });
-      });
-    }
-  }
-
-  var _origSetLang = window.setLang;
-  window.setLang = function(lang) {
-    if (_origSetLang) _origSetLang(lang);
-    _applyDomLang(lang);
-  };
-
-  document.addEventListener('DOMContentLoaded', function() {
-    var lang = localStorage.getItem('tektik-lang') || 'tr';
-    if (lang === 'en') _applyDomLang('en');
-  });
-})();
 </script>
 </body>
 </html>
