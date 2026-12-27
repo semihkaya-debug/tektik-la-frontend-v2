@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>UUID Oluşturucu — UUID v4, ULID, NanoID | tektik.la</title>
+<title>UUID Oluşturucu — UUID v4, v7, ULID, NanoID | tektik.la</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="alternate icon" href="/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -34,7 +34,7 @@
   .card-label { font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); letter-spacing:2px; text-transform:uppercase; margin-bottom:16px; }
   .controls-row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:20px; }
   .field-label { font-family:'Space Mono',monospace; font-size:10px; color:var(--text2); letter-spacing:1px; text-transform:uppercase; margin-bottom:6px; }
-  .type-btns { display:flex; gap:6px; }
+  .type-btns { display:flex; gap:6px; flex-wrap:wrap; }
   .type-btn { background:var(--bg3); border:1px solid var(--border); color:var(--text2); padding:8px 16px; border-radius:6px; cursor:pointer; font-family:'Space Mono',monospace; font-size:11px; transition:all 0.2s; }
   .type-btn.active { border-color:var(--accent); color:var(--accent); background:rgba(200,245,48,0.07); }
   .count-row { display:flex; align-items:center; gap:10px; }
@@ -58,6 +58,12 @@
   .btn-ghost { background:transparent; color:var(--text2); border:1px solid var(--border); padding:10px 20px; border-radius:8px; font-family:'Space Mono',monospace; font-size:12px; cursor:pointer; transition:all 0.2s; flex:1; }
   .btn-ghost:hover { border-color:var(--accent); color:var(--accent); }
 
+  .count-input { width:72px; height:32px; background:var(--input-bg); border:1px solid var(--border); color:var(--text); font-family:'Space Mono',monospace; font-size:14px; font-weight:700; text-align:center; border-radius:6px; -moz-appearance:textfield; }
+  .count-input::-webkit-outer-spin-button,.count-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .count-input:focus,.toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .toggle{cursor:pointer}
+  .uuid-copy{min-height:32px}
+  @media(max-width:600px){ header .header-inner{padding:12px 20px} .content{width:100%} .card{padding:20px} .uuid-row{padding:10px 12px} .uuid-text{font-size:12px;min-width:0} .copy-row{flex-direction:column} .share-bar{padding:20px} footer{flex-wrap:wrap;gap:10px;padding:24px 20px} .seo-section{padding:32px 20px 48px} .main{min-width:0} }
   /* SHARE BAR */
 
   .share-bar { border-top:1px solid var(--border); padding:20px 40px; display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; }
@@ -81,19 +87,19 @@
   .seo-faq-a{font-size:13px;color:var(--text2);line-height:1.7}
     .header-inner { max-width: 860px; margin: 0 auto; width: 100%; padding: 16px 40px; display: flex; align-items: center; justify-content: space-between; }
 </style>
-  <meta name="description" content="UUID v4, UUID v1, ULID, NanoID ve Short ID üret. Toplu üretim, büyük/küçük harf seçeneği. Ücretsiz.">
+  <meta name="description" content="UUID v4, UUID v7, UUID v1, ULID, NanoID ve Short ID üret. Toplu üretim, büyük/küçük harf seçeneği. Ücretsiz.">
   <meta name="keywords" content="benzersiz id oluşturucu, toplu uuid v4 üretme, yazılımcı benzersiz kod, rastgele veri kimliği">
 <meta name="robots" content="index, follow">
   <meta name="author" content="tektik.la">
-  <meta property="og:title" content="UUID Oluşturucu — UUID v4, ULID, NanoID | tektik.la">
-  <meta property="og:description" content="UUID v4, UUID v1, ULID, NanoID ve Short ID üret. Toplu üretim, büyük/küçük harf seçeneği. Ücretsiz.">
+  <meta property="og:title" content="UUID Oluşturucu — UUID v4, v7, ULID, NanoID | tektik.la">
+  <meta property="og:description" content="UUID v4, UUID v7, UUID v1, ULID, NanoID ve Short ID üret. Toplu üretim, büyük/küçük harf seçeneği. Ücretsiz.">
   <meta property="og:url" content="https://tektik.la/uuid">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="tektik.la">
   <meta property="og:image" content="https://tektik.la/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="UUID Oluşturucu — tektik.la">
-  <meta name="twitter:description" content="UUID v4, UUID v1, ULID, NanoID ve Short ID üret. Toplu üretim destekli. Ücretsiz.">
+  <meta name="twitter:description" content="UUID v4, UUID v7, UUID v1, ULID, NanoID ve Short ID üret. Toplu üretim destekli. Ücretsiz.">
   <meta name="twitter:image" content="https://tektik.la/og-image.png">
   <link rel="canonical" href="https://tektik.la/uuid">
 <script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script","wb02k6uw73");</script>
@@ -113,7 +119,7 @@
   <div class="hero">
     <div class="hero-tag" id="hero-tag">uuid oluşturucu</div>
     <h1 id="hero-h1">benzersiz<br><em>UUID</em> üret</h1>
-    <p class="hero-sub" id="hero-sub">v4 UUID, ULID ve kısa ID. Toplu üretim destekli.</p>
+    <p class="hero-sub" id="hero-sub">UUID v4, v7, v1, ULID, NanoID ve kısa ID. Toplu üretim destekli.</p>
   </div>
   <div class="main">
     <div class="card">
@@ -122,33 +128,35 @@
         <div class="field-label" id="lbl-type">Format</div>
         <div class="type-btns">
           <button class="type-btn active" id="type-uuid4" onclick="setType('uuid4')">UUID v4</button>
+          <button class="type-btn" id="type-uuid7" onclick="setType('uuid7')">UUID v7</button>
           <button class="type-btn" id="type-uuid1" onclick="setType('uuid1')">UUID v1</button>
           <button class="type-btn" id="type-ulid" onclick="setType('ulid')">ULID</button>
           <button class="type-btn" id="type-nanoid" onclick="setType('nanoid')">NanoID</button>
           <button class="type-btn" id="type-short" onclick="setType('short')">Short ID</button>
         </div>
+        <div id="type-hint" style="font-family:'Space Mono',monospace;font-size:11px;color:var(--text2);margin-top:8px;line-height:1.5"></div>
       </div>
       <div style="display:flex;gap:24px;align-items:center;margin-bottom:16px;flex-wrap:wrap">
         <div>
           <div class="field-label" id="lbl-count">Adet</div>
           <div class="count-row">
-            <button class="count-btn" onclick="changeCount(-1)">−</button>
-            <span class="count-display" id="count-disp">1</span>
-            <button class="count-btn" onclick="changeCount(1)">+</button>
+            <button class="count-btn" type="button" aria-label="-" onclick="changeCount(-1)">−</button>
+            <input type="number" id="count-input" class="count-input" min="1" max="500" value="1" inputmode="numeric" aria-label="Count">
+            <button class="count-btn" type="button" aria-label="+" onclick="changeCount(1)">+</button>
           </div>
         </div>
-        <div>
-          <div class="field-label" id="lbl-case-label">Format</div>
+        <div id="grp-case">
+          <div class="field-label" id="lbl-case-label">Harf</div>
           <div class="toggle-row">
-            <div class="toggle on" id="toggle-upper" onclick="toggleUpper()"></div>
+            <div class="toggle" id="toggle-upper" onclick="toggleUpper()"></div>
             <span class="toggle-label" id="lbl-upper">Büyük harf</span>
           </div>
         </div>
-        <div>
-          <div class="field-label" id="lbl-braces-label">Süslü Parantez</div>
+        <div id="grp-braces">
+          <div class="field-label" id="lbl-braces-label">Süslü parantez</div>
           <div class="toggle-row">
             <div class="toggle" id="toggle-braces" onclick="toggleBraces()"></div>
-            <span class="toggle-label">{}</span>
+            <span class="toggle-label" id="lbl-braces">{ }</span>
           </div>
         </div>
       </div>
@@ -170,20 +178,20 @@
 <div style="max-width:860px;margin:0 auto;padding:0 40px 40px;border-top:none">
   <a href="/blog/uuid-nedir-ve-nerelerde-kullanilir" style="display:inline-flex;align-items:center;gap:8px;font-family:'Space Mono',monospace;font-size:12px;color:var(--text2);text-decoration:none;border:1px solid var(--border);border-radius:8px;padding:10px 16px;transition:all 0.2s" onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text2)'">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-    UUID Nedir ve Nerelerde Kullanılır?
+    <span id="blog-text">UUID Nedir ve Nerelerde Kullanılır?</span>
   </a>
 </div>
 <div class="seo-section">
-<h2 class="seo-h2">Benzersiz Kimlikler (UUID v4) Oluşturun</h2>
-<p class="seo-desc">Yazılım projelerinde benzersiz veri kimlikleri oluşturmak artık saniyeler sürüyor. v4 standartlarında, çakışma riski olmayan benzersiz kodları tek tıkla kopyalayabilirsin. Veritabanı ve API testlerinde en büyük yardımcın.</p>
+<h2 class="seo-h2" id="seo-h2">Benzersiz Kimlikler (UUID) Oluşturun</h2>
+<p class="seo-desc" id="seo-desc">Yazılım projelerinde benzersiz veri kimlikleri oluşturmak artık saniyeler sürüyor. UUID v4, v7, v1, ULID ve NanoID formatlarında, çakışma riski olmayan kodları tek tıkla kopyalayabilirsin. Veritabanı ve API testlerinde en büyük yardımcın olacak. Kayıt gerekmez, ücretsiz.</p>
 </div>
 <div class="share-bar">
-    <span class="share-label">Paylaş</span>
+    <span class="share-label" id="share-label">Paylaş</span>
     <a class="share-btn x" href="https://twitter.com/intent/tweet?text=UUID oluşturucu — tektik.la%0A%0Ahttps%3A%2F%2Ftektik.la%2Fuuid&via=tektik_la" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.742l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg> Twitter</a>
     <a class="share-btn wa" href="https://wa.me/?text=UUID oluşturucu — tektik.la%0Ahttps%3A%2F%2Ftektik.la%2Fuuid" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> WhatsApp</a>
     <a class="share-btn tg" href="https://t.me/share/url?url=https://tektik.la/uuid&text=UUID oluşturucu — tektik.la" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg> Telegram</a>
     <a class="share-btn rd" href="https://www.reddit.com/submit?url=https%3A//tektik.la/uuid&title=UUID%20Olu%C5%9Fturucu%20%E2%80%94%20tektik.la%20%C3%BCcretsiz%20online%20ara%C3%A7" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.701zM9.25 12C8.561 12 8 12.562 8 13.25c0 .687.561 1.248 1.25 1.248.687 0 1.248-.561 1.248-1.249 0-.688-.561-1.249-1.249-1.249zm5.5 0c-.687 0-1.248.561-1.248 1.25 0 .687.561 1.248 1.249 1.248.688 0 1.249-.561 1.249-1.249 0-.687-.562-1.249-1.25-1.249zm-5.466 3.99a.327.327 0 0 0-.231.094.33.33 0 0 0 0 .463c.842.842 2.484.913 2.961.913.477 0 2.105-.056 2.961-.913a.361.361 0 0 0 .029-.463.33.33 0 0 0-.464 0c-.547.533-1.684.73-2.512.73-.828 0-1.979-.196-2.512-.73a.326.326 0 0 0-.232-.095z"/></svg> Reddit</a>
-    <button class="share-btn cp" onclick="navigator.clipboard.writeText('https://tektik.la/uuid').then(()=>{this.textContent='✓ Kopyalandı!';setTimeout(()=>this.textContent='🔗 Linki Kopyala',2000)})">🔗 Linki Kopyala</button>
+    <button class="share-btn cp" id="btn-copylink" onclick="copyLink(this)">🔗 Linki Kopyala</button>
   </div>
     <footer>
     <p>tektik.la</p>
@@ -191,128 +199,202 @@
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
       info@tektik.la
     </a>
-    <p>© 2025 — Tüm araçlar ücretsiz</p>
+    <p id="footer-text">© 2026 — Tüm araçlar ücretsiz</p>
   </footer>
 </div>
 <script>
-let theme=localStorage.getItem('tektik-theme')||'dark';
-const lang = 'tr';
-let idType='uuid4', count=1, upperCase=true, braces=false;
-document.documentElement.setAttribute('data-theme',theme);
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
 
-const tx={
-  tr:{ heroTag:'uuid oluşturucu', heroH1:'benzersiz<br><em>UUID</em> üret', heroSub:'v4 UUID, ULID ve kısa ID. Toplu üretim destekli.', lblSettings:'Ayarlar', lblType:'Format', lblCount:'Adet', lblCaseLabel:'Format', lblUpper:'Büyük harf', lblBracesLabel:'Süslü Parantez', genBtn:'⚡ Oluştur', lblResult:'Sonuç', copyAllBtn:'Tümünü Kopyala', regenBtn:'↻ Yeniden Üret', copyBtn:'Kopyala', copied:'✓', footerText:'© 2025 — Tüm araçlar ücretsiz' },
-  en:{ heroTag:'uuid generator', heroH1:'generate<br><em>unique IDs</em>', heroSub:'UUID v4, ULID and short IDs. Bulk generation supported.', lblSettings:'Settings', lblType:'Format', lblCount:'Count', lblCaseLabel:'Case', lblUpper:'Uppercase', lblBracesLabel:'Curly Braces', genBtn:'⚡ Generate', lblResult:'Result', copyAllBtn:'Copy All', regenBtn:'↻ Regenerate', copyBtn:'Copy', copied:'✓', footerText:'© 2025 — All tools free' }
+var theme = lsGet('tektik-theme') === 'light' ? 'light' : 'dark';
+var lang = lsGet('tektik-lang') === 'en' ? 'en' : 'tr';
+var idType = 'uuid4', count = 1, upperCase = false, braces = false, ids = [];
+var MAXC = 500;
+document.documentElement.setAttribute('data-theme', theme);
+window.toggleTheme = function(){ theme = theme==='dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', theme); lsSet('tektik-theme', theme); };
+
+var tx = {
+  tr:{ heroTag:'uuid oluşturucu', heroH1:'benzersiz<br><em>UUID</em> üret', heroSub:'UUID v4, v7, v1, ULID, NanoID ve kısa ID. Toplu üretim destekli.',
+    lblSettings:'Ayarlar', lblType:'Format', lblCount:'Adet', lblCase:'Harf', lblUpper:'Büyük harf', lblBraces:'Süslü parantez', genBtn:'⚡ Oluştur',
+    lblResult:'Sonuç', copyAll:'Tümünü Kopyala', regen:'↻ Yeniden Üret', copy:'Kopyala', copied:'✓', copyFail:'Kopyalanamadı', allCopied:'✓ Kopyalandı',
+    hint:{ uuid4:'Tamamen rastgele. En yaygın kullanılan kimlik türü.', uuid7:'Zamana göre sıralanabilir (2024 standardı). Veritabanı anahtarları için uygun.', uuid1:'Zaman damgalı eski tür. Sıralama için v7 daha uygun.', ulid:'26 karakter, zamana göre sıralanabilir, URL’de rahat kullanılır.', nanoid:'21 karakter, kısa ve URL dostu, rastgele.', short:'8 karakter, okunması kolay. Az sayıda kayıt için uygundur.' },
+    blog:'UUID Nedir ve Nerelerde Kullanılır?', share:'Paylaş', copylink:'🔗 Linki Kopyala', linkcopied:'✓ Kopyalandı!',
+    h2:'Benzersiz Kimlikler (UUID) Oluşturun',
+    desc:'Yazılım projelerinde benzersiz veri kimlikleri oluşturmak artık saniyeler sürüyor. UUID v4, v7, v1, ULID ve NanoID formatlarında, çakışma riski olmayan kodları tek tıkla kopyalayabilirsin. Veritabanı ve API testlerinde en büyük yardımcın olacak. Kayıt gerekmez, ücretsiz.',
+    footer:'© 2026 — Tüm araçlar ücretsiz' },
+  en:{ heroTag:'uuid generator', heroH1:'generate<br><em>unique IDs</em>', heroSub:'UUID v4, v7, v1, ULID, NanoID and short IDs. Bulk generation supported.',
+    lblSettings:'Settings', lblType:'Format', lblCount:'Count', lblCase:'Case', lblUpper:'Uppercase', lblBraces:'Curly braces', genBtn:'⚡ Generate',
+    lblResult:'Result', copyAll:'Copy all', regen:'↻ Regenerate', copy:'Copy', copied:'✓', copyFail:'Copy failed', allCopied:'✓ Copied',
+    hint:{ uuid4:'Fully random. The most widely used ID type.', uuid7:'Sortable by time (2024 standard). Great for database keys.', uuid1:'Older timestamp-based type. v7 is better for sorting.', ulid:'26 characters, sortable by time, URL friendly.', nanoid:'21 characters, short, URL friendly and random.', short:'8 characters, easy to read. Fine for a small number of records.' },
+    blog:'What is a UUID and where is it used?', share:'Share', copylink:'🔗 Copy link', linkcopied:'✓ Copied!',
+    h2:'Generate Unique IDs (UUID)',
+    desc:'Create unique identifiers in seconds. Generate UUID v4, v7, v1, ULID and NanoID values with no collision risk and copy them in one click. Handy for database and API testing. Free, no sign-up.',
+    footer:'© 2026 — All tools are free' }
 };
 
-function toggleTheme(){ theme=theme==='dark'?'light':'dark'; document.documentElement.setAttribute('data-theme',theme); localStorage.setItem('tektik-theme',theme); }
-function setType(t){ idType=t; ['uuid4','uuid1','ulid','nanoid','short'].forEach(k=>document.getElementById('type-'+k).classList.toggle('active',k===t)); generate(); }
-function changeCount(d){ count=Math.max(1,Math.min(20,count+d)); document.getElementById('count-disp').textContent=count; generate(); }
-function toggleUpper(){ upperCase=!upperCase; document.getElementById('toggle-upper').classList.toggle('on',upperCase); generate(); }
-function toggleBraces(){ braces=!braces; document.getElementById('toggle-braces').classList.toggle('on',braces); generate(); }
+/* ── Üreticiler ─────────────────────────────────────── */
+function rnd(n){ return crypto.getRandomValues(new Uint8Array(n)); }
+function hex(b){ var s = ''; for (var i = 0; i < b.length; i++) s += (b[i] < 16 ? '0' : '') + b[i].toString(16); return s; }
+function fmt(h){ return h.slice(0,8) + '-' + h.slice(8,12) + '-' + h.slice(12,16) + '-' + h.slice(16,20) + '-' + h.slice(20); }
 
 function uuidv4(){
-  return ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
-}
-function uuidv1(){
-  const now=Date.now(); const rand=()=>Math.floor(Math.random()*0xffff).toString(16).padStart(4,'0');
-  const timeLow=(now&0xffffffff).toString(16).padStart(8,'0');
-  const timeMid=((now/0x100000000)&0xffff).toString(16).padStart(4,'0');
-  const timeHi=(((now/0x1000000000000)&0x0fff)|0x1000).toString(16).padStart(4,'0');
-  const clockSeq=(Math.random()*0x3fff+0x8000|0).toString(16).padStart(4,'0');
-  const node=Array.from({length:6},()=>Math.floor(Math.random()*256).toString(16).padStart(2,'0')).join('');
-  return `${timeLow}-${timeMid}-${timeHi}-${clockSeq}-${node}`;
-}
-function genULID(){
-  const chars='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-  const ts=Date.now(); let t='';
-  let n=ts; for(let i=9;i>=0;i--){ t=chars[n%32]+t; n=Math.floor(n/32); }
-  let r=''; for(let i=0;i<16;i++) r+=chars[Math.floor(Math.random()*32)];
-  return t+r;
-}
-function genNanoID(size=21){
-  const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-';
-  const bytes=crypto.getRandomValues(new Uint8Array(size));
-  return Array.from(bytes,b=>chars[b%64]).join('');
-}
-function genShortID(){
-  const chars='abcdefghijkmnpqrstuvwxyz23456789';
-  return Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>chars[b%32]).join('');
+  if (crypto.randomUUID) return crypto.randomUUID();
+  var b = rnd(16); b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80;
+  return fmt(hex(b));
 }
 
+var v1 = { last: 0n, seq: null, node: null };
+function uuidv1(){
+  if (!v1.node) { v1.node = rnd(6); v1.node[0] |= 0x01; var c = rnd(2); v1.seq = ((c[0] << 8) | c[1]) & 0x3fff; }
+  var ts = BigInt(Date.now()) * 10000n + 122192928000000000n;   // 1582-10-15'ten beri 100 ns
+  if (ts <= v1.last) ts = v1.last + 1n;
+  v1.last = ts;
+  var tl = (ts & 0xffffffffn).toString(16).padStart(8, '0');
+  var tm = ((ts >> 32n) & 0xffffn).toString(16).padStart(4, '0');
+  var th = ((((ts >> 48n) & 0x0fffn)) | 0x1000n).toString(16).padStart(4, '0');
+  var cs = ((v1.seq & 0x3fff) | 0x8000).toString(16).padStart(4, '0');
+  return tl + '-' + tm + '-' + th + '-' + cs + '-' + hex(v1.node);
+}
+
+var v7 = { ms: 0, seq: 0 };
+function uuidv7(){
+  var ms = Date.now();
+  if (ms > v7.ms) { v7.ms = ms; var r = rnd(2); v7.seq = (((r[0] << 8) | r[1]) & 0x7ff); }   // üst yarıdan başla, artış payı bırak
+  else { v7.seq++; if (v7.seq > 0xfff) { v7.ms++; v7.seq = 0; } }
+  var t = v7.ms, b = rnd(16);
+  b[0] = Math.floor(t / 1099511627776) & 0xff; b[1] = Math.floor(t / 4294967296) & 0xff;
+  b[2] = (t >>> 24) & 0xff; b[3] = (t >>> 16) & 0xff; b[4] = (t >>> 8) & 0xff; b[5] = t & 0xff;
+  b[6] = 0x70 | ((v7.seq >> 8) & 0x0f); b[7] = v7.seq & 0xff;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  return fmt(hex(b));
+}
+
+var CROCK = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+var ul = { ms: 0, r: null };
+function ulidRandom(){ var b = rnd(16), r = []; for (var i = 0; i < 16; i++) r.push(b[i] & 31); return r; }
+function genULID(){
+  var ms = Date.now();
+  if (ms === ul.ms && ul.r) {
+    var i = 15; while (i >= 0) { ul.r[i]++; if (ul.r[i] < 32) break; ul.r[i] = 0; i--; }
+    if (i < 0) { ul.ms = ++ms; ul.r = ulidRandom(); }
+  } else if (ms < ul.ms) { ms = ul.ms; var j = 15; while (j >= 0) { ul.r[j]++; if (ul.r[j] < 32) break; ul.r[j] = 0; j--; } }
+  else { ul.ms = ms; ul.r = ulidRandom(); }
+  var t = '', n = ul.ms;
+  for (var k = 0; k < 10; k++) { t = CROCK[n % 32] + t; n = Math.floor(n / 32); }
+  return t + ul.r.map(function(x){ return CROCK[x]; }).join('');
+}
+
+var NANO = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-';
+function genNanoID(){ var b = rnd(21), s = ''; for (var i = 0; i < 21; i++) s += NANO[b[i] & 63]; return s; }
+var SHORT = 'abcdefghijkmnpqrstuvwxyz23456789';
+function genShortID(){ var b = rnd(8), s = ''; for (var i = 0; i < 8; i++) s += SHORT[b[i] & 31]; return s; }
+
+var isUUID = function(t){ return t === 'uuid4' || t === 'uuid7' || t === 'uuid1'; };
 function makeID(){
-  let id;
-  if(idType==='uuid4') id=uuidv4();
-  else if(idType==='uuid1') id=uuidv1();
-  else if(idType==='ulid') id=genULID();
-  else if(idType==='nanoid') id=genNanoID();
-  else id=genShortID();
-  if(upperCase && idType!=='nanoid' && idType!=='short') id=id.toUpperCase();
-  if(braces && (idType==='uuid4'||idType==='uuid1')) id=`{${id}}`;
+  var id;
+  switch (idType) {
+    case 'uuid4': id = uuidv4(); break;
+    case 'uuid7': id = uuidv7(); break;
+    case 'uuid1': id = uuidv1(); break;
+    case 'ulid': id = genULID(); break;
+    case 'nanoid': id = genNanoID(); break;
+    default: id = genShortID();
+  }
+  if (isUUID(idType)) {
+    if (upperCase) id = id.toUpperCase();
+    if (braces) id = '{' + id + '}';
+  }
   return id;
 }
+window.__gen = { uuidv4: uuidv4, uuidv1: uuidv1, uuidv7: uuidv7, ulid: genULID, nanoid: genNanoID, short: genShortID };
 
+/* ── Arayüz ─────────────────────────────────────────── */
 function generate(){
-  const ids=Array.from({length:count},makeID);
-  const list=document.getElementById('uuid-list');
-  list.innerHTML=ids.map((id,i)=>`
-    <div class="uuid-row">
-      <span class="uuid-text">${id}</span>
-      <button class="uuid-copy" onclick="copyOne(this,'${id}')" id="copy-${i}">${tx[lang].copyBtn}</button>
-    </div>`).join('');
-  window._ids=ids;
-}
-
-function copyOne(btn,id){
-  navigator.clipboard.writeText(id).then(()=>{ btn.textContent=tx[lang].copied; setTimeout(()=>btn.textContent=tx[lang].copyBtn,1500); });
-}
-function copyAll(){
-  if(!window._ids) return;
-  navigator.clipboard.writeText(window._ids.join('\n')).then(()=>{
-    const btn=document.getElementById('copy-all-btn'); btn.textContent=tx[lang].copied;
-    setTimeout(()=>btn.textContent=tx[lang].copyAllBtn,2000);
+  ids = [];
+  for (var i = 0; i < count; i++) ids.push(makeID());
+  var list = $('uuid-list'), d = tx[lang];
+  list.textContent = '';
+  ids.forEach(function(id, i){
+    var row = document.createElement('div'); row.className = 'uuid-row';
+    var sp = document.createElement('span'); sp.className = 'uuid-text'; sp.textContent = id;
+    var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'uuid-copy'; bt.textContent = d.copy; bt.setAttribute('data-i', i);
+    row.appendChild(sp); row.appendChild(bt); list.appendChild(row);
   });
 }
+window.generate = generate;
 
- generate();
-</script>
+function syncControls(){
+  ['uuid4','uuid7','uuid1','ulid','nanoid','short'].forEach(function(k){ $('type-' + k).classList.toggle('active', k === idType); });
+  $('grp-case').style.display = isUUID(idType) ? '' : 'none';
+  $('grp-braces').style.display = isUUID(idType) ? '' : 'none';
+  $('type-hint').textContent = tx[lang].hint[idType];
+  $('toggle-upper').classList.toggle('on', upperCase); $('toggle-upper').setAttribute('aria-checked', String(upperCase));
+  $('toggle-braces').classList.toggle('on', braces); $('toggle-braces').setAttribute('aria-checked', String(braces));
+  $('count-input').value = count;
+}
+window.setType = function(t){ idType = t; syncControls(); generate(); };
+function setCount(n){ n = parseInt(n, 10); if (isNaN(n)) n = 1; count = Math.max(1, Math.min(MAXC, n)); $('count-input').value = count; generate(); }
+window.changeCount = function(dl){ setCount(count + dl); };
+window.toggleUpper = function(){ upperCase = !upperCase; syncControls(); generate(); };
+window.toggleBraces = function(){ braces = !braces; syncControls(); generate(); };
 
-<script>
-(function(){
-  var currentLang = localStorage.getItem('tektik-lang') || 'tr';
-  var EN = {"title": "UUID v4 Generator | tektik.la", "meta": "Generate random UUID v4 strings instantly. Bulk generation supported. Free, no sign up.", "h1": "UUID v4<br><em>Generator</em>", "sub": "Create unique identifiers instantly for free without any ads or sign up.", "btnGenerate": "Generate UUID", "btnCopyAll": "Copy All", "lblQty": "Quantity", "lblVersion": "Version", "optV4": "v4 (Random)", "optULID": "ULID", "optNanoID": "NanoID"};
-  var TR = { title: document.title, meta: (document.querySelector('meta[name="description"]')||{}).content||'' };
-
-  function apply(lang) {
-    var d = lang === 'en' ? EN : TR;
-    if (d.title) document.title = d.title;
-    var m = document.querySelector('meta[name="description"]');
-    if (m && d.meta) m.content = d.meta;
-    var h1 = document.getElementById('hero-h1');
-    if (h1) h1.innerHTML = lang==='en' ? EN.h1 : (TR.h1||h1.innerHTML);
-    var sub = document.getElementById('hero-sub');
-    if (sub) sub.textContent = lang==='en' ? EN.sub : (TR.sub||sub.textContent);
-    var btnTr = document.getElementById('btn-tr');
-    var btnEn = document.getElementById('btn-en');
-    if (btnTr) btnTr.classList.toggle('active', lang==='tr');
-    if (btnEn) btnEn.classList.toggle('active', lang==='en');
-  }
-
-  window.setLang = function(lang) {
-    currentLang = lang;
-    localStorage.setItem('tektik-lang', lang);
-    apply(lang);
-  };
-
-  document.addEventListener('DOMContentLoaded', function(){
-    TR.h1 = (document.getElementById('hero-h1')||{}).innerHTML||null;
-    TR.sub = (document.getElementById('hero-sub')||{}).textContent||null;
-    if (currentLang==='en') apply('en');
-    var btnTr = document.getElementById('btn-tr');
-    var btnEn = document.getElementById('btn-en');
-    if (btnTr) btnTr.classList.toggle('active', currentLang==='tr');
-    if (btnEn) btnEn.classList.toggle('active', currentLang==='en');
+function legacyCopy(text){
+  return new Promise(function(res, rej){
+    var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly','');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.select();
+    var ok = false; try { ok = document.execCommand('copy'); } catch(e){}
+    document.body.removeChild(ta); ok ? res() : rej(new Error('copy'));
   });
+}
+function copyText(t){
+  if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).catch(function(){ return legacyCopy(t); });
+  return legacyCopy(t);
+}
+function flashBtn(btn, ok, label){
+  var d = tx[lang]; btn.textContent = ok ? (label || d.copied) : d.copyFail;
+  clearTimeout(btn._t); btn._t = setTimeout(function(){ btn.textContent = btn._base; }, 1500);
+}
+$('uuid-list').addEventListener('click', function(e){
+  var btn = e.target.closest && e.target.closest('.uuid-copy'); if (!btn) return;
+  var id = ids[+btn.getAttribute('data-i')]; if (id == null) return;
+  btn._base = tx[lang].copy;
+  copyText(id).then(function(){ flashBtn(btn, true); }, function(){ flashBtn(btn, false); });
+});
+window.copyAll = function(){
+  if (!ids.length) return;
+  var btn = $('copy-all-btn'); btn._base = tx[lang].copyAll;
+  copyText(ids.join('\n')).then(function(){ flashBtn(btn, true, tx[lang].allCopied); }, function(){ flashBtn(btn, false); });
+};
+window.copyLink = function(btn){
+  btn._base = tx[lang].copylink;
+  copyText('https://tektik.la/uuid').then(function(){ flashBtn(btn, true, tx[lang].linkcopied); }, function(){ flashBtn(btn, false); });
+};
+
+function applyLang(){
+  var d = tx[lang];
+  document.documentElement.lang = lang;
+  $('hero-tag').textContent = d.heroTag; $('hero-h1').innerHTML = d.heroH1; $('hero-sub').textContent = d.heroSub;
+  $('lbl-settings').textContent = d.lblSettings; $('lbl-type').textContent = d.lblType; $('lbl-count').textContent = d.lblCount;
+  $('lbl-case-label').textContent = d.lblCase; $('lbl-upper').textContent = d.lblUpper; $('lbl-braces-label').textContent = d.lblBraces;
+  $('gen-btn').textContent = d.genBtn; $('lbl-result').textContent = d.lblResult;
+  $('copy-all-btn').textContent = d.copyAll; $('regen-btn').textContent = d.regen;
+  $('blog-text').textContent = d.blog; $('share-label').textContent = d.share; $('btn-copylink').textContent = d.copylink;
+  $('seo-h2').textContent = d.h2; $('seo-desc').textContent = d.desc; $('footer-text').textContent = d.footer;
+  $('btn-tr').classList.toggle('active', lang === 'tr'); $('btn-en').classList.toggle('active', lang === 'en');
+  syncControls(); generate();
+}
+window.setLang = function(l){ lang = l === 'en' ? 'en' : 'tr'; lsSet('tektik-lang', lang); applyLang(); };
+
+['toggle-upper','toggle-braces'].forEach(function(id){
+  var el = $(id); el.setAttribute('role','switch'); el.setAttribute('tabindex','0');
+  el.addEventListener('keydown', function(e){ if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); el.click(); } });
+});
+$('count-input').addEventListener('change', function(){ setCount(this.value); });
+$('count-input').addEventListener('keydown', function(e){ if (e.key === 'Enter') { setCount(this.value); } });
+applyLang();
 })();
 </script>
 </body>
