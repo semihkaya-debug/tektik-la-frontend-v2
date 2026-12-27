@@ -16,9 +16,10 @@
   :root[data-theme="dark"] { --bg:#0a0a0a; --bg3:#1a1a1a; --border:#2a2a2a; --text:#f0f0f0; --text2:#888; --accent: #c8f530; --card:#141414; --input-bg:#0f0f0f; --preview-bg:#111; }
   :root[data-theme="light"] { --bg: #f5f5f0; --bg3: #e5e4de; --border: #d0cfc8; --text:#111; --text2: #666; --accent: #5a9e00; --card:#fff; --input-bg:#fafaf8; --preview-bg:#fff; }
   * { margin:0; padding:0; box-sizing:border-box; }
+  :root[data-theme="dark"] { color-scheme:dark; } :root[data-theme="light"] { color-scheme:light; }
   body { font-family:'Bricolage Grotesque',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; display:flex; flex-direction:column; }
   .grid-bg { position:fixed; inset:0; pointer-events:none; opacity:0.03; background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px); background-size:40px 40px; z-index:0; }
-  .content { position:relative; z-index:1; flex:1; display:flex; flex-direction:column; max-width:860px; margin:0 auto;}
+  .content { position:relative; z-index:1; flex:1; display:flex; flex-direction:column; max-width:860px; width:100%; margin:0 auto;}
   header{ padding:0; border-bottom:1px solid var(--border); background:var(--bg); z-index:100; flex-shrink:0; }
   .logo { font-family:'Space Mono',monospace; font-size:18px; font-weight:700; text-decoration:none; color:var(--text); }
   .logo span { color:var(--accent); }
@@ -38,17 +39,19 @@
   .tool-sep { width:1px; background:var(--border); margin:0 4px; align-self:stretch; }
 
   /* EDITOR */
-  .editor-wrap { flex:1; display:grid; grid-template-columns:1fr 1fr; min-height:0; }
-  .pane { display:flex; flex-direction:column; }
+  .editor-wrap { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); height:max(420px,calc(100vh - 240px)); }
+  .pane { display:flex; flex-direction:column; min-width:0; min-height:0; }
   .pane-header { font-family:'Space Mono',monospace; font-size:10px; color:var(--text2); letter-spacing:2px; text-transform:uppercase; padding:10px 20px; border-bottom:1px solid var(--border); background:var(--bg3); }
-  .editor-area { flex:1; background:var(--input-bg); border:none; border-right:1px solid var(--border); color:var(--text); padding:24px; font-family:'Space Mono',monospace; font-size:13px; line-height:1.8; resize:none; outline:none; tab-size:2; }
+  .editor-area { flex:1; min-height:0; width:100%; background:var(--input-bg); border:none; border-right:1px solid var(--border); color:var(--text); padding:24px; font-family:'Space Mono',monospace; font-size:13px; line-height:1.8; resize:none; outline:none; tab-size:2; }
   .editor-area.drag-over { border:2px dashed var(--accent) !important; }
-  .preview-area { flex:1; background:var(--preview-bg); padding:24px; overflow-y:auto; line-height:1.8; font-size:15px; }
+  .preview-area { flex:1; min-height:0; min-width:0; overflow-wrap:anywhere; background:var(--preview-bg); padding:24px; overflow-y:auto; line-height:1.8; font-size:15px; }
 
   /* FULLSCREEN */
-  .editor-wrap.fullscreen { position:fixed; inset:0; z-index:200; grid-template-columns:1fr 1fr; }
-  .editor-wrap.fullscreen .editor-area { height:100vh; }
-  .editor-wrap.fullscreen .preview-area { height:100vh; overflow-y:auto; }
+  .editor-wrap.fullscreen { position:fixed; inset:0; z-index:200; height:auto; background:var(--bg); }
+  .editor-wrap.fullscreen .pane { height:100%; }
+  .fs-exit { display:none; position:fixed; top:10px; right:12px; z-index:210; }
+  body.fs-on { overflow:hidden; }
+  body.fs-on .fs-exit { display:block; }
 
   /* SYNTAX HIGHLIGHT */
   .preview-area pre { background:var(--bg3); border:1px solid var(--border); border-radius:8px; padding:0; margin-bottom:14px; overflow-x:auto; }
@@ -60,10 +63,13 @@
   .hl-function { color:#82aaff; }
 
   /* MARKDOWN PREVIEW STYLES */
-  .preview-area h1,.preview-area h2,.preview-area h3,.preview-area h4 { font-weight:800; letter-spacing:-0.5px; margin:24px 0 12px; line-height:1.2; }
-  .preview-area h1 { font-size:clamp(48px,7vw,88px); border-bottom:2px solid var(--border); padding-bottom:8px; }
+  .preview-area h1,.preview-area h2,.preview-area h3,.preview-area h4,.preview-area h5,.preview-area h6 { font-weight:800; letter-spacing:-0.5px; margin:24px 0 12px; line-height:1.2; }
+  .preview-area h1 { font-size:clamp(26px,4vw,36px); border-bottom:2px solid var(--border); padding-bottom:8px; }
   .preview-area h2 { font-size:1.5em; border-bottom:1px solid var(--border); padding-bottom:6px; }
   .preview-area h3 { font-size:1.2em; }
+  .preview-area h4 { font-size:1.05em; }
+  .preview-area h5 { font-size:.95em; }
+  .preview-area h6 { font-size:.85em; color:var(--text2); }
   .preview-area p { margin-bottom:14px; }
   .preview-area ul,.preview-area ol { padding-left:24px; margin-bottom:14px; }
   .preview-area li { margin-bottom:6px; }
@@ -72,7 +78,12 @@
   .preview-area pre code { background:none; padding:0; color:var(--text); }
   .preview-area blockquote { border-left:3px solid var(--accent); padding:8px 16px; color:var(--text2); margin-bottom:14px; background:var(--bg3); border-radius:0 8px 8px 0; }
   .preview-area a { color:var(--accent); }
-  .preview-area table { width:100%; border-collapse:collapse; margin-bottom:14px; }
+  .preview-area table { display:block; max-width:100%; overflow-x:auto; border-collapse:collapse; margin-bottom:14px; }
+  .preview-area li.task { list-style:none; margin-left:-20px; }
+  .preview-area li.task input { margin-right:6px; vertical-align:middle; }
+  .preview-area ul ul,.preview-area ol ol,.preview-area ul ol,.preview-area ol ul { margin-bottom:0; margin-top:6px; }
+  .preview-area blockquote p:last-child { margin-bottom:0; }
+  .preview-area del { opacity:.7; }
   .preview-area th,.preview-area td { border:1px solid var(--border); padding:8px 12px; text-align:left; }
   .preview-area th { background:var(--bg3); font-weight:700; }
   .preview-area hr { border:none; border-top:1px solid var(--border); margin:20px 0; }
@@ -80,7 +91,7 @@
   .preview-area strong { color:var(--text); }
 
   /* WORD COUNT BAR */
-  .statusbar { display:flex; gap:20px; padding:8px 40px; border-top:1px solid var(--border); background:var(--bg3); font-family:'Space Mono',monospace; font-size:10px; color:var(--text2); flex-shrink:0; }
+  .statusbar { display:flex; flex-wrap:wrap; gap:6px 20px; padding:8px 40px; border-top:1px solid var(--border); background:var(--bg3); font-family:'Space Mono',monospace; font-size:10px; color:var(--text2); flex-shrink:0; }
 
   /* SHARE BAR */
 
@@ -97,10 +108,22 @@
   footer a.footer-mail { text-decoration:none!important; color:var(--text2)!important; font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); text-decoration:none; transition:color 0.2s; }
   footer a.footer-mail:hover { color:var(--accent); }
   footer p { font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); }
+  footer { flex-wrap:wrap; align-items:center; gap:6px 16px; }
+  .statusbar .st-msg { color:var(--accent); }
+  .statusbar .st-hint { margin-left:auto; opacity:.7; }
   @media(max-width:700px) {
-    header{padding:14px 20px} .toolbar{padding:8px 16px}
-    .editor-wrap{grid-template-columns:1fr; grid-template-rows:1fr 1fr}
-    .editor-area{border-right:none; border-bottom:1px solid var(--border)}
+    header{padding:0} .toolbar{padding:8px 16px}
+    header .header-inner{padding:12px 16px; flex-wrap:wrap; gap:10px}
+    .header-right{flex-wrap:wrap}
+    .share-bar,.seo-section{padding-left:20px; padding-right:20px}
+    .editor-wrap{grid-template-columns:minmax(0,1fr); height:auto}
+    .editor-wrap .pane{height:auto}
+    .editor-area{flex:none; height:300px; border-right:none; border-bottom:1px solid var(--border); padding:16px}
+    .preview-area{flex:none; height:300px; padding:16px}
+    .editor-wrap.fullscreen{grid-template-rows:1fr 1fr; height:100%}
+    .editor-wrap.fullscreen .pane{height:100%}
+    .editor-wrap.fullscreen .editor-area,.editor-wrap.fullscreen .preview-area{height:100%}
+    .statusbar .st-hint{display:none}
     .statusbar{padding:8px 20px}
     footer{padding:14px 20px}
   }
@@ -124,11 +147,11 @@
   <header>
   <div class="header-inner">    <a href="/" class="logo">tektik<span>.la</span></a>
     <div class="header-right">
-      <button class="ctrl-btn" onclick="loadMDFile()" title="Ctrl+O">↑ .md yükle</button>
-      <input type="file" id="md-file-input" accept=".md,.txt" style="display:none" onchange="handleMDFile(this)">
-      <button class="ctrl-btn" onclick="copyHTML()">HTML Kopyala</button>
-      <button class="ctrl-btn" onclick="downloadMD()">↓ .md</button>
-      <button class="ctrl-btn" onclick="clearEditor()">Temizle</button>
+      <button class="ctrl-btn" onclick="loadMDFile()" title="Ctrl+O" data-i18n="load">↑ .md yükle</button>
+      <input type="file" id="md-file-input" accept=".md,.markdown,.txt,text/*" style="display:none" onchange="handleMDFile(this)">
+      <button class="ctrl-btn" id="btn-copyhtml" onclick="copyHTML()">HTML Kopyala</button>
+      <button class="ctrl-btn" onclick="downloadMD()" data-i18n="dl">↓ .md</button>
+      <button class="ctrl-btn" onclick="clearEditor()" data-i18n="clear">Temizle</button>
       <button class="ctrl-btn" id="fs-btn" onclick="toggleFullscreen()">⛶ Tam Ekran</button>
       <button class="ctrl-btn active" id="btn-tr" onclick="setLang('tr')">TR</button>
       <button class="ctrl-btn" id="btn-en" onclick="setLang('en')">EN</button>
@@ -137,38 +160,39 @@
   </div>
 </header>
 
-  <div class="toolbar">
-    <button class="tool-btn" onclick="insert('**','**')" title="Kalın"><b>B</b><span class="tip">Kalın (Ctrl+B)</span></button>
-    <button class="tool-btn" onclick="insert('*','*')" title="İtalik"><i>I</i><span class="tip">İtalik (Ctrl+I)</span></button>
-    <button class="tool-btn" onclick="insert('~~','~~')" title="Üstü çizili"><s>S</s><span class="tip">Üstü Çizili</span></button>
-    <button class="tool-btn" onclick="insert('\`','\`')" title="Kod">&lt;/&gt;<span class="tip">Satır İçi Kod</span></button>
+  <div class="toolbar" role="toolbar">
+    <button class="tool-btn" onclick="insert('**','**')" data-i18n-title="tip_bold"><b>B</b><span class="tip" data-i18n="tip_bold">Kalın (Ctrl+B)</span></button>
+    <button class="tool-btn" onclick="insert('*','*')" data-i18n-title="tip_italic"><i>I</i><span class="tip" data-i18n="tip_italic">İtalik (Ctrl+I)</span></button>
+    <button class="tool-btn" onclick="insert('~~','~~')" data-i18n-title="tip_strike"><s>S</s><span class="tip" data-i18n="tip_strike">Üstü Çizili</span></button>
+    <button class="tool-btn" onclick="insert('`','`')" data-i18n-title="tip_code">&lt;/&gt;<span class="tip" data-i18n="tip_code">Satır İçi Kod</span></button>
     <div class="tool-sep"></div>
-    <button class="tool-btn" onclick="insertLine('# ')" title="H1">H1<span class="tip">Başlık 1</span></button>
-    <button class="tool-btn" onclick="insertLine('## ')" title="H2">H2<span class="tip">Başlık 2</span></button>
-    <button class="tool-btn" onclick="insertLine('### ')" title="H3">H3<span class="tip">Başlık 3</span></button>
+    <button class="tool-btn" onclick="insertLine('h1')" data-i18n-title="tip_h1">H1<span class="tip" data-i18n="tip_h1">Başlık 1</span></button>
+    <button class="tool-btn" onclick="insertLine('h2')" data-i18n-title="tip_h2">H2<span class="tip" data-i18n="tip_h2">Başlık 2</span></button>
+    <button class="tool-btn" onclick="insertLine('h3')" data-i18n-title="tip_h3">H3<span class="tip" data-i18n="tip_h3">Başlık 3</span></button>
     <div class="tool-sep"></div>
-    <button class="tool-btn" onclick="insertLine('- ')" title="Liste">• Liste<span class="tip">Madde Listesi</span></button>
-    <button class="tool-btn" onclick="insertLine('1. ')" title="Sıralı Liste">1. Liste<span class="tip">Sıralı Liste</span></button>
-    <button class="tool-btn" onclick="insertLine('> ')" title="Alıntı">❝<span class="tip">Alıntı</span></button>
+    <button class="tool-btn" onclick="insertLine('ul')" data-i18n-title="tip_ul"><span data-i18n="ul">• Liste</span><span class="tip" data-i18n="tip_ul">Madde Listesi</span></button>
+    <button class="tool-btn" onclick="insertLine('ol')" data-i18n-title="tip_ol"><span data-i18n="ol">1. Liste</span><span class="tip" data-i18n="tip_ol">Sıralı Liste</span></button>
+    <button class="tool-btn" onclick="insertLine('quote')" data-i18n-title="tip_quote">❝<span class="tip" data-i18n="tip_quote">Alıntı</span></button>
     <div class="tool-sep"></div>
-    <button class="tool-btn" onclick="insertLink()" title="Link">🔗<span class="tip">Link Ekle (Ctrl+K)</span></button>
-    <button class="tool-btn" onclick="insertLine('---')" title="Çizgi">—<span class="tip">Yatay Çizgi</span></button>
-    <button class="tool-btn" onclick="insertCode()" title="Kod Bloğu">```<span class="tip">Kod Bloğu</span></button>
-    <button class="tool-btn" onclick="insertTable()" title="Tablo">⊞<span class="tip">Tablo Ekle</span></button>
+    <button class="tool-btn" onclick="insertLink()" data-i18n-title="tip_link">🔗<span class="tip" data-i18n="tip_link">Link Ekle (Ctrl+K)</span></button>
+    <button class="tool-btn" onclick="insertHr()" data-i18n-title="tip_hr">—<span class="tip" data-i18n="tip_hr">Yatay Çizgi</span></button>
+    <button class="tool-btn" onclick="insertCode()" data-i18n-title="tip_codeblock">```<span class="tip" data-i18n="tip_codeblock">Kod Bloğu</span></button>
+    <button class="tool-btn" onclick="insertTable()" data-i18n-title="tip_table">⊞<span class="tip" data-i18n="tip_table">Tablo Ekle</span></button>
   </div>
 
+  <button class="ctrl-btn fs-exit" id="fs-exit" onclick="toggleFullscreen()" data-i18n="fsx">✕ Çık</button>
   <div class="editor-wrap">
     <div class="pane">
-      <div class="pane-header">Markdown</div>
-      <textarea class="editor-area" id="editor" oninput="render()"
+      <div class="pane-header" data-i18n="pane_md">Markdown</div>
+      <textarea class="editor-area" id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Markdown"
         placeholder="# Merhaba Dünya&#10;&#10;Buraya **markdown** yazın...&#10;&#10;- Madde 1&#10;- Madde 2&#10;&#10;[Link](https://tektik.la)"
-        ondragover="this.classList.add('drag-over');event.preventDefault()"
+        ondragover="handleDragOver(event)"
         ondragleave="this.classList.remove('drag-over')"
         ondrop="handleDrop(event)"></textarea>
     </div>
     <div class="pane">
-      <div class="pane-header">Önizleme</div>
-      <div class="preview-area" id="preview"></div>
+      <div class="pane-header" data-i18n="pane_prev">Önizleme</div>
+      <div class="preview-area" id="preview" aria-live="off"></div>
     </div>
   </div>
 
@@ -177,6 +201,8 @@
     <span id="st-chars">0 karakter</span>
     <span id="st-lines">0 satır</span>
     <span id="st-read">0 dk okuma</span>
+    <span class="st-msg" id="st-msg" role="status" aria-live="polite"></span>
+    <span class="st-hint" data-i18n="hint">Esc, sonra Tab: alandan çık</span>
   </div>
 
     
@@ -184,15 +210,15 @@
 <div style="max-width:860px;margin:0 auto;padding:0 40px 40px;border-top:none">
   <a href="/blog/canli-markdown-editoru-kullanimi" style="display:inline-flex;align-items:center;gap:8px;font-family:'Space Mono',monospace;font-size:12px;color:var(--text2);text-decoration:none;border:1px solid var(--border);border-radius:8px;padding:10px 16px;transition:all 0.2s" onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text2)'">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-    Canlı Markdown Editörü Kullanımı
+    <span data-i18n="blog">Canlı Markdown Editörü Kullanımı</span>
   </a>
 </div>
 <div class="seo-section">
-<h2 class="seo-h2">Canlı Önizlemeli Ücretsiz Markdown Editörü</h2>
-<p class="seo-desc">Yazılarını Markdown formatında düzenlemek ve anlık olarak nasıl göründüğünü takip etmek için tektik.la/markdown tam sana göre. Kayıt olmadan tarayıcın üzerinden metinlerini formatlayabilir ve HTML karşılığını alabilirsin.</p>
+<h2 class="seo-h2" data-i18n="h2">Canlı Önizlemeli Ücretsiz Markdown Editörü</h2>
+<p class="seo-desc" data-i18n="desc">Yazılarını Markdown formatında düzenlemek ve anlık olarak nasıl göründüğünü takip etmek için tektik.la/markdown tam sana göre. Kayıt olmadan tarayıcın üzerinden metinlerini formatlayabilir ve HTML karşılığını alabilirsin.</p>
 </div>
 <div class="share-bar">
-    <span class="share-label">Paylaş</span>
+    <span class="share-label" data-i18n="share">Paylaş</span>
     <a class="share-btn x" href="https://twitter.com/intent/tweet?text=Markdown editör — tektik.la%0A%0Ahttps%3A%2F%2Ftektik.la%2Fmarkdown&via=tektik_la" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.742l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg> Twitter</a>
     <a class="share-btn wa" href="https://wa.me/?text=Markdown editör — tektik.la%0Ahttps%3A%2F%2Ftektik.la%2Fmarkdown" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> WhatsApp</a>
     <a class="share-btn tg" href="https://t.me/share/url?url=https://tektik.la/markdown&text=Markdown editör — tektik.la" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg> Telegram</a>
@@ -205,317 +231,577 @@
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
       info@tektik.la
     </a>
-    <p>© 2025 — Tüm araçlar ücretsiz</p>
+    <p data-i18n="footer">© 2026 — Tüm araçlar ücretsiz</p>
   </footer>
 </div>
 
 <script>
-let theme = localStorage.getItem('tektik-theme') || 'dark';
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); return true; }catch(e){ return false; } }
+
+/* ── Tema / dil ─────────────────────────────────────── */
+var theme = lsGet('tektik-theme') === 'light' ? 'light' : 'dark';
 document.documentElement.setAttribute('data-theme', theme);
-function toggleTheme() { theme=theme==='dark'?'light':'dark'; document.documentElement.setAttribute('data-theme',theme); localStorage.setItem('tektik-theme',theme); }
+window.toggleTheme = function(){ theme = theme==='dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', theme); lsSet('tektik-theme', theme); };
 
-// Simple Markdown parser
-function parseMarkdown(md) {
-  let html = md
-    // Escape
-    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
-    // Code blocks with syntax highlight
-    .replace(/```(\w*)\n?([\s\S]*?)```/g, (_, lang, code) => `<pre><code class="lang-${lang||''}">${highlightCode(code.trim(), lang)}</code></pre>`)
-    // Inline code
-    .replace(/`([^`]+)`/g, '<code>$1</code>')
-    // Headers
-    .replace(/^#### (.+)$/gm,'<h4>$1</h4>')
-    .replace(/^### (.+)$/gm,'<h3>$1</h3>')
-    .replace(/^## (.+)$/gm,'<h2>$1</h2>')
-    .replace(/^# (.+)$/gm,'<h1>$1</h1>')
-    // Bold italic
-    .replace(/\*\*\*(.+?)\*\*\*/g,'<strong><em>$1</em></strong>')
-    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
-    .replace(/\*(.+?)\*/g,'<em>$1</em>')
-    .replace(/~~(.+?)~~/g,'<del>$1</del>')
-    // Blockquote
-    .replace(/^&gt; (.+)$/gm,'<blockquote>$1</blockquote>')
-    // HR
-    .replace(/^---$/gm,'<hr>')
-    // Images
-    .replace(/!\[([^\]]*)\]\(([^)]+)\)/g,'<img alt="$1" src="$2">')
-    // Links
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/g,'<a href="$2" target="_blank">$1</a>')
-    // Lists
-    .replace(/^\d+\. (.+)$/gm,'<li>$1</li>')
-    .replace(/^[-*] (.+)$/gm,'<li>$1</li>')
-    // Wrap consecutive <li>
-    .replace(/(<li>.*<\/li>\n?)+/g, m => `<ul>${m}</ul>`)
-    // Paragraphs
-    .replace(/\n\n+/g,'\n\n')
-    .split('\n\n').map(block => {
-      if (/^<(h[1-6]|ul|ol|pre|blockquote|hr)/.test(block.trim())) return block;
-      if (block.trim()) return `<p>${block.replace(/\n/g,'<br>')}</p>`;
-      return '';
-    }).join('\n');
-  return html;
+var T = {
+  tr:{
+    load:'↑ .md yükle', copyhtml:'HTML Kopyala', copied:'✓ Kopyalandı', dl:'↓ .md', clear:'Temizle', fs:'⛶ Tam Ekran', fsx:'✕ Çık',
+    tip_bold:'Kalın (Ctrl+B)', tip_italic:'İtalik (Ctrl+I)', tip_strike:'Üstü Çizili', tip_code:'Satır İçi Kod',
+    tip_h1:'Başlık 1', tip_h2:'Başlık 2', tip_h3:'Başlık 3', tip_ul:'Madde Listesi', tip_ol:'Sıralı Liste', tip_quote:'Alıntı',
+    tip_link:'Link Ekle (Ctrl+K)', tip_hr:'Yatay Çizgi', tip_codeblock:'Kod Bloğu', tip_table:'Tablo Ekle',
+    ul:'• Liste', ol:'1. Liste', pane_md:'Markdown', pane_prev:'Önizleme',
+    ph:'# Merhaba Dünya\n\nBuraya **markdown** yazın...\n\n- Madde 1\n- Madde 2\n\n[Link](https://tektik.la)',
+    words:' kelime', chars:' karakter', lines:' satır', read:' dk okuma', hint:'Esc, sonra Tab: alandan çık',
+    share:'Paylaş', copylink:'🔗 Linki Kopyala', linkcopied:'✓ Kopyalandı!',
+    blog:'Canlı Markdown Editörü Kullanımı',
+    h2:'Canlı Önizlemeli Ücretsiz Markdown Editörü',
+    desc:'Yazılarını Markdown formatında düzenlemek ve anlık olarak nasıl göründüğünü takip etmek için tektik.la/markdown tam sana göre. Kayıt olmadan tarayıcın üzerinden metinlerini formatlayabilir ve HTML karşılığını alabilirsin.',
+    footer:'© 2026 — Tüm araçlar ücretsiz',
+    q_url:'Link adresi (URL):', q_text:'Link metni:', q_linkdef:'Link',
+    q_clear:'İçeriği temizlemek istiyor musunuz?',
+    th1:'Başlık 1', th2:'Başlık 2', th3:'Başlık 3', tv1:'Değer 1', tv2:'Değer 2', tv3:'Değer 3',
+    e_type:'Bu dosya türü desteklenmiyor. .md veya .txt yükleyin.', e_big:'Dosya çok büyük (en fazla 2 MB).', e_read:'Dosya okunamadı.',
+    e_copy:'Kopyalanamadı. Önizlemeyi elle seçip kopyalayın.', loaded:'Dosya yüklendi.', e_save:'Tarayıcı kaydedemedi (depolama dolu).',
+    sample:'# Merhaba! 👋\n\nBurası **Markdown Editör**. Sol tarafta yazın, sağda anında önizleyin.\n\n## Özellikler\n\n- **Kalın**, *italik*, ~~üstü çizili~~ metin\n- Başlıklar (H1\'den H6\'ya)\n- Listeler\n  - iç içe maddeler\n- [ ] Yapılacaklar listesi\n- [x] Biten iş\n- `Kod` ve kod blokları\n- [Linkler](https://tektik.la)\n- Tablolar\n- Alıntılar\n\n1. Birinci\n2. İkinci\n3. Üçüncü\n\n## Tablo\n\n| Araç | Ücret | Kayıt |\n| --- | :---: | ---: |\n| Markdown | Ücretsiz | Yok |\n| JSON | Ücretsiz | Yok |\n\n## Örnek Kod\n\n```js\n// selam ver\nfunction merhaba() {\n  console.log("Merhaba Dünya!");\n}\n```\n\n> Araç çubuğundaki butonları kullanarak kolayca biçimlendirme ekleyebilirsiniz.\n\n---\n\n*tektik.la — Tek tıkla hallet.*'
+  },
+  en:{
+    load:'↑ Load .md', copyhtml:'Copy HTML', copied:'✓ Copied', dl:'↓ .md', clear:'Clear', fs:'⛶ Fullscreen', fsx:'✕ Exit',
+    tip_bold:'Bold (Ctrl+B)', tip_italic:'Italic (Ctrl+I)', tip_strike:'Strikethrough', tip_code:'Inline code',
+    tip_h1:'Heading 1', tip_h2:'Heading 2', tip_h3:'Heading 3', tip_ul:'Bullet list', tip_ol:'Numbered list', tip_quote:'Quote',
+    tip_link:'Insert link (Ctrl+K)', tip_hr:'Horizontal rule', tip_codeblock:'Code block', tip_table:'Insert table',
+    ul:'• List', ol:'1. List', pane_md:'Markdown', pane_prev:'Preview',
+    ph:'# Hello World\n\nWrite **markdown** here...\n\n- Item 1\n- Item 2\n\n[Link](https://tektik.la)',
+    words:' words', chars:' characters', lines:' lines', read:' min read', hint:'Esc, then Tab: leave the field',
+    share:'Share', copylink:'🔗 Copy link', linkcopied:'✓ Copied!',
+    blog:'How to use the live Markdown editor',
+    h2:'Free Markdown Editor with Live Preview',
+    desc:'Write in Markdown and see the result instantly. Format your text in the browser without signing up, then copy the HTML or download the .md file.',
+    footer:'© 2026 — All tools are free',
+    q_url:'Link address (URL):', q_text:'Link text:', q_linkdef:'Link',
+    q_clear:'Clear the editor?',
+    th1:'Heading 1', th2:'Heading 2', th3:'Heading 3', tv1:'Value 1', tv2:'Value 2', tv3:'Value 3',
+    e_type:'This file type is not supported. Load a .md or .txt file.', e_big:'File is too large (2 MB max).', e_read:'Could not read the file.',
+    e_copy:'Could not copy. Select the preview and copy it manually.', loaded:'File loaded.', e_save:'The browser could not save (storage full).',
+    sample:'# Hello! 👋\n\nThis is the **Markdown Editor**. Type on the left, see the preview on the right.\n\n## Features\n\n- **Bold**, *italic*, ~~strikethrough~~ text\n- Headings (H1 to H6)\n- Lists\n  - nested items\n- [ ] To-do list\n- [x] Finished task\n- `Code` and code blocks\n- [Links](https://tektik.la)\n- Tables\n- Quotes\n\n1. First\n2. Second\n3. Third\n\n## Table\n\n| Tool | Price | Sign-up |\n| --- | :---: | ---: |\n| Markdown | Free | None |\n| JSON | Free | None |\n\n## Sample code\n\n```js\n// say hello\nfunction hello() {\n  console.log("Hello World!");\n}\n```\n\n> Use the toolbar buttons to add formatting quickly.\n\n---\n\n*tektik.la — Get it done in one click.*'
+  }
+};
+var lang = lsGet('tektik-lang') === 'en' ? 'en' : 'tr';
+function t(k){ return T[lang][k]; }
+
+/* ── Güvenli Markdown ayrıştırıcı ───────────────────── */
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
+// Sadece http(s), mailto, tel, göreli yol ve # izinli. Aksi halde null.
+function safeUrl(u){
+  u = String(u).trim();
+  if (!u) return null;
+  var probe = u.replace(/[\u0000-\u0020\u007f-\u009f\u00ad\u200b-\u200f\u2028\u2029\ufeff]/g,'');
+  var m = /^([a-z][a-z0-9+.\-]*):/i.exec(probe);
+  if (m && !/^(https?|mailto|tel)$/i.test(m[1])) return null;
+  if (/^&(#|[a-z])/i.test(probe)) return null; // &colon; gibi varlık hileleri
+  return esc(u);
 }
 
-function render() {
-  const md = document.getElementById('editor').value;
-  document.getElementById('preview').innerHTML = parseMarkdown(md);
-  // Stats
-  const words = md.trim() ? md.trim().split(/\s+/).length : 0;
-  const chars = md.length;
-  const lines = md.split('\n').length;
-  const readTime = Math.max(1, Math.round(words / 200));
-  document.getElementById('st-words').textContent = words + ' kelime';
-  document.getElementById('st-chars').textContent = chars + ' karakter';
-  document.getElementById('st-lines').textContent = lines + ' satır';
-  document.getElementById('st-read').textContent = readTime + ' dk okuma';
-  // Save to localStorage
-  localStorage.setItem('tektik-md', md);
+var KW = 'function|const|let|var|return|if|else|for|while|do|switch|case|break|continue|try|catch|finally|throw|class|extends|import|export|from|default|async|await|new|this|typeof|instanceof|in|of|null|undefined|true|false|def|print|self|not|and|or|pass|lambda|None|True|False|elif|with|as|yield|static|public|private|void|int|string|bool|struct|fn|func|package|interface|enum|SELECT|FROM|WHERE|INSERT|UPDATE|DELETE|JOIN';
+var HASH_LANGS = {py:1,python:1,sh:1,bash:1,shell:1,zsh:1,yaml:1,yml:1,rb:1,ruby:1,toml:1,ini:1,dockerfile:1,r:1,pl:1,perl:1,conf:1,make:1,makefile:1,ps1:1,powershell:1};
+
+function highlightCode(code, lang){
+  lang = String(lang||'').toLowerCase();
+  var hash = HASH_LANGS[lang] ? '(?<![^\\s])#[^\\n]*' : (!lang ? '(?<![^\\s])#(?=\\s)[^\\n]*' : '(?!)');
+  var re = new RegExp(
+    '(\\/\\*[\\s\\S]*?\\*\\/|(?<!:)\\/\\/[^\\n]*|' + (lang==='css'||lang==='html'||lang==='json'?'(?!)':hash) + '|--(?=\\s)[^\\n]*)' + // 1 yorum
+    '|("(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|`(?:[^`\\\\]|\\\\[\\s\\S])*`)' +                                         // 2 metin
+    '|(\\b\\d+(?:\\.\\d+)?\\b)' +                                                                                                      // 3 sayı
+    '|\\b(' + KW + ')\\b' +                                                                                                            // 4 anahtar kelime
+    '|\\b([A-Za-z_$][\\w$]*)(?=\\s*\\()', 'g');                                                                                        // 5 fonksiyon
+  var out = '', last = 0, m;
+  while ((m = re.exec(code))) {
+    if (m[0] === '') { re.lastIndex++; continue; }
+    out += esc(code.slice(last, m.index));
+    var cls = m[1] ? 'comment' : m[2] ? 'string' : m[3] ? 'number' : m[4] ? 'keyword' : 'function';
+    out += '<span class="hl-' + cls + '">' + esc(m[0]) + '</span>';
+    last = m.index + m[0].length;
+  }
+  return out + esc(code.slice(last));
 }
 
-function insert(before, after) {
-  const ta = document.getElementById('editor');
-  const s = ta.selectionStart, e = ta.selectionEnd;
-  const selected = ta.value.substring(s, e);
-  ta.value = ta.value.substring(0,s) + before + selected + after + ta.value.substring(e);
-  ta.selectionStart = s + before.length;
-  ta.selectionEnd = e + before.length;
-  ta.focus(); render();
+var PH = /\u0000(\d+)\u0000/g;
+function resolve(s, st){
+  for (var i=0; i<12 && s.indexOf('\u0000')>=0; i++) s = s.replace(PH, function(_,n){ return st[+n]; });
+  return s;
 }
+function stash(st, html){ st.push(html); return '\u0000' + (st.length-1) + '\u0000'; }
 
-function insertLine(prefix) {
-  const ta = document.getElementById('editor');
-  const s = ta.selectionStart;
-  const lineStart = ta.value.lastIndexOf('\n', s-1) + 1;
-  ta.value = ta.value.substring(0,lineStart) + prefix + ta.value.substring(lineStart);
-  ta.selectionStart = ta.selectionEnd = s + prefix.length;
-  ta.focus(); render();
-}
+var DEST = '(<[^<>\\n]*>|(?:[^()\\s]|\\([^()\\s]*\\))+)';
+var RE_IMG  = new RegExp('!\\[([^\\]\\n]*)\\]\\(\\s*' + DEST + '(?:\\s+"([^"\\n]*)")?\\s*\\)', 'g');
+var RE_LINK = new RegExp('\\[((?:[^\\[\\]\\n]|\\[[^\\[\\]\\n]*\\])+)\\]\\(\\s*' + DEST + '(?:\\s+"([^"\\n]*)")?\\s*\\)', 'g');
+function destOf(d){ return d.charAt(0)==='<' ? d.slice(1,-1) : d; }
 
-function insertLink() {
-  const url = prompt('URL:','https://');
-  if (!url) return;
-  const text = prompt('Link metni:','Link') || 'Link';
-  insert(`[${text}](${url})`, '');
-}
-
-function insertCode() { insert('\n```\n', '\n```\n'); }
-function insertTable() {
-  const table = '\n| Başlık 1 | Başlık 2 | Başlık 3 |\n| --- | --- | --- |\n| Değer 1 | Değer 2 | Değer 3 |\n';
-  insert(table, '');
-}
-
-function copyHTML() {
-  const html = document.getElementById('preview').innerHTML;
-  navigator.clipboard.writeText(html).then(() => {
-    const btn = document.querySelector('[onclick="copyHTML()"]');
-    btn.textContent = '✓ Kopyalandı';
-    setTimeout(() => btn.textContent = 'HTML Kopyala', 2000);
+function inlineRaw(s, st, depth){
+  // kod aralıkları
+  s = s.replace(/(`+)(?!`)([^\n]*?[^`\n])\1(?!`)/g, function(_,q,c){ return stash(st, '<code>' + esc(c.replace(/^ (.*[^ ].*) $/,'$1')) + '</code>'); });
+  // ters bölü kaçışları
+  s = s.replace(/\\([\\`*_{}\[\]()#+\-.!~|<>])/g, function(_,c){ return stash(st, esc(c)); });
+  // resimler
+  s = s.replace(RE_IMG, function(all, alt, dest, title){
+    var u = safeUrl(destOf(dest));
+    if (!u) return stash(st, esc(alt));
+    return stash(st, '<img alt="' + esc(alt) + '" src="' + u + '"' + (title ? ' title="' + esc(title) + '"' : '') + ' loading="lazy">');
   });
+  // linkler
+  if (depth < 3) s = s.replace(RE_LINK, function(all, text, dest, title){
+    var u = safeUrl(destOf(dest));
+    var inner = inlineRaw(text, st, depth+1);
+    if (!u) return inner;
+    return stash(st, '<a href="' + u + '" target="_blank" rel="noopener noreferrer"' + (title ? ' title="' + esc(title) + '"' : '') + '>' + inner + '</a>');
+  });
+  // <https://...> ve <mail@x.com>
+  s = s.replace(/<((?:https?:\/\/|mailto:)[^\s<>]+|[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+)>/gi, function(_,a){
+    var href = /^(https?:|mailto:)/i.test(a) ? a : 'mailto:' + a;
+    var u = safeUrl(href);
+    return u ? stash(st, '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + esc(a) + '</a>') : esc(a);
+  });
+  s = esc(s);
+  var W = '\\p{L}\\p{N}_';
+  s = s.replace(/\*\*\*(?=[^\s*])([\s\S]*?[^\s*])\*\*\*/g, '<strong><em>$1</em></strong>');
+  s = s.replace(/\*\*(?=\S)([\s\S]*?\S)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(new RegExp('(^|[^'+W+'])__(?=\\S)([\\s\\S]*?\\S)__(?![' + W + '])','gu'), '$1<strong>$2</strong>');
+  s = s.replace(/\*(?=[^\s*])([\s\S]*?[^\s*])\*/g, '<em>$1</em>');
+  s = s.replace(new RegExp('(^|[^'+W+'])_(?=[^\\s_])([\\s\\S]*?[^\\s_])_(?![' + W + '])','gu'), '$1<em>$2</em>');
+  s = s.replace(/~~(?=\S)([\s\S]*?\S)~~/g, '<del>$1</del>');
+  return s;
+}
+function inline(s){
+  var st = [];
+  return resolve(inlineRaw(s, st, 0), st);
 }
 
-function downloadMD() {
-  const md = document.getElementById('editor').value;
-  const blob = new Blob([md], {type:'text/markdown'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'belge.md';
-  a.click();
+var R_FENCE = /^ {0,3}(`{3,}|~{3,})[ \t]*([^\s`]*)[^\n]*$/;
+var R_ATX   = /^ {0,3}(#{1,6})(?:[ \t]+(.*?))?(?:[ \t]+#+)?[ \t]*$/;
+var R_HR    = /^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/;
+var R_LI    = /^( *)([-*+]|\d{1,9}[.)])(?:[ \t]+(.*))?$/;
+var R_QUOTE = /^ {0,3}>/;
+var R_DELIM = /^\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$/;
+
+function splitRow(line){
+  line = line.trim().replace(/\\\|/g,'\u0001');
+  if (line.charAt(0)==='|') line = line.slice(1);
+  if (/\|$/.test(line) && !/\\$/.test(line.slice(0,-1))) line = line.slice(0,-1);
+  return line.split('|').map(function(c){ return c.trim().replace(/\u0001/g,'|'); });
+}
+function isTableStart(lines, i){
+  if (i+1 >= lines.length) return false;
+  var a = lines[i], b = lines[i+1];
+  if (a.indexOf('|') < 0 || !R_DELIM.test(b) || (b.indexOf('|') < 0 && b.indexOf('-') < 0)) return false;
+  if (b.indexOf('|') < 0) return false;
+  return splitRow(a).length === splitRow(b).length;
+}
+function startsBlock(lines, i){
+  var l = lines[i];
+  return R_FENCE.test(l) || R_ATX.test(l) || R_HR.test(l) || R_QUOTE.test(l) || R_LI.test(l) || isTableStart(lines, i);
+}
+function expandTabs(l){ return l.replace(/^[ \t]+/, function(w){ return w.replace(/\t/g,'    '); }); }
+
+function parseBlocks(lines, depth, tight){
+  var out = [], i = 0, n = lines.length, m;
+  while (i < n) {
+    var line = lines[i];
+    if (!line.trim()) { i++; continue; }
+    // kod bloğu
+    if ((m = R_FENCE.exec(line))) {
+      var fence = m[1], lg = m[2].replace(/[^\w+#.\-]/g,''), buf = [];
+      i++;
+      var closeRe = new RegExp('^ {0,3}' + (fence.charAt(0)==='`' ? '`' : '~') + '{' + fence.length + ',}[ \\t]*$');
+      while (i < n && !closeRe.test(lines[i])) { buf.push(lines[i]); i++; }
+      i++;
+      out.push('<pre><code' + (lg ? ' class="lang-' + esc(lg) + '"' : '') + '>' + highlightCode(buf.join('\n'), lg) + '</code></pre>');
+      continue;
+    }
+    // başlık
+    if ((m = R_ATX.exec(line))) {
+      var lv = m[1].length;
+      out.push('<h' + lv + '>' + inline(m[2] || '') + '</h' + lv + '>');
+      i++; continue;
+    }
+    // yatay çizgi
+    if (R_HR.test(line)) { out.push('<hr>'); i++; continue; }
+    // tablo
+    if (isTableStart(lines, i)) {
+      var head = splitRow(lines[i]), aligns = splitRow(lines[i+1]).map(function(c){
+        var l = c.charAt(0)===':', r = c.charAt(c.length-1)===':';
+        return l && r ? 'center' : r ? 'right' : l ? 'left' : '';
+      });
+      i += 2;
+      var cell = function(tag, txt, k){ return '<' + tag + (aligns[k] ? ' style="text-align:' + aligns[k] + '"' : '') + '>' + inline(txt) + '</' + tag + '>'; };
+      var h = '<table><thead><tr>' + head.map(function(c,k){ return cell('th', c, k); }).join('') + '</tr></thead>';
+      var rows = [];
+      while (i < n && lines[i].trim() && !R_FENCE.test(lines[i]) && !R_ATX.test(lines[i]) && !R_QUOTE.test(lines[i])) {
+        var cells = splitRow(lines[i]);
+        while (cells.length < head.length) cells.push('');
+        cells.length = head.length;
+        rows.push('<tr>' + cells.map(function(c,k){ return cell('td', c, k); }).join('') + '</tr>');
+        i++;
+      }
+      out.push(h + (rows.length ? '<tbody>' + rows.join('') + '</tbody>' : '') + '</table>');
+      continue;
+    }
+    // alıntı
+    if (R_QUOTE.test(line)) {
+      var q = [];
+      while (i < n && lines[i].trim() && (R_QUOTE.test(lines[i]) || (q.length && !startsBlock(lines, i)))) {
+        q.push(lines[i].replace(/^ {0,3}> ?/, '')); i++;
+      }
+      out.push('<blockquote>' + (depth < 6 ? parseBlocks(q, depth+1, false) : '<p>' + inline(q.join('\n')).replace(/\n/g,'<br>') + '</p>') + '</blockquote>');
+      continue;
+    }
+    // liste
+    if ((m = R_LI.exec(line)) && depth < 8) {
+      var r = parseList(lines, i, depth);
+      out.push(r.html); i = r.next; continue;
+    }
+    // paragraf
+    var p = [line.trim()];
+    i++;
+    while (i < n && lines[i].trim() && !startsBlock(lines, i)) { p.push(lines[i].trim()); i++; }
+    var body = inline(p.join('\n')).replace(/\n/g, '<br>');
+    out.push(tight ? body : '<p>' + body + '</p>');
+  }
+  return out.join(tight ? '' : '\n');
 }
 
-function clearEditor() {
-  if (!confirm('İçeriği temizlemek istiyor musunuz?')) return;
-  document.getElementById('editor').value = '';
+function parseList(lines, i, depth){
+  var n = lines.length;
+  var first = R_LI.exec(expandTabs(lines[i]));
+  var base = first[1].length, ordered = /\d/.test(first[2].charAt(0));
+  var start = ordered ? parseInt(first[2], 10) : 1;
+  var items = [], cur = null, loose = false, sawBlank = false;
+  var j = i;
+  for (; j < n; j++) {
+    var raw = lines[j];
+    if (!raw.trim()) {
+      // liste devam ediyor mu?
+      var k = j + 1; while (k < n && !lines[k].trim()) k++;
+      if (k >= n) break;
+      var nx = expandTabs(lines[k]), nm = R_LI.exec(nx);
+      var ind = nx.length - nx.replace(/^ +/,'').length;
+      if (nm && ind <= base + 1) { if (/\d/.test(nm[2].charAt(0)) !== ordered) break; if (cur) loose = true; }
+      else if (ind <= base) break;
+      if (cur) cur.lines.push('');
+      sawBlank = true;
+      continue;
+    }
+    var l = expandTabs(raw), lm = R_LI.exec(l);
+    var indent = l.length - l.replace(/^ +/, '').length;
+    if (lm && indent <= base + 1 && !R_HR.test(l)) {
+      if (/\d/.test(lm[2].charAt(0)) !== ordered) break;
+      cur = { marker: lm[2], width: indent + lm[2].length + 1, lines: [lm[3] || ''] };
+      items.push(cur);
+      continue;
+    }
+    if (!cur) break;
+    if (indent > base || (!startsBlock(lines, j) && cur.lines[cur.lines.length-1] !== '')) {
+      var strip = Math.min(indent, cur.width);
+      cur.lines.push(l.slice(strip));
+      continue;
+    }
+    break;
+  }
+  var html = items.map(function(it){
+    var ls = it.lines, task = '';
+    var tm = /^\[([ xX])\][ \t]+/.exec(ls[0]);
+    if (tm) { task = '<input type="checkbox" disabled' + (tm[1] !== ' ' ? ' checked' : '') + '> '; ls = [ls[0].slice(tm[0].length)].concat(ls.slice(1)); }
+    var inner = parseBlocks(ls, depth+1, !loose);
+    return '<li' + (tm ? ' class="task"' : '') + '>' + task + inner + '</li>';
+  }).join('');
+  var tag = ordered ? 'ol' : 'ul';
+  var startAttr = ordered && start !== 1 ? ' start="' + start + '"' : '';
+  return { html: '<' + tag + startAttr + '>' + html + '</' + tag + '>', next: j };
+}
+
+function parseMarkdown(md){
+  md = String(md).replace(/\u0000/g,'').replace(/\r\n?/g,'\n');
+  return parseBlocks(md.split('\n'), 0, false);
+}
+window.parseMarkdown = parseMarkdown;
+
+/* ── Render, istatistik, kayıt ──────────────────────── */
+var saveTimer = null, renderTimer = null;
+function updateStats(md){
+  var words = md.trim() ? md.trim().split(/\s+/).length : 0;
+  var nl = md.split('\n').length;
+  var u = function(k, n){ var w = t(k); return lang === 'en' && n === 1 ? w.replace(/s$/, '') : w; };
+  $('st-words').textContent = words + u('words', words);
+  $('st-chars').textContent = md.length + u('chars', md.length);
+  $('st-lines').textContent = nl + u('lines', nl);
+  $('st-read').textContent = (words ? Math.max(1, Math.round(words / 200)) : 0) + t('read');
+}
+function flushSave(){
+  clearTimeout(saveTimer); saveTimer = null;
+  if (!lsSet('tektik-md', $('editor').value)) flash(t('e_save'));
+}
+function render(){
+  clearTimeout(renderTimer); renderTimer = null;
+  var md = $('editor').value;
+  $('preview').innerHTML = parseMarkdown(md);
+  updateStats(md);
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(flushSave, 400);
+}
+function onInput(){
+  var len = $('editor').value.length;
+  if (len < 60000) { render(); return; }
+  updateStats($('editor').value);
+  clearTimeout(renderTimer); renderTimer = setTimeout(render, 200);
+}
+window.render = render;
+$('editor').addEventListener('input', onInput);
+window.addEventListener('pagehide', function(){ if (saveTimer) flushSave(); });
+
+var flashTimer = null;
+function flash(msg){
+  var el = $('st-msg'); el.textContent = msg;
+  clearTimeout(flashTimer); flashTimer = setTimeout(function(){ el.textContent = ''; }, 4000);
+}
+
+/* ── Düzenleme yardımcıları (Ctrl+Z korunur) ────────── */
+function replaceRange(start, end, text, selStart, selEnd){
+  var ta = $('editor');
+  ta.focus();
+  ta.setSelectionRange(start, end);
+  var ok = false;
+  try { ok = document.execCommand('insertText', false, text); } catch(e){}
+  if (!ok || ta.value.substr(start, text.length) !== text) {
+    ta.setRangeText(text, start, end, 'end');
+  }
+  ta.setSelectionRange(selStart, selEnd);
   render();
 }
 
-// ── Fullscreen ───────────────────────────────────────
+function insert(before, after){
+  var ta = $('editor'), v = ta.value, s = ta.selectionStart, e = ta.selectionEnd;
+  var sel = v.slice(s, e);
+  // zaten sarılıysa kaldır
+  var skip = before === '*' && v.charAt(s-2) === '*' && v.charAt(e+1) === '*';
+  if (!skip && s >= before.length && v.substr(s - before.length, before.length) === before && v.substr(e, after.length) === after) {
+    replaceRange(s - before.length, e + after.length, sel, s - before.length, e - before.length);
+    return;
+  }
+  replaceRange(s, e, before + sel + after, s + before.length, s + before.length + sel.length);
+}
+
+function insertLine(kind){
+  var ta = $('editor'), v = ta.value, s = ta.selectionStart, e = ta.selectionEnd;
+  var ls = v.lastIndexOf('\n', s - 1) + 1;
+  var e2 = (e > s && v.charAt(e-1) === '\n') ? e - 1 : e;
+  var le = v.indexOf('\n', e2); if (le < 0) le = v.length;
+  var lines = v.slice(ls, le).split('\n');
+  var heading = /^h([1-6])$/.exec(kind), level = heading ? +heading[1] : 0;
+  var reH = /^( {0,3})(#{1,6})[ \t]+/, reL = /^( *)(?:[-*+]|\d+[.)])[ \t]+/, reQ = /^( {0,3})>[ \t]?/;
+  var targets = lines.filter(function(l){ return l.trim(); });
+  var allEmpty = targets.length === 0;
+  var has = function(l){
+    if (heading) { var m = reH.exec(l); return !!m && m[2].length === level; }
+    if (kind === 'ul') return /^ *[-*+][ \t]+/.test(l);
+    if (kind === 'ol') return /^ *\d+[.)][ \t]+/.test(l);
+    return reQ.test(l);
+  };
+  var off = !allEmpty && targets.every(has), num = 0;
+  var res = lines.map(function(l){
+    if (!l.trim() && !allEmpty) return l;
+    var body = l;
+    if (heading) body = l.replace(reH, '$1');
+    else if (kind === 'ul' || kind === 'ol') body = l.replace(reL, '$1');
+    else body = l.replace(reQ, '$1');
+    if (off) return body;
+    num++;
+    var lead = /^ */.exec(body)[0], rest = body.slice(lead.length);
+    if (heading) return new Array(level+1).join('#') + ' ' + body.replace(/^ +/, '');
+    if (kind === 'ul') return lead + '- ' + rest;
+    if (kind === 'ol') return lead + num + '. ' + rest;
+    return '> ' + body.replace(/^ +/, '');
+  }).join('\n');
+  var old = v.slice(ls, le);
+  var cs, ce;
+  if (s === e) { cs = ce = Math.max(ls, s + (res.length - old.length)); }
+  else { cs = ls; ce = ls + res.length; }
+  replaceRange(ls, le, res, cs, ce);
+}
+
+function insertBlock(text, caretOffset){
+  var ta = $('editor'), v = ta.value, e = ta.selectionEnd;
+  var le = v.indexOf('\n', e); if (le < 0) le = v.length;
+  var lineStart = v.lastIndexOf('\n', e - 1) + 1;
+  var lineEmpty = !v.slice(lineStart, le).trim();
+  var pre = lineEmpty ? '' : '\n\n', post = '\n';
+  var at = lineEmpty ? lineStart : le;
+  var endAt = lineEmpty ? le : le;
+  var full = pre + text + post;
+  var c = at + pre.length + (caretOffset == null ? text.length : caretOffset);
+  replaceRange(at, endAt, full, c, c);
+}
+
+function insertLink(){
+  var ta = $('editor'), s = ta.selectionStart, e = ta.selectionEnd, sel = ta.value.slice(s, e).trim();
+  var url, text;
+  if (/^https?:\/\/\S+$/i.test(sel)) { url = sel; text = prompt(t('q_text'), t('q_linkdef')); if (text === null) return; text = text || t('q_linkdef'); }
+  else if (sel) { url = prompt(t('q_url'), 'https://'); if (!url || url === 'https://') return; text = sel; }
+  else {
+    url = prompt(t('q_url'), 'https://'); if (!url || url === 'https://') return;
+    text = prompt(t('q_text'), t('q_linkdef')); if (text === null) return; text = text || t('q_linkdef');
+  }
+  url = url.trim().replace(/ /g,'%20').replace(/\(/g,'%28').replace(/\)/g,'%29');
+  text = text.replace(/([\[\]\\])/g,'\\$1');
+  var md = '[' + text + '](' + url + ')';
+  replaceRange(s, e, md, s + md.length, s + md.length);
+}
+
+function insertCode(){
+  var ta = $('editor'), s = ta.selectionStart, e = ta.selectionEnd, sel = ta.value.slice(s, e);
+  if (sel) { var body = '```\n' + sel.replace(/\n$/,'') + '\n```'; replaceRange(s, e, body, s + 4, s + 4 + sel.replace(/\n$/,'').length); return; }
+  insertBlock('```\n\n```', 4);
+}
+function insertTable(){
+  var tbl = '| ' + t('th1') + ' | ' + t('th2') + ' | ' + t('th3') + ' |\n| --- | --- | --- |\n| ' + t('tv1') + ' | ' + t('tv2') + ' | ' + t('tv3') + ' |';
+  insertBlock(tbl);
+}
+function insertHr(){ insertBlock('---'); }
+window.insert = insert; window.insertLine = insertLine; window.insertLink = insertLink;
+window.insertCode = insertCode; window.insertTable = insertTable; window.insertHr = insertHr;
+
+/* ── Kopyala / indir / temizle ──────────────────────── */
+function copyText(text){
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(text).catch(function(){ return legacyCopy(text); });
+  }
+  return legacyCopy(text);
+}
+function legacyCopy(text){
+  return new Promise(function(res, rej){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly',''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta); ta.select();
+    var ok = false; try { ok = document.execCommand('copy'); } catch(e){}
+    document.body.removeChild(ta);
+    ok ? res() : rej(new Error('copy'));
+  });
+}
+var copyBtnTimer = null;
+window.copyHTML = function(){
+  var btn = $('btn-copyhtml');
+  copyText($('preview').innerHTML).then(function(){
+    btn.textContent = t('copied');
+    clearTimeout(copyBtnTimer); copyBtnTimer = setTimeout(function(){ btn.textContent = t('copyhtml'); }, 2000);
+  }, function(){ flash(t('e_copy')); });
+};
+window.copyLink = function(btn){
+  copyText('https://tektik.la/markdown').then(function(){
+    btn.textContent = t('linkcopied');
+    setTimeout(function(){ btn.textContent = t('copylink'); }, 2000);
+  }, function(){ flash(t('e_copy')); });
+};
+window.downloadMD = function(){
+  var blob = new Blob([$('editor').value], {type:'text/markdown;charset=utf-8'});
+  var url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = 'belge.md';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+};
+window.clearEditor = function(){
+  if (!confirm(t('q_clear'))) return;
+  var ta = $('editor');
+  if (ta.value) replaceRange(0, ta.value.length, '', 0, 0); else render();
+};
+
+/* ── Tam ekran ──────────────────────────────────────── */
 var isFullscreen = false;
-function toggleFullscreen() {
+window.toggleFullscreen = function(){
   isFullscreen = !isFullscreen;
-  document.getElementById('fs-btn').textContent = isFullscreen ? '✕ Çık' : '⛶ Tam Ekran';
+  $('fs-btn').textContent = isFullscreen ? t('fsx') : t('fs');
   document.querySelector('.editor-wrap').classList.toggle('fullscreen', isFullscreen);
-}
-document.addEventListener('keydown', function(e) {
-  if (e.key === 'Escape' && isFullscreen) toggleFullscreen();
-});
+  document.body.classList.toggle('fs-on', isFullscreen);
+};
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && isFullscreen) window.toggleFullscreen(); });
 
-// ── Kısayollar ───────────────────────────────────────
-document.getElementById('editor').addEventListener('keydown', function(e) {
-  if (e.ctrlKey || e.metaKey) {
-    if (e.key === 'b') { e.preventDefault(); insert('**','**'); }
-    if (e.key === 'i') { e.preventDefault(); insert('*','*'); }
-    if (e.key === 'k') { e.preventDefault(); insertLink(); }
-    if (e.key === 'o') { e.preventDefault(); loadMDFile(); }
+/* ── Kısayollar ve Tab ──────────────────────────────── */
+var tabFree = false;
+$('editor').addEventListener('keydown', function(e){
+  var k = (e.key || '').toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey) {
+    if (k === 'b') { e.preventDefault(); insert('**','**'); return; }
+    if (k === 'i') { e.preventDefault(); insert('*','*'); return; }
+    if (k === 'k') { e.preventDefault(); insertLink(); return; }
+    if (k === 'o') { e.preventDefault(); window.loadMDFile(); return; }
   }
-  // Tab → 2 boşluk
-  if (e.key === 'Tab') {
+  if (k === 'escape') { tabFree = !isFullscreen; return; }
+  if (k === 'tab' && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
+    if (tabFree) { tabFree = false; return; }
     e.preventDefault();
-    const ta = e.target;
-    const s = ta.selectionStart;
-    ta.value = ta.value.substring(0,s) + '  ' + ta.value.substring(ta.selectionEnd);
-    ta.selectionStart = ta.selectionEnd = s + 2;
-    render();
+    var ta = e.target;
+    replaceRange(ta.selectionStart, ta.selectionEnd, '  ', ta.selectionStart + 2, ta.selectionStart + 2);
+    return;
   }
+  if (k !== 'shift' && k !== 'control' && k !== 'alt' && k !== 'meta') tabFree = false;
 });
 
-// ── .md Dosyası Yükleme ──────────────────────────────
-function loadMDFile() { document.getElementById('md-file-input').click(); }
-function handleMDFile(input) {
-  const file = input.files[0];
+/* ── Dosya yükleme / sürükle-bırak ──────────────────── */
+function loadFile(file){
   if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    document.getElementById('editor').value = e.target.result;
-    render();
+  if (file.size > 2 * 1024 * 1024) { flash(t('e_big')); return; }
+  var okName = /\.(md|markdown|mdown|txt)$/i.test(file.name || '');
+  if (!okName && !/^text\//.test(file.type || '')) { flash(t('e_type')); return; }
+  var reader = new FileReader();
+  reader.onload = function(ev){
+    var txt = String(ev.target.result || '').replace(/^\uFEFF/, '').replace(/\u0000/g, '');
+    var ta = $('editor');
+    replaceRange(0, ta.value.length, txt, 0, 0);
+    flash(t('loaded'));
   };
-  reader.readAsText(file);
-  input.value = '';
-}
-function handleDrop(e) {
-  e.preventDefault();
-  document.getElementById('editor').classList.remove('drag-over');
-  const file = e.dataTransfer.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(ev) {
-    document.getElementById('editor').value = ev.target.result;
-    render();
-  };
+  reader.onerror = function(){ flash(t('e_read')); };
   reader.readAsText(file);
 }
+window.loadMDFile = function(){ $('md-file-input').click(); };
+window.handleMDFile = function(input){ loadFile(input.files[0]); input.value = ''; };
+window.handleDragOver = function(e){
+  var types = e.dataTransfer && e.dataTransfer.types ? Array.prototype.slice.call(e.dataTransfer.types) : [];
+  if (types.indexOf('Files') >= 0) { e.preventDefault(); $('editor').classList.add('drag-over'); }
+};
+window.handleDrop = function(e){
+  $('editor').classList.remove('drag-over');
+  var f = e.dataTransfer && e.dataTransfer.files;
+  if (f && f.length) { e.preventDefault(); loadFile(f[0]); }
+};
 
-// ── Syntax Highlighting ──────────────────────────────
-function highlightCode(code, lang) {
-  let h = code
-    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  // Yorumlar
-  h = h.replace(/(\/\/[^\n]*|#[^\n]*|\/\*[\s\S]*?\*\/)/g,'<span class="hl-comment">$1</span>');
-  // String'ler
-  h = h.replace(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`)/g,'<span class="hl-string">$1</span>');
-  // Sayılar
-  h = h.replace(/\b(\d+\.?\d*)\b/g,'<span class="hl-number">$1</span>');
-  // Keyword'ler
-  const kw = 'function|const|let|var|return|if|else|for|while|class|import|export|from|async|await|new|this|typeof|null|undefined|true|false|def|print|self|in|not|and|or|pass';
-  h = h.replace(new RegExp('\\b('+kw+')\\b','g'),'<span class="hl-keyword">$1</span>');
-  // Fonksiyon çağrıları
-  h = h.replace(/\b([a-zA-Z_][a-zA-Z0-9_]*)\s*(?=\()/g,'<span class="hl-function">$1</span>');
-  return h;
+/* ── Dil ────────────────────────────────────────────── */
+function applyLang(){
+  document.documentElement.lang = lang;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function(el){ el.textContent = t(el.getAttribute('data-i18n')); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-title]'), function(el){ el.title = t(el.getAttribute('data-i18n-title')); });
+  $('editor').placeholder = t('ph');
+  $('btn-copyhtml').textContent = t('copyhtml');
+  $('fs-btn').textContent = isFullscreen ? t('fsx') : t('fs');
+  $('btn-tr').classList.toggle('active', lang === 'tr');
+  $('btn-en').classList.toggle('active', lang === 'en');
+  updateStats($('editor').value);
 }
+window.setLang = function(l){
+  var prev = lang;
+  lang = l === 'en' ? 'en' : 'tr';
+  lsSet('tektik-lang', lang);
+  // dokunulmamış örnek metni yeni dile çevir
+  var ta = $('editor');
+  if (prev !== lang && ta.value === T[prev].sample) { ta.value = t('sample'); render(); }
+  applyLang();
+};
 
-// Load saved content
-const saved = localStorage.getItem('tektik-md');
-if (saved) {
-  document.getElementById('editor').value = saved;
-} else {
-  document.getElementById('editor').value = `# Merhaba! 👋
-
-Burası **Markdown Editör**. Sol tarafta yazın, sağda anında önizleyin.
-
-## Özellikler
-
-- **Kalın**, *italik*, ~~üstü çizili~~ metin
-- Başlıklar (H1, H2, H3...)
-- Listeler ve sıralı listeler
-- \`Kod\` ve kod blokları
-- [Linkler](https://tektik.la)
-- Tablolar
-- Alıntılar
-
-## Örnek Kod
-
-\`\`\`
-function merhaba() {
-  console.log("Merhaba Dünya!");
-}
-\`\`\`
-
-> Araç çubuğundaki butonları kullanarak kolayca biçimlendirme ekleyebilirsiniz.
-
----
-
-*tektik.la — Tek tıkla hallet.*`;
-}
+/* ── Başlangıç ──────────────────────────────────────── */
+var saved = lsGet('tektik-md');
+$('editor').value = saved !== null ? saved : t('sample');
+applyLang();
 render();
-</script>
-
-<script>
-(function(){
-  var _lang = localStorage.getItem('tektik-lang') || 'tr';
-  var _tr_h1 = null, _tr_sub = null;
-
-  var _en = {
-    h1: 'live markdown<br><em>editor</em>',
-    sub: '',
-    title: document.title,
-    meta: (document.querySelector('meta[name="description"]')||{}).content||'',
-  };
-
-  function _applyLang(lang) {
-    _lang = lang;
-    localStorage.setItem('tektik-lang', lang);
-    var h1 = document.getElementById('hero-h1');
-    var sub = document.getElementById('hero-sub');
-    if (lang === 'en') {
-      if (h1 && _en.h1) h1.innerHTML = _en.h1;
-      if (sub && _en.sub) sub.textContent = _en.sub;
-    } else {
-      if (h1 && _tr_h1) h1.innerHTML = _tr_h1;
-      if (sub && _tr_sub) sub.textContent = _tr_sub;
-    }
-    var btnTr = document.getElementById('btn-tr');
-    var btnEn = document.getElementById('btn-en');
-    if (btnTr) btnTr.classList.toggle('active', lang==='tr');
-    if (btnEn) btnEn.classList.toggle('active', lang==='en');
-  }
-
-  window.setLang = _applyLang;
-
-  document.addEventListener('DOMContentLoaded', function(){
-    var h1 = document.getElementById('hero-h1');
-    var sub = document.getElementById('hero-sub');
-    if (h1) _tr_h1 = h1.innerHTML;
-    if (sub) _tr_sub = sub.textContent;
-    _applyLang(_lang);
-  });
-})();
-</script>
-
-<script>
-(function(){
-  var _trLabels = [("Kalın", "Bold"), ("İtalik", "Italic"), ("Başlık", "Heading"), ("Liste", "List"), ("Görsel", "Image"), ("Alıntı", "Quote"), ("HTML Kopyala", "Copy HTML"), ("Markdown Kopyala", "Copy Markdown"), ("Temizle", "Clear"), ("Yaz", "Write"), ("Önizle", "Preview")];
-  var _trPhs = [("Markdown yazın...", "Type Markdown...")];
-
-  function _applyDomLang(lang) {
-    if (lang === 'en') {
-      // Text node'larını çevir
-      _trLabels.forEach(function(pair) {
-        document.querySelectorAll('button, label, span, div, p, h2, h3, td, th, option').forEach(function(el) {
-          if (el.children.length === 0 && el.textContent.trim() === pair[0]) {
-            el.textContent = pair[1];
-          }
-        });
-      });
-      // Placeholder'ları çevir
-      _trPhs.forEach(function(pair) {
-        document.querySelectorAll('input, textarea').forEach(function(el) {
-          if (el.placeholder && el.placeholder.indexOf(pair[0]) !== -1) {
-            el.placeholder = el.placeholder.replace(pair[0], pair[1]);
-          }
-        });
-      });
-    }
-  }
-
-  var _origSetLang = window.setLang;
-  window.setLang = function(lang) {
-    if (_origSetLang) _origSetLang(lang);
-    _applyDomLang(lang);
-  };
-
-  document.addEventListener('DOMContentLoaded', function() {
-    var lang = localStorage.getItem('tektik-lang') || 'tr';
-    if (lang === 'en') _applyDomLang('en');
-  });
 })();
 </script>
 </body>
