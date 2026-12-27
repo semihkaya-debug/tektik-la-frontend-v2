@@ -8,7 +8,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
-<meta name="description" content="HTML entity encode/decode, URL encode/decode, Unicode dönüşümü. Ücretsiz online araç.">
+<meta name="description" content="HTML entity encode/decode, URL encode/decode, Unicode (\u00fc) dönüşümü. Güvenli, ücretsiz, tarayıcında çalışır.">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-GFPX2NXXR8"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-GFPX2NXXR8");</script>
 <style>
@@ -30,6 +30,13 @@ h1{font-size:clamp(48px,7vw,88px);font-weight:800;line-height:0.95;letter-spacin
 h1 em{font-style:normal;color:var(--accent)}
 .hero-sub{font-size:15px;color:var(--text2)}
 .main{max-width:860px;margin:0 auto;padding:0 40px 80px}
+.mode-tabs{flex-wrap:wrap;max-width:100%}
+.optbar{display:flex;gap:16px;flex-wrap:wrap;margin:-6px 0 16px}
+.opt{display:flex;align-items:center;gap:8px;font-family:'Space Mono',monospace;font-size:12px;color:var(--text2);cursor:pointer}
+.opt input{accent-color:var(--accent);width:16px;height:16px}
+textarea.is-err{color:#ff6060;border-color:#ff6060}
+textarea{min-width:0}
+.ctrl-btn.active{border-color:var(--accent);color:var(--accent)}
 .mode-tabs{display:flex;gap:4px;background:var(--bg3);border-radius:10px;padding:4px;margin-bottom:20px;width:fit-content}
 .mode-tab{padding:8px 20px;border-radius:7px;border:none;background:transparent;color:var(--text2);font-family:'Space Mono',monospace;font-size:12px;cursor:pointer;transition:all 0.2s}
 .mode-tab.active{background:var(--card);color:var(--text);border:1px solid var(--border)}
@@ -54,7 +61,7 @@ textarea:focus{border-color:var(--accent)}
 footer{border-top:1px solid var(--border);padding:20px 40px;display:flex;justify-content:center}
 footer p,footer a{font-family:'Space Mono',monospace;font-size:11px;color:var(--text2)!important;text-decoration:none!important}
 footer a:hover{color:var(--accent)!important}
-@media(max-width:600px){header{padding:16px 20px}.hero,.main{padding-left:20px;padding-right:20px}.editor-grid{grid-template-columns:1fr}}
+@media(max-width:600px){header .header-inner{padding:12px 20px}.content{width:100%}.mode-tab{padding:8px 12px;flex:1 1 auto}.pane,.main{min-width:0}textarea{min-height:180px}.action-row .btn-primary,.action-row .btn-sec{flex:1;padding:12px 10px}.share-bar{padding:20px}footer{flex-wrap:wrap;gap:10px;padding:24px 20px}.seo-section{padding:32px 20px 48px}.hero,.main{padding-left:20px;padding-right:20px}.editor-grid{grid-template-columns:1fr}}
   .seo-section{max-width:860px;margin:0 auto;padding:40px 40px 60px;border-top:1px solid var(--border);text-align:left}
   .seo-h2{font-size:clamp(18px,2.5vw,24px);font-weight:800;letter-spacing:-0.5px;margin-bottom:12px;color:var(--text)}
   .seo-desc{font-size:14px;color:var(--text2);line-height:1.8;margin-bottom:24px}
@@ -81,58 +88,58 @@ footer a:hover{color:var(--accent)!important}
 </header>
 
   <div class="hero">
-    <div class="hero-tag">geliştirici aracı</div>
-    <h1>html encode <em>& decode</em></h1>
-    <p class="hero-sub">HTML entity, URL encode, Unicode dönüşümü. Hızlı ve ücretsiz.</p>
+    <div class="hero-tag" id="hero-tag">geliştirici aracı</div>
+    <h1 id="hero-h1">html encode <em>& decode</em></h1>
+    <p class="hero-sub" id="hero-sub"></p>
   </div>
-
   <div class="main">
-    <div class="mode-tabs">
-      <button class="mode-tab active" onclick="setMode('html-encode')">HTML Encode</button>
-      <button class="mode-tab" onclick="setMode('html-decode')">HTML Decode</button>
-      <button class="mode-tab" onclick="setMode('url-encode')">URL Encode</button>
-      <button class="mode-tab" onclick="setMode('url-decode')">URL Decode</button>
-      <button class="mode-tab" onclick="setMode('unicode')">Unicode</button>
+    <div class="mode-tabs" role="tablist">
+      <button class="mode-tab active" id="tab-html-encode" role="tab" onclick="setMode('html-encode')">HTML Encode</button>
+      <button class="mode-tab" id="tab-html-decode" role="tab" onclick="setMode('html-decode')">HTML Decode</button>
+      <button class="mode-tab" id="tab-url-encode" role="tab" onclick="setMode('url-encode')">URL Encode</button>
+      <button class="mode-tab" id="tab-url-decode" role="tab" onclick="setMode('url-decode')">URL Decode</button>
+      <button class="mode-tab" id="tab-unicode-encode" role="tab" onclick="setMode('unicode-encode')">Unicode Encode</button>
+      <button class="mode-tab" id="tab-unicode-decode" role="tab" onclick="setMode('unicode-decode')">Unicode Decode</button>
     </div>
-
+    <div class="optbar" id="optbar" style="display:none">
+      <label class="opt" id="opt-allNonAscii" style="display:none"><input type="checkbox" id="chk-allNonAscii" onchange="setOpt('allNonAscii',this.checked)"><span id="lbl-allNonAscii"></span></label>
+      <label class="opt" id="opt-fullUrl" style="display:none"><input type="checkbox" id="chk-fullUrl" onchange="setOpt('fullUrl',this.checked)"><span id="lbl-fullUrl"></span></label>
+      <label class="opt" id="opt-plusSpace" style="display:none"><input type="checkbox" id="chk-plusSpace" onchange="setOpt('plusSpace',this.checked)"><span id="lbl-plusSpace"></span></label>
+      <label class="opt" id="opt-es6" style="display:none"><input type="checkbox" id="chk-es6" onchange="setOpt('es6',this.checked)"><span id="lbl-es6"></span></label>
+    </div>
     <div class="editor-grid">
       <div class="pane">
-        <div class="pane-label"><span id="in-label">GİRİŞ</span><span id="in-count">0 karakter</span></div>
-        <textarea id="input" placeholder="Metni buraya girin..." oninput="convert()"></textarea>
+        <div class="pane-label"><span id="in-label">GİRİŞ</span><span id="in-count">0</span></div>
+        <textarea id="input" oninput="convert()" spellcheck="false"></textarea>
       </div>
       <div class="pane">
-        <div class="pane-label"><span id="out-label">ÇIKTI</span><span id="out-count">0 karakter</span></div>
-        <textarea id="output" readonly placeholder="Dönüştürülmüş metin burada görünür..."></textarea>
+        <div class="pane-label"><span id="out-label">ÇIKTI</span><span id="out-count">0</span></div>
+        <textarea id="output" readonly></textarea>
       </div>
     </div>
-
     <div class="action-row">
-      <button class="btn-primary" onclick="copyOutput()">Kopyala</button>
-      <button class="btn-sec" onclick="swapTexts()">⇄ Yer Değiştir</button>
-      <button class="btn-sec" onclick="clearAll()">✕ Temizle</button>
-      <button class="btn-sec" onclick="loadSample()">Örnek</button>
+      <button class="btn-primary" id="copy-btn" onclick="copyOutput()">Kopyala</button>
+      <button class="btn-sec" id="swap-btn" onclick="swapTexts()">⇄ Yer Değiştir</button>
+      <button class="btn-sec" id="clear-btn" onclick="clearAll()">✕ Temizle</button>
+      <button class="btn-sec" id="sample-btn" onclick="loadSample()">Örnek</button>
     </div>
   </div>
-
-  
-
-
 <div style="max-width:860px;margin:0 auto;padding:0 40px 40px;border-top:none">
   <a href="/blog/html-karakter-donusturme-ve-entity-rehberi" style="display:inline-flex;align-items:center;gap:8px;font-family:'Space Mono',monospace;font-size:12px;color:var(--text2);text-decoration:none;border:1px solid var(--border);border-radius:8px;padding:10px 16px;transition:all 0.2s" onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text2)'">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-    HTML Karakter Dönüştürme Rehberi
+    <span id="blog-text">HTML Karakter Dönüştürme Rehberi</span>
   </a>
 </div>
 <div class="seo-section">
-<h2 class="seo-h2">HTML Entity, URL Encode ve Unicode Dönüştürücü</h2>
-<p class="seo-desc">HTML karakterlerini entity kodlarına dönüştür, URL'leri encode/decode et. Yazılımcılar için vazgeçilmez olan bu araç tamamen tarayıcında çalışır. Verileriniz sunucuya gönderilmez.</p>
+<h2 class="seo-h2" id="seo-h2">HTML Entity, URL Encode ve Unicode Dönüştürücü</h2>
+<p class="seo-desc" id="seo-desc">HTML karakterlerini entity kodlarına dönüştür, URL'leri encode/decode et. Yazılımcılar için vazgeçilmez olan bu araç tamamen tarayıcında çalışır. Verileriniz sunucuya gönderilmez.</p>
 </div>
 <div class="share-bar">
-    <span class="share-label">Paylaş</span>
+    <span class="share-label" id="share-label">Paylaş</span>
     <a class="share-btn x" href="https://twitter.com/intent/tweet?text=HTML Encode/Decode — tektik.la&url=https://tektik.la/html-encode" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.742l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg> Twitter</a>
     <a class="share-btn wa" href="https://wa.me/?text=https://tektik.la/html-encode" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> WhatsApp</a>
     <a class="share-btn tg" href="https://t.me/share/url?url=https://tektik.la/html-encode" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg> Telegram</a>
-    <button class="share-btn cp" onclick="navigator.clipboard.writeText('https://tektik.la/html-encode').then(()=>{this.textContent='✓ Kopyalandı!';setTimeout(()=>this.textContent='🔗 Linki Kopyala',2000)})">🔗 Linki Kopyala</button>
+    <button class="share-btn cp" id="btn-copylink" onclick="copyLink(this)">🔗 Linki Kopyala</button>
   </div>
     <footer>
     <p>tektik.la</p>
@@ -140,144 +147,155 @@ footer a:hover{color:var(--accent)!important}
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
       info@tektik.la
     </a>
-    <p>© 2025 — Tüm araçlar ücretsiz</p>
+    <p id="footer-text">© 2026 — Tüm araçlar ücretsiz</p>
   </footer>
 </div>
 <script>
-function toggleTheme(){var t=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',t);localStorage.setItem('tektik-theme',t)}
-var _lang=localStorage.getItem('tektik-lang')||'tr';
-function setLang(l){_lang=l;localStorage.setItem('tektik-lang',l);document.getElementById('btn-tr').classList.toggle('active',l==='tr');document.getElementById('btn-en').classList.toggle('active',l==='en')}
-setLang(_lang);
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+var theme = lsGet('tektik-theme') === 'light' ? 'light' : 'dark';
+var lang = lsGet('tektik-lang') === 'en' ? 'en' : 'tr';
+var mode = 'html-encode', opts = { allNonAscii:false, fullUrl:false, plusSpace:false, es6:false }, outText = '';
+document.documentElement.setAttribute('data-theme', theme);
+window.toggleTheme = function(){ theme = theme==='dark'?'light':'dark'; document.documentElement.setAttribute('data-theme', theme); lsSet('tektik-theme', theme); };
 
-var currentMode='html-encode';
-var SAMPLES={
-  'html-encode':'<div class="test">Hello & "World" <script>alert(\'xss\')<\/script></div>',
-  'html-decode':'&lt;div class=&quot;test&quot;&gt;Hello &amp; World&lt;/div&gt;',
+var MODES = ['html-encode','html-decode','url-encode','url-decode','unicode-encode','unicode-decode'];
+var PAIR = { 'html-encode':'html-decode','html-decode':'html-encode','url-encode':'url-decode','url-decode':'url-encode','unicode-encode':'unicode-decode','unicode-decode':'unicode-encode' };
+var OPTMAP = { 'html-encode':'allNonAscii', 'url-encode':'fullUrl', 'url-decode':'plusSpace', 'unicode-encode':'es6' };
+var SAMPLES = {
+  'html-encode':'<div class="test">Hello & "World" şğü <script>alert(\'xss\')<\/script></div>',
+  'html-decode':'&lt;div class=&quot;test&quot;&gt;Hello &amp; World &#351;&eacute; &euro;&lt;/div&gt;',
   'url-encode':'https://example.com/arama?q=merhaba dünya&lang=tr',
   'url-decode':'https%3A%2F%2Fexample.com%2Farama%3Fq%3Dmerhaba%20d%C3%BCnya%26lang%3Dtr',
-  'unicode':'Merhaba Dünya! 🌍'
+  'unicode-encode':'Merhaba Dünya! 🌍',
+  'unicode-decode':'Merhaba D\\u00fcnya! \\uD83C\\uDF0D \\u{1F30D} U+015F'
+};
+var tx = {
+ tr:{ heroTag:'geliştirici aracı', heroH1:'html encode <em>& decode</em>', heroSub:'HTML entity, URL encode ve Unicode dönüşümü. Hızlı, ücretsiz, tarayıcında çalışır.',
+  m:{ 'html-encode':'HTML Encode','html-decode':'HTML Decode','url-encode':'URL Encode','url-decode':'URL Decode','unicode-encode':'Unicode Encode','unicode-decode':'Unicode Decode' },
+  inL:'GİRİŞ', outL:'ÇIKTI', chars:'karakter', phIn:'Metni buraya girin...', phOut:'Dönüştürülmüş metin burada görünür...',
+  o:{ allNonAscii:'ASCII dışı karakterleri de kodla (ş → &#351;)', fullUrl:'Tam adres (: / ? & korunur)', plusSpace:'+ işaretini boşluk say', es6:'\\u{1F30D} biçimi (ES6)' },
+  copy:'Kopyala', copied:'✓ Kopyalandı', copyFail:'Kopyalanamadı', swap:'⇄ Yer Değiştir', clear:'✕ Temizle', sample:'Örnek',
+  errUrl:'Geçersiz URL kodu. %XX dizileri eksik ya da UTF-8 değil (örnek: tek başına %E7).', errUni:'Geçersiz Unicode kodu: ',
+  blog:'HTML Karakter Dönüştürme Rehberi', share:'Paylaş', copylink:'🔗 Linki Kopyala', linkcopied:'✓ Kopyalandı!',
+  h2:'HTML Entity, URL Encode ve Unicode Dönüştürücü', desc:'HTML karakterlerini entity kodlarına dönüştür, URL\'leri encode/decode et, Unicode kaçış dizilerini (\\u00fc) çevir. Yazılımcılar için vazgeçilmez olan bu araç tamamen tarayıcında çalışır. Verileriniz sunucuya gönderilmez.', footer:'© 2026 — Tüm araçlar ücretsiz' },
+ en:{ heroTag:'developer tool', heroH1:'html encode <em>& decode</em>', heroSub:'HTML entities, URL encoding and Unicode conversion. Fast, free, runs in your browser.',
+  m:{ 'html-encode':'HTML Encode','html-decode':'HTML Decode','url-encode':'URL Encode','url-decode':'URL Decode','unicode-encode':'Unicode Encode','unicode-decode':'Unicode Decode' },
+  inL:'INPUT', outL:'OUTPUT', chars:'chars', phIn:'Enter your text here...', phOut:'Converted text appears here...',
+  o:{ allNonAscii:'Also encode non-ASCII characters (ş → &#351;)', fullUrl:'Full URL (keep : / ? &)', plusSpace:'Treat + as space', es6:'\\u{1F30D} format (ES6)' },
+  copy:'Copy', copied:'✓ Copied', copyFail:'Copy failed', swap:'⇄ Swap', clear:'✕ Clear', sample:'Example',
+  errUrl:'Invalid URL encoding. A %XX sequence is incomplete or not UTF-8 (e.g. a lone %E7).', errUni:'Invalid Unicode code: ',
+  blog:'HTML Character Conversion Guide', share:'Share', copylink:'🔗 Copy link', linkcopied:'✓ Copied!',
+  h2:'HTML Entity, URL Encode and Unicode Converter', desc:'Convert HTML characters to entities, encode/decode URLs and convert Unicode escape sequences (\\u00fc). Everything runs in your browser, your data is never sent to a server.', footer:'© 2026 — All tools are free' }
 };
 
-function setMode(m){
-  currentMode=m;
-  document.querySelectorAll('.mode-tab').forEach(function(b,i){
-    var modes=['html-encode','html-decode','url-encode','url-decode','unicode'];
-    b.classList.toggle('active',modes[i]===m);
-  });
-  document.getElementById('input').value='';
-  document.getElementById('output').value='';
-  document.getElementById('in-count').textContent='0 karakter';
-  document.getElementById('out-count').textContent='0 karakter';
+/* ── Dönüştürücüler ─────────────────────────────────── */
+function htmlEncode(s, all){
+  var r = s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  if (all) r = Array.from(r).map(function(c){ var cp = c.codePointAt(0); return cp > 127 ? '&#' + cp + ';' : c; }).join('');
+  return r;
 }
+function htmlDecode(s){
+  // "<" kaçırılır: etiket ayrıştırılmaz, hiçbir şey çalışmaz; yalnızca entity'ler çözülür
+  var ta = document.createElement('textarea');
+  ta.innerHTML = s.replace(/</g, '&lt;');
+  return ta.value;
+}
+function urlEncode(s, full){ return full ? encodeURI(s) : encodeURIComponent(s); }
+function urlDecode(s, plus){ return decodeURIComponent(plus ? s.replace(/\+/g, ' ') : s); }
+function hex4(n){ return n.toString(16).padStart(4, '0'); }
+function uniEncode(s, es6){
+  return Array.from(s).map(function(c){
+    var cp = c.codePointAt(0);
+    if (cp < 128) return c;
+    if (cp > 0xffff) { if (es6) return '\\u{' + cp.toString(16) + '}'; var v = cp - 0x10000; return '\\u' + hex4(0xd800 + (v >> 10)) + '\\u' + hex4(0xdc00 + (v & 0x3ff)); }
+    return '\\u' + hex4(cp);
+  }).join('');
+}
+function uniDecode(s){
+  var bad = null;
+  var r = s.replace(/\\u\{([0-9a-fA-F]{1,6})\}|\\u([0-9a-fA-F]{4})|U\+([0-9a-fA-F]{4,6})/g, function(m, a, b, c){
+    var cp = parseInt(a || b || c, 16);
+    if (cp > 0x10ffff) { if (!bad) bad = m; return m; }
+    return String.fromCodePoint(cp);
+  });
+  if (bad) throw new Error(bad);
+  return r;
+}
+window.__he = { htmlEncode: htmlEncode, htmlDecode: htmlDecode, urlEncode: urlEncode, urlDecode: urlDecode, uniEncode: uniEncode, uniDecode: uniDecode };
 
+function count(s){ return Array.from(s).length; }
 function convert(){
-  var input=document.getElementById('input').value;
-  document.getElementById('in-count').textContent=input.length+' karakter';
-  var result='';
-  try{
-    if(currentMode==='html-encode'){
-      result=input.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-    } else if(currentMode==='html-decode'){
-      var d=document.createElement('div');d.innerHTML=input;result=d.textContent||d.innerText||'';
-    } else if(currentMode==='url-encode'){
-      result=encodeURIComponent(input);
-    } else if(currentMode==='url-decode'){
-      result=decodeURIComponent(input);
-    } else if(currentMode==='unicode'){
-      result=Array.from(input).map(function(c){
-        var code=c.codePointAt(0);
-        return code>127?'\\u'+code.toString(16).padStart(4,'0'):c;
-      }).join('');
+  var input = $('input').value, d = tx[lang], res = '', err = '';
+  try {
+    switch (mode) {
+      case 'html-encode': res = htmlEncode(input, opts.allNonAscii); break;
+      case 'html-decode': res = htmlDecode(input); break;
+      case 'url-encode': res = urlEncode(input, opts.fullUrl); break;
+      case 'url-decode': res = urlDecode(input, opts.plusSpace); break;
+      case 'unicode-encode': res = uniEncode(input, opts.es6); break;
+      default: res = uniDecode(input);
     }
-  } catch(e){result='Hata: '+e.message}
-  document.getElementById('output').value=result;
-  document.getElementById('out-count').textContent=result.length+' karakter';
+  } catch (e) { err = (mode === 'url-decode' ? d.errUrl : d.errUni + (e && e.message || '')); }
+  var o = $('output');
+  o.classList.toggle('is-err', !!err);
+  o.value = err ? '⚠ ' + err : res; outText = err ? '' : res;
+  $('in-count').textContent = count(input) + ' ' + d.chars;
+  $('out-count').textContent = (err ? 0 : count(res)) + ' ' + d.chars;
 }
+window.convert = convert;
 
-function copyOutput(){var o=document.getElementById('output').value;if(!o)return;navigator.clipboard.writeText(o).then(function(){var b=document.querySelector('.btn-primary');b.textContent='✓ Kopyalandı';setTimeout(function(){b.textContent='Kopyala'},2000)})}
-function swapTexts(){var i=document.getElementById('input'),o=document.getElementById('output');i.value=o.value;convert()}
-function clearAll(){document.getElementById('input').value='';document.getElementById('output').value='';document.getElementById('in-count').textContent='0 karakter';document.getElementById('out-count').textContent='0 karakter'}
-function loadSample(){document.getElementById('input').value=SAMPLES[currentMode]||'';convert()}
-</script>
+function syncUI(){
+  var d = tx[lang];
+  MODES.forEach(function(m){ var b = $('tab-' + m); b.classList.toggle('active', m === mode); b.setAttribute('aria-selected', String(m === mode)); b.textContent = d.m[m]; });
+  Object.keys(opts).forEach(function(k){ $('opt-' + k).style.display = OPTMAP[mode] === k ? 'flex' : 'none'; $('chk-' + k).checked = opts[k]; $('lbl-' + k).textContent = d.o[k]; });
+  $('optbar').style.display = OPTMAP[mode] ? 'flex' : 'none';
+}
+window.setMode = function(m){ mode = m; $('input').value = ''; syncUI(); convert(); };
+window.setOpt = function(k, v){ opts[k] = !!v; convert(); };
+window.swapTexts = function(){ var cur = outText; mode = PAIR[mode]; syncUI(); $('input').value = cur; convert(); };
+window.clearAll = function(){ $('input').value = ''; convert(); };
+window.loadSample = function(){ $('input').value = SAMPLES[mode]; convert(); };
 
-<script>
-(function(){
-  var _lang = localStorage.getItem('tektik-lang') || 'tr';
-  var _tr_h1 = null, _tr_sub = null;
-
-  var _en = {
-    h1: 'html encode<br><em>& decode</em>',
-    sub: '',
-    title: document.title,
-    meta: (document.querySelector('meta[name="description"]')||{}).content||'',
-  };
-
-  function _applyLang(lang) {
-    _lang = lang;
-    localStorage.setItem('tektik-lang', lang);
-    var h1 = document.getElementById('hero-h1');
-    var sub = document.getElementById('hero-sub');
-    if (lang === 'en') {
-      if (h1 && _en.h1) h1.innerHTML = _en.h1;
-      if (sub && _en.sub) sub.textContent = _en.sub;
-    } else {
-      if (h1 && _tr_h1) h1.innerHTML = _tr_h1;
-      if (sub && _tr_sub) sub.textContent = _tr_sub;
-    }
-    var btnTr = document.getElementById('btn-tr');
-    var btnEn = document.getElementById('btn-en');
-    if (btnTr) btnTr.classList.toggle('active', lang==='tr');
-    if (btnEn) btnEn.classList.toggle('active', lang==='en');
-  }
-
-  window.setLang = _applyLang;
-
-  document.addEventListener('DOMContentLoaded', function(){
-    var h1 = document.getElementById('hero-h1');
-    var sub = document.getElementById('hero-sub');
-    if (h1) _tr_h1 = h1.innerHTML;
-    if (sub) _tr_sub = sub.textContent;
-    _applyLang(_lang);
+function legacyCopy(text){
+  return new Promise(function(res, rej){
+    var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly','');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.select();
+    var ok = false; try { ok = document.execCommand('copy'); } catch(e){}
+    document.body.removeChild(ta); ok ? res() : rej(new Error('copy'));
   });
-})();
-</script>
+}
+function copyText(t){
+  if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).catch(function(){ return legacyCopy(t); });
+  return legacyCopy(t);
+}
+function flash(btn, ok, okLabel, base){
+  btn.textContent = ok ? okLabel : tx[lang].copyFail; clearTimeout(btn._t);
+  btn._t = setTimeout(function(){ btn.textContent = base(); }, 1800);
+}
+window.copyOutput = function(){
+  if (!outText) return; var b = $('copy-btn');
+  copyText(outText).then(function(){ flash(b, true, tx[lang].copied, function(){ return tx[lang].copy; }); }, function(){ flash(b, false, '', function(){ return tx[lang].copy; }); });
+};
+window.copyLink = function(btn){
+  copyText('https://tektik.la/html-encode').then(function(){ flash(btn, true, tx[lang].linkcopied, function(){ return tx[lang].copylink; }); }, function(){ flash(btn, false, '', function(){ return tx[lang].copylink; }); });
+};
 
-<script>
-(function(){
-  var _trLabels = [("HTML Encode", "HTML Encode"), ("HTML Decode", "HTML Decode"), ("Kopyala", "Copy"), ("Temizle", "Clear"), ("Güvenli Önizleme", "Safe Preview")];
-  var _trPhs = [("HTML veya entity girin", "Enter HTML or entities")];
-
-  function _applyDomLang(lang) {
-    if (lang === 'en') {
-      // Text node'larını çevir
-      _trLabels.forEach(function(pair) {
-        document.querySelectorAll('button, label, span, div, p, h2, h3, td, th, option').forEach(function(el) {
-          if (el.children.length === 0 && el.textContent.trim() === pair[0]) {
-            el.textContent = pair[1];
-          }
-        });
-      });
-      // Placeholder'ları çevir
-      _trPhs.forEach(function(pair) {
-        document.querySelectorAll('input, textarea').forEach(function(el) {
-          if (el.placeholder && el.placeholder.indexOf(pair[0]) !== -1) {
-            el.placeholder = el.placeholder.replace(pair[0], pair[1]);
-          }
-        });
-      });
-    }
-  }
-
-  var _origSetLang = window.setLang;
-  window.setLang = function(lang) {
-    if (_origSetLang) _origSetLang(lang);
-    _applyDomLang(lang);
-  };
-
-  document.addEventListener('DOMContentLoaded', function() {
-    var lang = localStorage.getItem('tektik-lang') || 'tr';
-    if (lang === 'en') _applyDomLang('en');
-  });
+function applyLang(){
+  var d = tx[lang]; document.documentElement.lang = lang;
+  $('hero-tag').textContent = d.heroTag; $('hero-h1').innerHTML = d.heroH1; $('hero-sub').textContent = d.heroSub;
+  $('in-label').textContent = d.inL; $('out-label').textContent = d.outL; $('input').placeholder = d.phIn; $('output').placeholder = d.phOut;
+  $('copy-btn').textContent = d.copy; $('swap-btn').textContent = d.swap; $('clear-btn').textContent = d.clear; $('sample-btn').textContent = d.sample;
+  $('blog-text').textContent = d.blog; $('share-label').textContent = d.share; $('btn-copylink').textContent = d.copylink;
+  $('seo-h2').textContent = d.h2; $('seo-desc').textContent = d.desc; $('footer-text').textContent = d.footer;
+  $('btn-tr').classList.toggle('active', lang === 'tr'); $('btn-en').classList.toggle('active', lang === 'en');
+  syncUI(); convert();
+}
+window.setLang = function(l){ lang = l === 'en' ? 'en' : 'tr'; lsSet('tektik-lang', lang); applyLang(); };
+applyLang();
 })();
 </script>
 </body>
