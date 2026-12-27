@@ -1315,6 +1315,8 @@
     padding: 10px 16px;
   }
   .tk-card-link .status { margin-top: 8px; font-size: 11px; }
+  .link-counter { margin:12px 0 0; font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); letter-spacing:.3px; }
+  .link-counter b { color:var(--accent); font-weight:700; }
   .inline-history-btn {
     margin-top: 20px;
     width: 100%;
@@ -1663,6 +1665,7 @@
           </div>
           <div class="status" id="status-msg"></div>
         </div>
+        <div class="link-counter" id="link-counter" style="display:none" aria-live="polite"></div>
         <div class="tk-card-features">
           <div class="tk-feat"><span class="tk-feat-check">✓</span><span><strong>Kayıt gerekmez</strong> — hemen kısalt, anında kullan</span></div>
           <div class="tk-feat"><span class="tk-feat-check">✓</span><span><strong>Reklamsız & ücretsiz</strong> — takip yok, popup yok</span></div>
@@ -2525,6 +2528,28 @@ function toggleFaq(btn) {
   if (!isOpen) item.classList.add('open');
 }
 
+// ── Sayaç: toplam kısaltılan link ve tıklama ──
+var counterData = null;
+function renderCounter() {
+  var el = document.getElementById('link-counter');
+  if (!el || !counterData || counterData.links == null) return;
+  var loc = (typeof lang !== 'undefined' && lang === 'en') ? 'en-US' : 'tr-TR';
+  var f = function (n) { return Number(n).toLocaleString(loc); };
+  var en = loc === 'en-US';
+  var html = '🔗 <b>' + f(counterData.links) + '</b> ' + (en ? 'links shortened' : 'link kısaltıldı');
+  if (counterData.clicks) html += ' · <b>' + f(counterData.clicks) + '</b> ' + (en ? 'clicks' : 'tıklama');
+  el.innerHTML = html;
+  el.style.display = 'block';
+}
+window.renderCounter = renderCounter;
+(function loadCounter() {
+  try {
+    fetch('/api/sayac').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (d && typeof d.links === 'number') { counterData = d; renderCounter(); }
+    }).catch(function () {});
+  } catch (e) {}
+})();
+
 function setLang(l) {
   lang = l;
   const tr = {
@@ -2542,6 +2567,7 @@ function setLang(l) {
     'section-title': '25+ <em>free</em> tools',
   };
   const texts = lang === 'en' ? en : tr;
+  renderCounter();
   Object.entries(texts).forEach(([id, val]) => {
     const el = document.getElementById(id);
     if (!el) return;
