@@ -2068,7 +2068,22 @@ function genSlug() {
   return Math.random().toString(36).slice(2, 8);
 }
 
+var shortenBusy = false;
+var SHORT_REPEAT_MS = 15000;
+// Aynı adres kısa sürede tekrar gönderilirse (çift dokunuş, tekrar tıklama) yeni link açmaz, önceki sonucu gösterir.
+function recentShort(fullUrl) {
+  try {
+    var r = JSON.parse(sessionStorage.getItem('tektik-lastshort') || 'null');
+    if (r && r.url === fullUrl && r.agency === getAgencyCode() && Date.now() - r.t < SHORT_REPEAT_MS && r.data && r.data.slug) return r.data;
+  } catch (e) {}
+  return null;
+}
+function rememberShort(fullUrl, data) {
+  try { sessionStorage.setItem('tektik-lastshort', JSON.stringify({ url: fullUrl, agency: getAgencyCode(), t: Date.now(), data: data })); } catch (e) {}
+}
+
 async function shortenLink() {
+  if (shortenBusy) return;
   const input = document.getElementById('url-input');
   const url = input.value.trim();
   if (!url) { showStatus('Lütfen bir link girin.', 'error'); return; }
@@ -2076,6 +2091,7 @@ async function shortenLink() {
   if (!/^https?:\/\//i.test(fullUrl)) fullUrl = 'https://' + fullUrl;
   try { new URL(fullUrl); } catch { showStatus('Geçersiz link formatı.', 'error'); return; }
 
+  shortenBusy = true;
   const btn = document.getElementById('shorten-btn');
   btn.disabled = true;
   document.getElementById('btn-text').textContent = '...';
@@ -2084,15 +2100,20 @@ async function shortenLink() {
   document.getElementById('qr-box').style.display = 'none';
 
   try {
-    const res = await fetch('/api/kisalt', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ url: fullUrl, agency_code: getAgencyCode() || undefined })
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      if (data && data.code === 'agency_invalid') { try { localStorage.removeItem('tektik-agency'); } catch (e) {} renderAgencyState(); throw new Error('Ajans kodu geçersiz, kayıtlı kod silindi. Doğru kodu girip tekrar dene.'); }
-      throw new Error(data.error || 'Link oluşturulamadı.');
+    let data = recentShort(fullUrl);
+    const repeated = !!data;
+    if (!data) {
+      const res = await fetch('/api/kisalt', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: fullUrl, agency_code: getAgencyCode() || undefined })
+      });
+      data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (data && data.code === 'agency_invalid') { try { localStorage.removeItem('tektik-agency'); } catch (e) {} renderAgencyState(); throw new Error('Ajans kodu geçersiz, kayıtlı kod silindi. Doğru kodu girip tekrar dene.'); }
+        throw new Error(data.error || 'Link oluşturulamadı.');
+      }
+      rememberShort(fullUrl, data);
     }
     const slug = data.slug;
     const shortUrl = data.short_url;
@@ -2102,8 +2123,10 @@ async function shortenLink() {
     showStatsLink(data.stats_url);
     document.getElementById('result-box').style.display = 'flex';
     generateQR(shortUrl);
-    addToHistory(slug, shortUrl, fullUrl, data.stats_url);
-    saveStatsLink(slug, data.stats_url, fullUrl);
+    if (!repeated) {
+      addToHistory(slug, shortUrl, fullUrl, data.stats_url);
+      saveStatsLink(slug, data.stats_url, fullUrl);
+    }
     showStatus('', '');
     // GA: başarılı link kısaltma
     if (typeof gtag === 'function') {
@@ -2115,6 +2138,7 @@ async function shortenLink() {
   } catch (e) {
     showStatus('Hata: ' + e.message, 'error');
   }
+  shortenBusy = false;
   btn.disabled = false;
   document.getElementById('btn-text').textContent = lang === 'en' ? 'Shorten' : 'Kısalt';
 }
