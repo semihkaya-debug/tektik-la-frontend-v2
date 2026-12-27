@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Binary Çevirici — Metin ↔ 01010101 | tektik.la</title>
+<title>Binary Çevirici — Metin ↔ Binary, Hex, Octal | tektik.la</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<meta name="description" content="Metni binary'e (01010101) veya binary'i metne çevir. Anında, ücretsiz, kayıt yok.">
+<meta name="description" content="Metni binary (01010101), hex, octal veya decimal koda çevir, geri metne dönüştür. Türkçe karakter ve emoji destekli. Ücretsiz, kayıt yok.">
 <meta name="robots" content="index, follow">
 <meta property="og:title" content="Binary Çevirici — Metin ↔ 01010101 | tektik.la">
 <meta property="og:description" content="Metni binary'e veya binary'i metne çevir. Ücretsiz, anında.">
@@ -63,6 +63,15 @@
   .btn-ghost:hover { border-color:var(--accent); color:var(--accent); }
 
   /* STATS */
+  .fmt-row { display:flex; gap:6px; flex-wrap:wrap; }
+  .fmt-btn { padding:8px 16px; border-radius:8px; border:1px solid var(--border); background:var(--bg3); color:var(--text2); font-family:'Space Mono',monospace; font-size:12px; cursor:pointer; transition:all .2s; }
+  .fmt-btn:hover,.fmt-btn.active { border-color:var(--accent); color:var(--accent); }
+  .fmt-btn.active { background:rgba(200,245,48,0.06); }
+  .binary-output.is-err { color:#ff6060; border-color:#ff6060; }
+  .binary-output { overflow-wrap:anywhere; }
+  .stat-pill.warn { color:#e8a33d; border-color:#e8a33d; }
+  .ctrl-btn.active { border-color:var(--accent); color:var(--accent); }
+  .example-item:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
   .stats-row { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
   .stat-pill { background:var(--bg3); border:1px solid var(--border); border-radius:6px; padding:6px 12px; font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); }
   .stat-pill strong { color:var(--accent); }
@@ -89,7 +98,7 @@
   footer p, footer a { text-decoration:none!important; color:var(--text2)!important; font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); text-decoration:none; }
   footer a:hover { color:var(--accent); }
 
-  @media(max-width:700px) { header{padding:16px 20px} .hero,.main{padding-left:20px;padding-right:20px} h1{letter-spacing:-3px} .card{padding:20px} .editor-grid{grid-template-columns:1fr} }
+  @media(max-width:700px) { header .header-inner{padding:12px 20px} .content{width:100%} .main,.card,.editor-col{min-width:0} .mode-btn{padding:12px 8px;font-size:12px} .btn-primary,.btn-ghost{flex:1;padding:12px 10px} .share-bar{padding:20px} footer{flex-wrap:wrap;gap:10px;padding:24px 20px} .seo-section{padding:32px 20px 48px} .hero,.main{padding-left:20px;padding-right:20px} h1{letter-spacing:-3px} .card{padding:20px} .editor-grid{grid-template-columns:1fr} }
   .seo-section{max-width:860px;margin:0 auto;padding:40px 40px 60px;border-top:1px solid var(--border);text-align:left}
   .seo-h2{font-size:clamp(18px,2.5vw,24px);font-weight:800;letter-spacing:-0.5px;margin-bottom:12px;color:var(--text)}
   .seo-desc{font-size:14px;color:var(--text2);line-height:1.8;margin-bottom:24px}
@@ -115,67 +124,61 @@
 </header>
 
   <div class="hero">
-    <div class="hero-tag">kodlama aracı</div>
-    <h1>metin ↔ <em>binary</em></h1>
-    <p class="hero-sub">Metni 0 ve 1'lere çevir, ya da binary'i geri metne dönüştür.</p>
+    <div class="hero-tag" id="hero-tag">kodlama aracı</div>
+    <h1 id="hero-h1">metin ↔ <em>binary</em></h1>
+    <p class="hero-sub" id="hero-sub"></p>
   </div>
-
   <div class="main">
-
-    <!-- MOD SEÇİMİ -->
     <div class="mode-toggle">
-      <button class="mode-btn active" id="mode-encode" onclick="setMode('encode')">Metin → Binary</button>
-      <button class="mode-btn" id="mode-decode" onclick="setMode('decode')">Binary → Metin</button>
+      <button class="mode-btn active" id="mode-encode" onclick="setMode('encode')">Metin → Kod</button>
+      <button class="mode-btn" id="mode-decode" onclick="setMode('decode')">Kod → Metin</button>
     </div>
-
+    <div class="fmt-row" role="group" aria-label="Format">
+      <button class="fmt-btn active" id="fmt-bin" onclick="setFmt('bin')">Binary</button>
+      <button class="fmt-btn" id="fmt-hex" onclick="setFmt('hex')">Hex</button>
+      <button class="fmt-btn" id="fmt-oct" onclick="setFmt('oct')">Octal</button>
+      <button class="fmt-btn" id="fmt-dec" onclick="setFmt('dec')">Decimal</button>
+    </div>
     <div class="card">
       <div class="editor-grid">
         <div class="editor-col">
           <div class="editor-label"><span id="input-label">Metin</span></div>
-          <textarea id="input" placeholder="Buraya metin yaz..." oninput="convert()"></textarea>
+          <textarea id="input" oninput="convert()" spellcheck="false"></textarea>
         </div>
         <div class="editor-col">
           <div class="editor-label"><span id="output-label">Binary</span></div>
           <div class="binary-output" id="output"></div>
         </div>
       </div>
-
       <div class="stats-row" id="stats-row"></div>
-
       <div class="btn-row" style="margin-top:16px;">
-        <button class="btn-primary" onclick="copyOutput()">📋 Kopyala</button>
-        <button class="btn-ghost" onclick="swapMode()">⇅ Ters Çevir</button>
-        <button class="btn-ghost" onclick="clearAll()">✕ Temizle</button>
+        <button class="btn-primary" id="copy-btn" onclick="copyOutput()">📋 Kopyala</button>
+        <button class="btn-ghost" id="swap-btn" onclick="swapMode()">⇅ Ters Çevir</button>
+        <button class="btn-ghost" id="clear-btn" onclick="clearAll()">✕ Temizle</button>
       </div>
     </div>
-
-    <!-- ÖRNEKLER -->
     <div class="card">
-      <div class="editor-label" style="margin-bottom:16px;">Örnekler</div>
+      <div class="editor-label" style="margin-bottom:16px;" id="lbl-examples">Örnekler</div>
       <div class="example-grid" id="examples"></div>
     </div>
-
   </div>
-
-  
-
 <div style="max-width:860px;margin:0 auto;padding:0 40px 40px;border-top:none">
   <a href="/blog/binary-hexadecimal-decimal-donusturme-rehberi" style="display:inline-flex;align-items:center;gap:8px;font-family:'Space Mono',monospace;font-size:12px;color:var(--text2);text-decoration:none;border:1px solid var(--border);border-radius:8px;padding:10px 16px;transition:all 0.2s" onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text2)'">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-    Binary/Hex/Decimal Dönüştürme
+    <span id="blog-text">Binary/Hex/Decimal Dönüştürme</span>
   </a>
 </div>
 <div class="seo-section">
-<h2 class="seo-h2">Binary, HEX, Octal ve Decimal Dönüştürücü</h2>
-<p class="seo-desc">Sayıları binary, hexadecimal, octal ve decimal formatları arasında anında dönüştür. Yazılımcılar ve bilgisayar bilimi öğrencileri için tasarlanan bu araç tamamen ücretsiz ve kayıtsız çalışır.</p>
+<h2 class="seo-h2" id="seo-h2">Binary, HEX, Octal ve Decimal Dönüştürücü</h2>
+<p class="seo-desc" id="seo-desc">Sayıları binary, hexadecimal, octal ve decimal formatları arasında anında dönüştür. Yazılımcılar ve bilgisayar bilimi öğrencileri için tasarlanan bu araç tamamen ücretsiz ve kayıtsız çalışır.</p>
 </div>
 <div class="share-bar">
-    <span class="share-label">Paylaş</span>
+    <span class="share-label" id="share-label">Paylaş</span>
     <a class="share-btn x" href="https://twitter.com/intent/tweet?text=Metni%20binary%27e%20%C3%A7evir%20%E2%86%94%20binary%27i%20metne%20d%C3%B6n%C3%BC%C5%9Ft%C3%BCr.%20%C3%9Ccretsiz%20ara%C3%A7%3A%0Ahttps%3A%2F%2Ftektik.la%2Fbinary&via=tektik_la" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.742l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg> Twitter</a>
     <a class="share-btn wa" href="https://wa.me/?text=Metin%20%E2%86%94%20Binary%20%C3%A7evirici%3A%20https%3A%2F%2Ftektik.la%2Fbinary" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> WhatsApp</a>
     <a class="share-btn tg" href="https://t.me/share/url?url=https://tektik.la/binary&text=Metin%20%E2%86%94%20Binary%20%C3%A7evirici" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg> Telegram</a>
     <a class="share-btn rd" href="https://www.reddit.com/submit?url=https%3A//tektik.la/binary&title=Binary%20%C3%87evirici%20%E2%80%94%20tektik.la%20%C3%BCcretsiz%20online%20ara%C3%A7" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.701zM9.25 12C8.561 12 8 12.562 8 13.25c0 .687.561 1.248 1.25 1.248.687 0 1.248-.561 1.248-1.249 0-.688-.561-1.249-1.249-1.249zm5.5 0c-.687 0-1.248.561-1.248 1.25 0 .687.561 1.248 1.249 1.248.688 0 1.249-.561 1.249-1.249 0-.687-.562-1.249-1.25-1.249zm-5.466 3.99a.327.327 0 0 0-.231.094.33.33 0 0 0 0 .463c.842.842 2.484.913 2.961.913.477 0 2.105-.056 2.961-.913a.361.361 0 0 0 .029-.463.33.33 0 0 0-.464 0c-.547.533-1.684.73-2.512.73-.828 0-1.979-.196-2.512-.73a.326.326 0 0 0-.232-.095z"/></svg> Reddit</a>
-    <button class="share-btn cp" onclick="navigator.clipboard.writeText('https://tektik.la/binary').then(()=>{this.textContent='✓ Kopyalandı!';setTimeout(()=>this.textContent='🔗 Linki Kopyala',2000)})">🔗 Linki Kopyala</button>
+    <button class="share-btn cp" id="btn-copylink" onclick="copyLink(this)">🔗 Linki Kopyala</button>
   </div>
 
     <footer>
@@ -184,198 +187,168 @@
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
       info@tektik.la
     </a>
-    <p>© 2025 — Tüm araçlar ücretsiz</p>
+    <p id="footer-text">© 2026 — Tüm araçlar ücretsiz</p>
   </footer>
 </div>
 
 <script>
-let theme = localStorage.getItem('tektik-theme') || 'dark';
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+var theme = lsGet('tektik-theme') === 'light' ? 'light' : 'dark';
+var lang = lsGet('tektik-lang') === 'en' ? 'en' : 'tr';
+var mode = 'encode', fmt = 'bin', outText = '';
 document.documentElement.setAttribute('data-theme', theme);
-function toggleTheme() { theme=theme==='dark'?'light':'dark'; document.documentElement.setAttribute('data-theme',theme); localStorage.setItem('tektik-theme',theme); }
+window.toggleTheme = function(){ theme = theme==='dark'?'light':'dark'; document.documentElement.setAttribute('data-theme', theme); lsSet('tektik-theme', theme); };
 
-let mode = 'encode';
+var FMT = { bin:{base:2,w:8,name:'Binary'}, hex:{base:16,w:2,name:'Hex'}, oct:{base:8,w:3,name:'Octal'}, dec:{base:10,w:0,name:'Decimal'} };
+var tx = {
+ tr:{ heroTag:'kodlama aracı', heroSub:'Metni binary, hex, octal ya da decimal koda çevir; geri metne dönüştür. Türkçe karakter ve emoji destekli (UTF-8).',
+  encode:'Metin → Kod', decode:'Kod → Metin', text:'Metin', code:'Kod', phText:'Buraya metin yaz...', phCode:'Örnek: 01001000 01100101 (boşluklu ya da bitişik)',
+  copy:'📋 Kopyala', copied:'✓ Kopyalandı!', copyFail:'Kopyalanamadı', swap:'⇅ Ters Çevir', clear:'✕ Temizle', examples:'Örnekler',
+  chars:'Karakter', bytes:'Byte', bits:'Bit', groups:'Grup', outChars:'Çevrilen karakter',
+  errGroup:'Geçersiz grup', errPos:'sıra', errRange:'0–255 aralığında olmalı', errLen:'Bitişik yazılan kodun uzunluğu tam bölünmüyor', errUtf:'Bu baytlar geçerli UTF-8 metin değil, bozuk karakterler ? ile gösterildi.',
+  blog:'Binary/Hex/Decimal Dönüştürme', share:'Paylaş', copylink:'🔗 Linki Kopyala', linkcopied:'✓ Kopyalandı!',
+  h2:'Binary, HEX, Octal ve Decimal Dönüştürücü', desc:'Metni binary (0 ve 1), hexadecimal, octal ve decimal koda çevir, kodu geri metne dönüştür. Türkçe karakterler ve emojiler UTF-8 olarak doğru kodlanır. Yazılımcılar ve bilgisayar bilimi öğrencileri için tamamen ücretsiz ve kayıtsız.', footer:'© 2026 — Tüm araçlar ücretsiz' },
+ en:{ heroTag:'encoding tool', heroSub:'Convert text to binary, hex, octal or decimal code and back. Turkish characters and emoji supported (UTF-8).',
+  encode:'Text → Code', decode:'Code → Text', text:'Text', code:'Code', phText:'Type your text here...', phCode:'Example: 01001000 01100101 (spaced or joined)',
+  copy:'📋 Copy', copied:'✓ Copied!', copyFail:'Copy failed', swap:'⇅ Swap', clear:'✕ Clear', examples:'Examples',
+  chars:'Characters', bytes:'Bytes', bits:'Bits', groups:'Groups', outChars:'Decoded characters',
+  errGroup:'Invalid group', errPos:'position', errRange:'must be between 0 and 255', errLen:'Joined code length is not evenly divisible', errUtf:'These bytes are not valid UTF-8 text, broken characters are shown as ?.',
+  blog:'Binary/Hex/Decimal Conversion', share:'Share', copylink:'🔗 Copy link', linkcopied:'✓ Copied!',
+  h2:'Binary, HEX, Octal and Decimal Converter', desc:'Convert text to binary (0s and 1s), hexadecimal, octal and decimal code, and decode it back to text. Turkish characters and emoji are encoded correctly as UTF-8. Free and no sign-up for developers and computer science students.', footer:'© 2026 — All tools are free' }
+};
 
-function setMode(m) {
-  mode = m;
-  document.getElementById('mode-encode').classList.toggle('active', m==='encode');
-  document.getElementById('mode-decode').classList.toggle('active', m==='decode');
-  document.getElementById('input-label').textContent = m==='encode' ? 'Metin' : 'Binary';
-  document.getElementById('output-label').textContent = m==='encode' ? 'Binary' : 'Metin';
-  document.getElementById('input').placeholder = m==='encode' ? 'Buraya metin yaz...' : '01001000 01100101 01101100 01101100 01101111';
-  document.getElementById('input').value = '';
-  document.getElementById('output').textContent = '';
-  document.getElementById('stats-row').innerHTML = '';
+function pad(n, w){ var s = n.toString(FMT[fmt].base); if (fmt === 'hex') s = s.toUpperCase(); while (s.length < w) s = '0' + s; return s; }
+function encodeText(text, f){
+  var old = fmt; fmt = f || fmt;
+  var bytes = new TextEncoder().encode(text), w = FMT[fmt].w, out = new Array(bytes.length);
+  for (var i = 0; i < bytes.length; i++) out[i] = pad(bytes[i], w);
+  var r = out.join(' '); fmt = old; return { text: r, bytes: bytes.length };
 }
-
-function textToBinary(text) {
-  return text.split('').map(c => c.charCodeAt(0).toString(2).padStart(8,'0')).join(' ');
-}
-
-function binaryToText(binary) {
-  return binary.trim().split(/\s+/).map(b => {
-    const code = parseInt(b, 2);
-    return isNaN(code) ? '?' : String.fromCharCode(code);
-  }).join('');
-}
-
-function convert() {
-  const input = document.getElementById('input').value;
-  if (!input.trim()) {
-    document.getElementById('output').textContent = '';
-    document.getElementById('stats-row').innerHTML = '';
-    return;
+function decodeCode(raw, f){
+  var F = FMT[f], digits = { 2:/^[01]+$/, 8:/^[0-7]+$/, 10:/^[0-9]+$/, 16:/^[0-9a-fA-F]+$/ }[F.base];
+  var toks = raw.trim().split(/[\s,;]+/).filter(Boolean), groups = [];
+  for (var i = 0; i < toks.length; i++) {
+    var t = toks[i];
+    if (f === 'hex') t = t.replace(/^0x/i, '');
+    if (f === 'bin') t = t.replace(/^0b/i, '');
+    if (!t) continue;
+    if (F.w && t.length > F.w && toks.length >= 1) {
+      if (!digits.test(t)) return { err: tx[lang].errGroup + ': "' + toks[i] + '" (' + tx[lang].errPos + ' ' + (i + 1) + ')' };
+      if (t.length % F.w) return { err: tx[lang].errLen + ' (' + F.w + '): "' + toks[i].slice(0, 20) + (toks[i].length > 20 ? '…' : '') + '"' };
+      for (var k = 0; k < t.length; k += F.w) groups.push(t.slice(k, k + F.w));
+    } else groups.push(t);
   }
-  
-  let result = '';
+  var bytes = new Uint8Array(groups.length);
+  for (var j = 0; j < groups.length; j++) {
+    var g = groups[j], n = digits.test(g) ? parseInt(g, F.base) : NaN;
+    if (isNaN(n)) return { err: tx[lang].errGroup + ': "' + g + '" (' + tx[lang].errPos + ' ' + (j + 1) + ')' };
+    if (n > 255) return { err: tx[lang].errGroup + ': "' + g + '" (' + tx[lang].errPos + ' ' + (j + 1) + ', ' + tx[lang].errRange + ')' };
+    bytes[j] = n;
+  }
+  var text, warn = '';
+  try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+  catch (e) { text = new TextDecoder('utf-8').decode(bytes).replace(/\uFFFD/g, '?'); warn = tx[lang].errUtf; }
+  return { text: text, groups: groups.length, warn: warn };
+}
+window.__bin = { encodeText: encodeText, decodeCode: function(r, f){ var o = lang; return decodeCode(r, f); } };
+
+function pill(label, val){ var d = document.createElement('div'); d.className = 'stat-pill'; d.appendChild(document.createTextNode(label + ': ')); var s = document.createElement('strong'); s.textContent = val; d.appendChild(s); return d; }
+function setOutput(text, err){
+  outText = err ? '' : text;
+  var o = $('output'); o.textContent = err || text; o.classList.toggle('is-err', !!err);
+}
+function convert(){
+  var input = $('input').value, row = $('stats-row'), d = tx[lang];
+  row.textContent = '';
+  if (!input.trim()) { setOutput(''); return; }
   if (mode === 'encode') {
-    result = textToBinary(input);
-    document.getElementById('output').textContent = result;
-    document.getElementById('stats-row').innerHTML = `
-      <div class="stat-pill">Karakter: <strong>${input.length}</strong></div>
-      <div class="stat-pill">Binary bit: <strong>${input.length * 8}</strong></div>
-      <div class="stat-pill">Byte: <strong>${input.length}</strong></div>`;
+    var r = encodeText(input, fmt);
+    setOutput(r.text);
+    row.appendChild(pill(d.chars, Array.from(input).length)); row.appendChild(pill(d.bytes, r.bytes)); row.appendChild(pill(d.bits, r.bytes * 8));
   } else {
-    result = binaryToText(input);
-    document.getElementById('output').textContent = result;
-    const bits = input.trim().split(/\s+/).length;
-    document.getElementById('stats-row').innerHTML = `
-      <div class="stat-pill">Binary grup: <strong>${bits}</strong></div>
-      <div class="stat-pill">Çevrilen karakter: <strong>${result.length}</strong></div>`;
+    var res = decodeCode(input, fmt);
+    if (res.err) { setOutput('', '⚠ ' + res.err); return; }
+    setOutput(res.text);
+    row.appendChild(pill(d.groups, res.groups)); row.appendChild(pill(d.outChars, Array.from(res.text).length));
+    if (res.warn) { var w = document.createElement('div'); w.className = 'stat-pill warn'; w.textContent = '⚠ ' + res.warn; row.appendChild(w); }
   }
 }
+window.convert = convert;
 
-function copyOutput() {
-  const out = document.getElementById('output').textContent;
-  if (!out) return;
-  navigator.clipboard.writeText(out).then(() => {
-    const btn = document.querySelector('.btn-primary');
-    const orig = btn.textContent;
-    btn.textContent = '✓ Kopyalandı!';
-    setTimeout(() => btn.textContent = orig, 2000);
+function labels(){
+  var d = tx[lang];
+  $('input-label').textContent = mode === 'encode' ? d.text : FMT[fmt].name;
+  $('output-label').textContent = mode === 'encode' ? FMT[fmt].name : d.text;
+  $('input').placeholder = mode === 'encode' ? d.phText : d.phCode;
+  $('hero-h1').innerHTML = (lang === 'tr' ? 'metin ↔ ' : 'text ↔ ') + '<em>' + FMT[fmt].name.toLowerCase() + '</em>';
+}
+function syncUI(){
+  $('mode-encode').classList.toggle('active', mode === 'encode'); $('mode-decode').classList.toggle('active', mode === 'decode');
+  ['bin','hex','oct','dec'].forEach(function(k){ $('fmt-' + k).classList.toggle('active', k === fmt); });
+  labels(); buildExamples();
+}
+window.setMode = function(m){ mode = m; $('input').value = ''; setOutput(''); $('stats-row').textContent = ''; syncUI(); };
+window.setFmt = function(f){ fmt = f; syncUI(); convert(); };
+window.swapMode = function(){
+  var cur = outText; mode = mode === 'encode' ? 'decode' : 'encode';
+  $('input').value = cur; syncUI(); convert();
+};
+window.clearAll = function(){ $('input').value = ''; setOutput(''); $('stats-row').textContent = ''; };
+
+function legacyCopy(text){
+  return new Promise(function(res, rej){
+    var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly','');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.select();
+    var ok = false; try { ok = document.execCommand('copy'); } catch(e){}
+    document.body.removeChild(ta); ok ? res() : rej(new Error('copy'));
   });
 }
-
-function swapMode() {
-  const currentOut = document.getElementById('output').textContent;
-  setMode(mode === 'encode' ? 'decode' : 'encode');
-  if (currentOut) {
-    document.getElementById('input').value = currentOut;
-    convert();
-  }
+function copyText(t){
+  if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).catch(function(){ return legacyCopy(t); });
+  return legacyCopy(t);
 }
-
-function clearAll() {
-  document.getElementById('input').value = '';
-  document.getElementById('output').textContent = '';
-  document.getElementById('stats-row').innerHTML = '';
+function flash(btn, ok, okLabel, base){
+  btn.textContent = ok ? okLabel : tx[lang].copyFail; clearTimeout(btn._t);
+  btn._t = setTimeout(function(){ btn.textContent = base(); }, 1800);
 }
+window.copyOutput = function(){
+  if (!outText) return; var b = $('copy-btn');
+  copyText(outText).then(function(){ flash(b, true, tx[lang].copied, function(){ return tx[lang].copy; }); }, function(){ flash(b, false, '', function(){ return tx[lang].copy; }); });
+};
+window.copyLink = function(btn){
+  copyText('https://tektik.la/binary').then(function(){ flash(btn, true, tx[lang].linkcopied, function(){ return tx[lang].copylink; }); }, function(){ flash(btn, false, '', function(){ return tx[lang].copylink; }); });
+};
 
-// Örnekler
-const examples = [
-  { text: 'merhaba', label: 'merhaba' },
-  { text: 'tektik.la', label: 'tektik.la' },
-  { text: 'hello', label: 'hello' },
-  { text: '2026', label: '2026' },
-  { text: 'AI', label: 'AI' },
-  { text: '😊', label: '😊' },
-];
-
-document.getElementById('examples').innerHTML = examples.map(e => {
-  const binary = textToBinary(e.text);
-  return `<div class="example-item" onclick="loadExample('${e.text}')">
-    <div class="example-text">${e.label}</div>
-    <div class="example-binary">${binary.substring(0,40)}...</div>
-  </div>`;
-}).join('');
-
-function loadExample(text) {
-  if (mode !== 'encode') setMode('encode');
-  document.getElementById('input').value = text;
-  convert();
-}
-
-
-</script>
-
-
-<script>
-(function(){
-  var _lang = localStorage.getItem('tektik-lang') || 'tr';
-  var _tr_h1 = null, _tr_sub = null;
-
-  var _en = {
-    h1: 'binary<br><em>converter</em>',
-    sub: '',
-    title: document.title,
-    meta: (document.querySelector('meta[name="description"]')||{}).content||'',
-  };
-
-  function _applyLang(lang) {
-    _lang = lang;
-    localStorage.setItem('tektik-lang', lang);
-    var h1 = document.getElementById('hero-h1');
-    var sub = document.getElementById('hero-sub');
-    if (lang === 'en') {
-      if (h1 && _en.h1) h1.innerHTML = _en.h1;
-      if (sub && _en.sub) sub.textContent = _en.sub;
-    } else {
-      if (h1 && _tr_h1) h1.innerHTML = _tr_h1;
-      if (sub && _tr_sub) sub.textContent = _tr_sub;
-    }
-    var btnTr = document.getElementById('btn-tr');
-    var btnEn = document.getElementById('btn-en');
-    if (btnTr) btnTr.classList.toggle('active', lang==='tr');
-    if (btnEn) btnEn.classList.toggle('active', lang==='en');
-  }
-
-  window.setLang = _applyLang;
-
-  document.addEventListener('DOMContentLoaded', function(){
-    var h1 = document.getElementById('hero-h1');
-    var sub = document.getElementById('hero-sub');
-    if (h1) _tr_h1 = h1.innerHTML;
-    if (sub) _tr_sub = sub.textContent;
-    _applyLang(_lang);
+var EX = ['merhaba', 'tektik.la', 'hello', '2026', 'AI', 'şğüöçı', '😊'];
+function buildExamples(){
+  var box = $('examples'); box.textContent = '';
+  EX.forEach(function(t, i){
+    var it = document.createElement('div'); it.className = 'example-item'; it.setAttribute('data-i', i); it.setAttribute('role','button'); it.setAttribute('tabindex','0');
+    var a = document.createElement('div'); a.className = 'example-text'; a.textContent = t;
+    var b = document.createElement('div'); b.className = 'example-binary'; b.textContent = encodeText(t, fmt).text;
+    it.appendChild(a); it.appendChild(b); box.appendChild(it);
   });
-})();
-</script>
+}
+function pick(el){ var it = el.closest && el.closest('.example-item'); if (!it) return; if (mode !== 'encode') { mode = 'encode'; syncUI(); } $('input').value = EX[+it.getAttribute('data-i')]; convert(); }
+$('examples').addEventListener('click', function(e){ pick(e.target); });
+$('examples').addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(e.target); } });
 
-<script>
-(function(){
-  var _trLabels = [("Giriş Formatı", "Input Format"), ("Çıkış Formatı", "Output Format"), ("Çevir", "Convert"), ("Kopyala", "Copy"), ("Sıfırla", "Reset"), ("Geçersiz giriş", "Invalid input")];
-  var _trPhs = [("Değer girin", "Enter value")];
-
-  function _applyDomLang(lang) {
-    if (lang === 'en') {
-      // Text node'larını çevir
-      _trLabels.forEach(function(pair) {
-        document.querySelectorAll('button, label, span, div, p, h2, h3, td, th, option').forEach(function(el) {
-          if (el.children.length === 0 && el.textContent.trim() === pair[0]) {
-            el.textContent = pair[1];
-          }
-        });
-      });
-      // Placeholder'ları çevir
-      _trPhs.forEach(function(pair) {
-        document.querySelectorAll('input, textarea').forEach(function(el) {
-          if (el.placeholder && el.placeholder.indexOf(pair[0]) !== -1) {
-            el.placeholder = el.placeholder.replace(pair[0], pair[1]);
-          }
-        });
-      });
-    }
-  }
-
-  var _origSetLang = window.setLang;
-  window.setLang = function(lang) {
-    if (_origSetLang) _origSetLang(lang);
-    _applyDomLang(lang);
-  };
-
-  document.addEventListener('DOMContentLoaded', function() {
-    var lang = localStorage.getItem('tektik-lang') || 'tr';
-    if (lang === 'en') _applyDomLang('en');
-  });
+function applyLang(){
+  var d = tx[lang]; document.documentElement.lang = lang;
+  $('hero-tag').textContent = d.heroTag; $('hero-sub').textContent = d.heroSub;
+  $('mode-encode').textContent = d.encode; $('mode-decode').textContent = d.decode;
+  $('copy-btn').textContent = d.copy; $('swap-btn').textContent = d.swap; $('clear-btn').textContent = d.clear; $('lbl-examples').textContent = d.examples;
+  $('blog-text').textContent = d.blog; $('share-label').textContent = d.share; $('btn-copylink').textContent = d.copylink;
+  $('seo-h2').textContent = d.h2; $('seo-desc').textContent = d.desc; $('footer-text').textContent = d.footer;
+  $('btn-tr').classList.toggle('active', lang === 'tr'); $('btn-en').classList.toggle('active', lang === 'en');
+  syncUI(); convert();
+}
+window.setLang = function(l){ lang = l === 'en' ? 'en' : 'tr'; lsSet('tektik-lang', lang); applyLang(); };
+applyLang();
 })();
 </script>
 </body>
