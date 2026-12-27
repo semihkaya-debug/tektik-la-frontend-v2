@@ -14,7 +14,7 @@
   * { margin:0; padding:0; box-sizing:border-box; }
   body { font-family:'Bricolage Grotesque',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; transition:background 0.3s,color 0.3s; }
   .grid-bg { position:fixed; inset:0; pointer-events:none; opacity:0.03; background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px); background-size:40px 40px; z-index:0; }
-  .content { position:relative; z-index:1; max-width:860px; margin:0 auto;}
+  .content { position:relative; z-index:1; max-width:860px; width:100%; margin:0 auto;}
   header{ padding:0; border-bottom:1px solid var(--border); position:sticky; top:0; background:var(--bg); z-index:100; }
   .logo { font-family:'Space Mono',monospace; font-size:18px; font-weight:700; text-decoration:none; color:var(--text); }
   .logo span { color:var(--accent); }
@@ -57,7 +57,7 @@
   footer { border-top:1px solid var(--border); padding:24px 40px; display:flex; justify-content:center; }
   footer p { font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); }
   @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
-  @media(max-width:600px) { header{padding:16px 20px} .hero,.main{padding-left:20px;padding-right:20px} h1{letter-spacing:-3px} .card{padding:24px} .stats-grid{grid-template-columns:repeat(2,1fr)} .extra-stats{grid-template-columns:1fr} }
+  @media(max-width:600px) { header .header-inner{padding:12px 20px} .stat-box,.extra-box{min-width:0} .stat-num{font-size:24px} .extra-box{flex-direction:column;gap:4px;text-align:center} .share-bar,.seo-section{padding-left:20px;padding-right:20px} footer{flex-wrap:wrap;gap:6px 16px;align-items:center;padding:20px} .hero,.main{padding-left:20px;padding-right:20px} h1{letter-spacing:-3px} .card{padding:24px} .stats-grid{grid-template-columns:repeat(2,1fr)} .extra-stats{grid-template-columns:1fr} }
   .seo-section{max-width:860px;margin:0 auto;padding:40px 40px 60px;border-top:1px solid var(--border);text-align:left}
   .seo-h2{font-size:clamp(18px,2.5vw,24px);font-weight:800;letter-spacing:-0.5px;margin-bottom:12px;color:var(--text)}
   .seo-desc{font-size:14px;color:var(--text2);line-height:1.8;margin-bottom:24px}
@@ -116,8 +116,8 @@
         <div class="extra-box"><span class="extra-label" id="l-read">Okuma süresi</span><span class="extra-val" id="s-read">0 dk</span></div>
         <div class="extra-box"><span class="extra-label" id="l-speak">Konuşma süresi</span><span class="extra-val" id="s-speak">0 dk</span></div>
       </div>
-      <textarea id="text-input" placeholder="Metninizi buraya yazın veya yapıştırın..."></textarea>
-      <button class="btn-ghost" onclick="document.getElementById('text-input').value=''; analyze();" id="clear-btn">Temizle</button>
+      <textarea id="text-input" placeholder="Metninizi buraya yazın veya yapıştırın..." spellcheck="false" aria-label="Metin"></textarea>
+      <button class="btn-ghost" onclick="clearText()" id="clear-btn">Temizle</button>
     </div>
   </div>
 
@@ -126,20 +126,20 @@
 <div style="max-width:860px;margin:0 auto;padding:0 40px 40px;border-top:none">
   <a href="/blog/kelime-sayisi-ve-metin-analizi" style="display:inline-flex;align-items:center;gap:8px;font-family:'Space Mono',monospace;font-size:12px;color:var(--text2);text-decoration:none;border:1px solid var(--border);border-radius:8px;padding:10px 16px;transition:all 0.2s" onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text2)'">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-    Kelime Sayısı ve Metin Analizi
+    <span id="blog-text">Kelime Sayısı ve Metin Analizi</span>
   </a>
 </div>
 <div class="seo-section">
-<h2 class="seo-h2">Anlık Kelime, Karakter ve Okuma Süresi Analizi</h2>
-<p class="seo-desc">Yazdığın metnin uzunluğunu merak mı ediyorsun? tektik.la/kelime ile kelime sayısını, karakter sayısını ve tahmini okuma süresini anında öğrenirsin. Yazarlar, öğrenciler ve içerik üreticileri için tasarlanan bu araçta üye olmak zorunda değilsin.</p>
+<h2 class="seo-h2" id="seo-h2">Anlık Kelime, Karakter ve Okuma Süresi Analizi</h2>
+<p class="seo-desc" id="seo-desc">Yazdığın metnin uzunluğunu merak mı ediyorsun? tektik.la/kelime ile kelime sayısını, karakter sayısını ve tahmini okuma süresini anında öğrenirsin. Yazarlar, öğrenciler ve içerik üreticileri için tasarlanan bu araçta üye olmak zorunda değilsin.</p>
 </div>
 <div class="share-bar">
-    <span class="share-label">Paylaş</span>
+    <span class="share-label" id="share-label">Paylaş</span>
     <a class="share-btn x" href="https://twitter.com/intent/tweet?text=Kelime ve karakter sayacı — tektik.la%0A%0Ahttps%3A%2F%2Ftektik.la%2Fkelime&via=tektik_la" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.742l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg> Twitter</a>
     <a class="share-btn wa" href="https://wa.me/?text=Kelime ve karakter sayacı — tektik.la%0Ahttps%3A%2F%2Ftektik.la%2Fkelime" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> WhatsApp</a>
     <a class="share-btn tg" href="https://t.me/share/url?url=https://tektik.la/kelime&text=Kelime ve karakter sayacı — tektik.la" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg> Telegram</a>
     <a class="share-btn rd" href="https://www.reddit.com/submit?url=https%3A//tektik.la/kelime&title=Kelime%20Sayac%C4%B1%20%E2%80%94%20tektik.la%20%C3%BCcretsiz%20online%20ara%C3%A7" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.701zM9.25 12C8.561 12 8 12.562 8 13.25c0 .687.561 1.248 1.25 1.248.687 0 1.248-.561 1.248-1.249 0-.688-.561-1.249-1.249-1.249zm5.5 0c-.687 0-1.248.561-1.248 1.25 0 .687.561 1.248 1.249 1.248.688 0 1.249-.561 1.249-1.249 0-.687-.562-1.249-1.25-1.249zm-5.466 3.99a.327.327 0 0 0-.231.094.33.33 0 0 0 0 .463c.842.842 2.484.913 2.961.913.477 0 2.105-.056 2.961-.913a.361.361 0 0 0 .029-.463.33.33 0 0 0-.464 0c-.547.533-1.684.73-2.512.73-.828 0-1.979-.196-2.512-.73a.326.326 0 0 0-.232-.095z"/></svg> Reddit</a>
-    <button class="share-btn cp" onclick="navigator.clipboard.writeText('https://tektik.la/kelime').then(()=>{this.textContent='✓ Kopyalandı!';setTimeout(()=>this.textContent='🔗 Linki Kopyala',2000)})">🔗 Linki Kopyala</button>
+    <button class="share-btn cp" id="btn-copylink" onclick="copyLink(this)">🔗 Linki Kopyala</button>
   </div>
     <footer>
     <p>tektik.la</p>
@@ -147,95 +147,114 @@
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
       info@tektik.la
     </a>
-    <p>© 2025 — Tüm araçlar ücretsiz</p>
+    <p id="footer-text">© 2026 — Tüm araçlar ücretsiz</p>
   </footer>
 </div>
 <script>
-let theme=localStorage.getItem('tektik-theme')||'dark';
-const lang = 'tr';
-document.documentElement.setAttribute('data-theme',theme);
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
 
-const tx={
-  tr:{ heroTag:'kelime sayacı', heroH1:'metni<br><em>analiz et</em>', heroSub:'Kelime, karakter, cümle sayısı ve okuma süresi. Anında.', lWords:'Kelime', lChars:'Karakter', lCharsNs:'Boşluksuz', lSentences:'Cümle', lParagraphs:'Paragraf', lRead:'Okuma süresi', lSpeak:'Konuşma süresi', clearBtn:'Temizle', placeholder:'Metninizi buraya yazın veya yapıştırın...', footerText:'© 2025 — Tüm araçlar ücretsiz', readMin:(n)=>`${n} dk`, },
-  en:{ heroTag:'word counter', heroH1:'analyze<br><em>your text</em>', heroSub:'Word, character, sentence count and reading time. Instantly.', lWords:'Words', lChars:'Characters', lCharsNs:'No spaces', lSentences:'Sentences', lParagraphs:'Paragraphs', lRead:'Reading time', lSpeak:'Speaking time', clearBtn:'Clear', placeholder:'Type or paste your text here...', footerText:'© 2025 — All tools free', readMin:(n)=>`${n} min`, }
+var theme = lsGet('tektik-theme') === 'light' ? 'light' : 'dark';
+var lang = lsGet('tektik-lang') === 'en' ? 'en' : 'tr';
+document.documentElement.setAttribute('data-theme', theme);
+window.toggleTheme = function(){ theme = theme==='dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', theme); lsSet('tektik-theme', theme); };
+
+var tx = {
+  tr:{ loc:'tr-TR', heroTag:'kelime sayac\u0131', heroH1:'metni<br><em>analiz et</em>', heroSub:'Kelime, karakter, c\u00fcmle say\u0131s\u0131 ve okuma s\u00fcresi. An\u0131nda.',
+    lWords:'Kelime', lChars:'Karakter', lCharsNs:'Bo\u015fluksuz', lSentences:'C\u00fcmle', lParagraphs:'Paragraf', lRead:'Okuma s\u00fcresi', lSpeak:'Konu\u015fma s\u00fcresi',
+    clearBtn:'Temizle', placeholder:'Metninizi buraya yaz\u0131n veya yap\u0131\u015ft\u0131r\u0131n...', min:' dk', sec:' sn',
+    blog:'Kelime Say\u0131s\u0131 ve Metin Analizi', share:'Payla\u015f', copylink:'\ud83d\udd17 Linki Kopyala', linkcopied:'\u2713 Kopyaland\u0131!', copyFail:'Kopyalanamad\u0131',
+    h2:'Anl\u0131k Kelime, Karakter ve Okuma S\u00fcresi Analizi',
+    desc:'Yazd\u0131\u011f\u0131n metnin uzunlu\u011funu merak m\u0131 ediyorsun? tektik.la/kelime ile kelime say\u0131s\u0131n\u0131, karakter say\u0131s\u0131n\u0131 ve tahmini okuma s\u00fcresini an\u0131nda \u00f6\u011frenirsin. Yazarlar, \u00f6\u011frenciler ve i\u00e7erik \u00fcreticileri i\u00e7in tasarlanan bu ara\u00e7ta \u00fcye olmak zorunda de\u011filsin.',
+    footer:'\u00a9 2026 \u2014 T\u00fcm ara\u00e7lar \u00fccretsiz' },
+  en:{ loc:'en-US', heroTag:'word counter', heroH1:'analyze<br><em>your text</em>', heroSub:'Word, character and sentence count with reading time. Instantly.',
+    lWords:'Words', lChars:'Characters', lCharsNs:'No spaces', lSentences:'Sentences', lParagraphs:'Paragraphs', lRead:'Reading time', lSpeak:'Speaking time',
+    clearBtn:'Clear', placeholder:'Type or paste your text here...', min:' min', sec:' sec',
+    blog:'Word count and text analysis', share:'Share', copylink:'\ud83d\udd17 Copy link', linkcopied:'\u2713 Copied!', copyFail:'Copy failed',
+    h2:'Instant Word, Character and Reading Time Analysis',
+    desc:'Wondering how long your text is? Get the word count, character count and estimated reading time instantly. Free, no sign-up.',
+    footer:'\u00a9 2026 \u2014 All tools are free' }
 };
 
-function toggleTheme(){ theme=theme==='dark'?'light':'dark'; document.documentElement.setAttribute('data-theme',theme); localStorage.setItem('tektik-theme',theme); }
-
-function analyze(){
-  const text=document.getElementById('text-input').value;
-  const words=text.trim()===''?0:text.trim().split(/\s+/).filter(w=>w.length>0).length;
-  const chars=text.length;
-  const charsNs=text.replace(/\s/g,'').length;
-  const sentences=text.trim()===''?0:(text.match(/[.!?]+/g)||[]).length;
-  const paragraphs=text.trim()===''?0:text.split(/\n\s*\n/).filter(p=>p.trim().length>0).length||( text.trim()!==''?1:0);
-  const readMin=Math.ceil(words/200);
-  const speakMin=Math.ceil(words/130);
-  const t=tx[lang];
-  document.getElementById('s-words').textContent=words.toLocaleString();
-  document.getElementById('s-chars').textContent=chars.toLocaleString();
-  document.getElementById('s-chars-ns').textContent=charsNs.toLocaleString();
-  document.getElementById('s-sentences').textContent=sentences.toLocaleString();
-  document.getElementById('s-paragraphs').textContent=paragraphs.toLocaleString();
-  document.getElementById('s-read').textContent=t.readMin(readMin);
-  document.getElementById('s-speak').textContent=t.readMin(speakMin);
-}
-
-document.getElementById('text-input').addEventListener('input',analyze);
-</script>
-
-<script>
-(function(){
-  var currentLang = localStorage.getItem('tektik-lang') || 'tr';
-  var KL_EN = {
-    title: 'Online Word Counter - Count Words & Characters | tektik.la',
-    meta: 'Count words, characters, and sentences in real-time. Free tool. No registration, no ads.',
-    h1: 'Word & Character<br><em>Counter</em>',
-    sub: 'Professional text analysis with instant word and character counts.',
-    ph: 'Paste or write your text here...',
-    lblWords: 'Words', lblChars: 'Characters', lblSentences: 'Sentences',
-    lblParagraphs: 'Paragraphs', lblReadTime: 'Reading time',
-    btnClear: 'Clear',
-  };
-  var KL_TR = { title: document.title, meta: (document.querySelector('meta[name="description"]')||{}).content||'' };
-
-  function applyKL(lang) {
-    var d = lang === 'en' ? KL_EN : KL_TR;
-    document.title = d.title;
-    var m = document.querySelector('meta[name="description"]'); if (m) m.content = d.meta;
-    var h1 = document.getElementById('hero-h1');
-    if (h1) h1.innerHTML = lang==='en' ? KL_EN.h1 : (KL_TR.h1||h1.innerHTML);
-    var sub = document.getElementById('hero-sub');
-    if (sub) sub.textContent = lang==='en' ? KL_EN.sub : (KL_TR.sub||sub.textContent);
-    var ta = document.querySelector('textarea');
-    if (ta) ta.placeholder = lang==='en' ? KL_EN.ph : (KL_TR.ph||ta.placeholder);
-    // Stat label'ları
-    var stats = ['words','chars','sentences','paragraphs','readtime'];
-    var enVals = [KL_EN.lblWords, KL_EN.lblChars, KL_EN.lblSentences, KL_EN.lblParagraphs, KL_EN.lblReadTime];
-    stats.forEach(function(s,i){
-      var el = document.querySelector('[data-stat="'+s+'"], .stat-label-'+s+', #lbl-'+s);
-      if (el) el.textContent = lang==='en' ? enVals[i] : (KL_TR['lbl'+s]||el.textContent);
-    });
-    var btnTr = document.getElementById('btn-tr');
-    var btnEn = document.getElementById('btn-en');
-    if (btnTr) btnTr.classList.toggle('active', lang==='tr');
-    if (btnEn) btnEn.classList.toggle('active', lang==='en');
+var HAS_CONTENT = /[\p{L}\p{N}]/u;
+function graphemeCount(s){
+  if (!s) return 0;
+  if (s.length <= 200000 && typeof Intl !== 'undefined' && Intl.Segmenter) {
+    var n = 0, it = new Intl.Segmenter(undefined, {granularity:'grapheme'}).segment(s);
+    for (var x of it) n++;
+    return n;
   }
+  return Array.from(s).length;
+}
+function countWords(s){
+  var parts = s.split(/\s+/), n = 0;
+  for (var i = 0; i < parts.length; i++) if (HAS_CONTENT.test(parts[i])) n++;
+  return n;
+}
+function countSentences(s){
+  var re = /[.!?\u2026]+(?=["'\u201d\u2019)\]]*(?:\s|$))/g, m, last = 0, n = 0;
+  while ((m = re.exec(s))) {
+    if (HAS_CONTENT.test(s.slice(last, m.index))) n++;
+    last = m.index + m[0].length;
+  }
+  if (HAS_CONTENT.test(s.slice(last))) n++;
+  return n;
+}
+function countParagraphs(s){
+  var lines = s.split(/\n/), n = 0;
+  for (var i = 0; i < lines.length; i++) if (HAS_CONTENT.test(lines[i])) n++;
+  return n;
+}
+function fmtTime(words, wpm){
+  var d = tx[lang], secs = words ? Math.max(1, Math.round(words / wpm * 60)) : 0;
+  if (secs < 60) return secs + d.sec;
+  var m = Math.floor(secs / 60), r = secs % 60;
+  return m + d.min + (r ? ' ' + r + d.sec : '');
+}
+function analyze(){
+  var text = $('text-input').value, d = tx[lang];
+  var words = countWords(text);
+  var f = function(n){ return n.toLocaleString(d.loc); };
+  $('s-words').textContent = f(words);
+  $('s-chars').textContent = f(graphemeCount(text));
+  $('s-chars-ns').textContent = f(graphemeCount(text.replace(/\s/g, '')));
+  $('s-sentences').textContent = f(countSentences(text));
+  $('s-paragraphs').textContent = f(countParagraphs(text));
+  $('s-read').textContent = fmtTime(words, 200);
+  $('s-speak').textContent = fmtTime(words, 130);
+}
+window.analyze = analyze;
+window.__count = { words:countWords, sentences:countSentences, paragraphs:countParagraphs, chars:graphemeCount, time:fmtTime };
 
-  window.setLang = function(lang) {
-    currentLang = lang; localStorage.setItem('tektik-lang', lang); applyKL(lang);
-  };
-  document.addEventListener('DOMContentLoaded', function(){
-    KL_TR.h1 = (document.getElementById('hero-h1')||{}).innerHTML||null;
-    KL_TR.sub = (document.getElementById('hero-sub')||{}).textContent||null;
-    var ta = document.querySelector('textarea');
-    KL_TR.ph = ta ? ta.placeholder : '';
-    if (currentLang==='en') applyKL('en');
-    var btnTr = document.getElementById('btn-tr');
-    var btnEn = document.getElementById('btn-en');
-    if (btnTr) btnTr.classList.toggle('active', currentLang==='tr');
-    if (btnEn) btnEn.classList.toggle('active', currentLang==='en');
-  });
+window.clearText = function(){ var ta = $('text-input'); ta.value = ''; analyze(); ta.focus(); };
+
+var linkTimer = null;
+window.copyLink = function(btn){
+  var done = function(){ btn.textContent = tx[lang].linkcopied; }, fail = function(){ btn.textContent = tx[lang].copyFail; };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText('https://tektik.la/kelime').then(done, fail); else fail();
+  clearTimeout(linkTimer); linkTimer = setTimeout(function(){ btn.textContent = tx[lang].copylink; }, 2000);
+};
+
+function applyLang(){
+  var d = tx[lang];
+  document.documentElement.lang = lang;
+  $('hero-tag').textContent = d.heroTag; $('hero-h1').innerHTML = d.heroH1; $('hero-sub').textContent = d.heroSub;
+  $('l-words').textContent = d.lWords; $('l-chars').textContent = d.lChars; $('l-chars-ns').textContent = d.lCharsNs;
+  $('l-sentences').textContent = d.lSentences; $('l-paragraphs').textContent = d.lParagraphs;
+  $('l-read').textContent = d.lRead; $('l-speak').textContent = d.lSpeak;
+  $('clear-btn').textContent = d.clearBtn; $('text-input').placeholder = d.placeholder;
+  $('blog-text').textContent = d.blog; $('share-label').textContent = d.share; $('btn-copylink').textContent = d.copylink;
+  $('seo-h2').textContent = d.h2; $('seo-desc').textContent = d.desc; $('footer-text').textContent = d.footer;
+  $('btn-tr').classList.toggle('active', lang === 'tr'); $('btn-en').classList.toggle('active', lang === 'en');
+  analyze();
+}
+window.setLang = function(l){ lang = l === 'en' ? 'en' : 'tr'; lsSet('tektik-lang', lang); applyLang(); };
+
+$('text-input').addEventListener('input', analyze);
+applyLang();
 })();
 </script>
 </body>
