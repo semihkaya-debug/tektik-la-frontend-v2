@@ -1678,7 +1678,7 @@
       </div>
 
       <!-- KART 5: HİZMETLER -->
-      <div class="tk-card" onclick="location.href='/hizmetler'" role="link" tabindex="0" onkeydown="if(event.key==='Enter')location.href='/hizmetler'" aria-label="Hizmetler">
+      <div class="tk-card tk-card-link" aria-label="Hizmetler">
         <span class="tk-card-tag">— HİZMETLER</span>
         <h2 class="tk-card-title">işletmen için<br><em>dijital</em> çözümler</h2>
         <div class="tk-card-features">
@@ -1686,7 +1686,6 @@
           <div class="tk-feat"><span class="tk-feat-check">✓</span><span><strong>Kısa link & QR kampanyası</strong> — tıklama raporlu</span></div>
           <div class="tk-feat"><span class="tk-feat-check">✓</span><span><strong>Dijital kartvizit</strong> ve tek sayfalık site</span></div>
         </div>
-        <span class="tk-card-arrow">→</span>
       </div>
 
       <!-- KART 4: TOPLULUK -->
@@ -2827,29 +2826,34 @@ document.querySelectorAll('#main-tools-grid .tool-card').forEach(function(card) 
       html: '<div class="drawer-title">ücretsiz<br><em>araç kutusu</em></div>' +
         '<p class="drawer-desc">Kayıt gerekmez. Hemen kullan.</p>' +
         '<div class="drawer-chips">' +
-          '<a href="/kdv" class="drawer-chip">KDV Hesaplama</a>' +
           '<a href="/cekilis" class="drawer-chip">Çekiliş Yap</a>' +
           '<a href="/password" class="drawer-chip">Şifre Oluşturucu</a>' +
-          '<a href="/foto" class="drawer-chip">Görsel Kırp & Sıkıştır</a>' +
           '<a href="/qr" class="drawer-chip">QR Kod & Barkod</a>' +
-          '<a href="/svg-converter" class="drawer-chip">SVG Dönüştürücü</a>' +
           '<a href="/cv" class="drawer-chip">CV Oluşturucu</a>' +
           '<a href="/imza" class="drawer-chip">E-posta İmzası</a>' +
           '<a href="/pomodoro" class="drawer-chip">Pomodoro Zamanlayıcı</a>' +
-          '<a href="/json" class="drawer-chip">JSON Formatlayıcı</a>' +
-          '<a href="/ip" class="drawer-chip">IP Sorgulama</a>' +
-          '<a href="/qr-menu" class="drawer-chip">QR Menü Oluşturucu</a>' +
-          '<a href="/base64" class="drawer-chip">Base64 Dönüştürücü</a>' +
           '<a href="/markdown" class="drawer-chip">Markdown Editörü</a>' +
-          '<a href="/kelime" class="drawer-chip">Kelime Sayacı</a>' +
-          '<a href="/metin" class="drawer-chip">Metin Araçları</a>' +
-          '<a href="/renk-tonu" class="drawer-chip">Renk Paleti</a>' +
           '<a href="/hashtag" class="drawer-chip">Hashtag Üreteci</a>' +
           '<a href="/turkce" class="drawer-chip">Türkçe Karakter</a>' +
           '<a href="/gerisayim" class="drawer-chip">Geri Sayım</a>' +
-          '<a href="/saat" class="drawer-chip">Saat & Zaman</a>' +
-          '<a href="/tarih" class="drawer-chip">Tarih Hesaplama</a>' +
           '<a href="/hesap" class="drawer-chip">Faiz Hesaplama</a>' +
+          '<a href="/saat" class="drawer-chip">Saat & Zaman</a>' +
+          '<a href="/svg-converter" class="drawer-chip">SVG Dönüştürücü</a>' +
+          '<a href="/tarih" class="drawer-chip">Tarih Hesaplama</a>' +
+          '<a href="/base64" class="drawer-chip">Base64 Dönüştürücü</a>' +
+          '<a href="/renk-tonu" class="drawer-chip">Renk Paleti</a>' +
+          '<a href="/kelime" class="drawer-chip">Kelime Sayacı</a>' +
+          '<a href="/json" class="drawer-chip">JSON Formatlayıcı</a>' +
+          '<a href="/qr-menu" class="drawer-chip">QR Menü Oluşturucu</a>' +
+          '<a href="/metin" class="drawer-chip">Metin Araçları</a>' +
+          '<a href="/yuzde" class="drawer-chip">Yüzde Hesaplama</a>' +
+          '<a href="/html-encode" class="drawer-chip">HTML Encode/Decode</a>' +
+          '<a href="/binary" class="drawer-chip">Binary Çevirici</a>' +
+          '<a href="/foto" class="drawer-chip">Görsel Kırp & Sıkıştır</a>' +
+          '<a href="/ip" class="drawer-chip">IP Sorgulama</a>' +
+          '<a href="/whitespace" class="drawer-chip">Whitespace Temizleyici</a>' +
+          '<a href="/uuid" class="drawer-chip">UUID Oluşturucu</a>' +
+          '<a href="/kdv" class="drawer-chip">KDV Hesaplama</a>' +
         '</div>' +
         '<a href="#araclar" class="drawer-cta" onclick="closeDrawer(); setTimeout(scrollToTools, 300);">TÜM ARAÇLARI GÖR →</a>'
     },

@@ -54,6 +54,23 @@
   .mini-card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px; }
   .mini-title { font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); letter-spacing:1px; text-transform:uppercase; margin-bottom:10px; }
   .mini-input { width:100%; background:var(--input-bg); border:1px solid var(--border); color:var(--text); padding:10px 12px; border-radius:8px; font-family:'Space Mono',monospace; font-size:12px; outline:none; margin-bottom:8px; }
+  .opt-row { display:flex; align-items:center; gap:10px; margin-top:12px; flex-wrap:wrap; }
+  .file-btn { background:var(--bg3); border:1px solid var(--border); color:var(--text2); padding:8px 14px; border-radius:8px; cursor:pointer; font-family:'Space Mono',monospace; font-size:12px; }
+  .file-btn:hover { border-color:var(--accent); color:var(--accent); }
+  .file-name { font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); word-break:break-all; min-width:0; }
+  .opt-label { font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); }
+  .toggle { width:36px; height:20px; background:var(--border); border-radius:10px; cursor:pointer; position:relative; transition:background 0.2s; flex-shrink:0; }
+  .toggle.on { background:var(--accent); }
+  .toggle::after { content:''; position:absolute; width:14px; height:14px; background:white; border-radius:50%; top:3px; left:3px; transition:left 0.2s; }
+  .toggle.on::after { left:19px; }
+  .toggle:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .trunc-note,.bin-info { font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); margin-top:8px; line-height:1.6; }
+  #preview-img { max-width:100%; max-height:260px; border-radius:8px; margin:12px 0 0; border:1px solid var(--border); }
+  #bin-box .convert-btn { margin-top:12px; }
+  textarea:disabled { opacity:.5; }
+  .ctrl-btn.active { border-color:var(--accent); color:var(--accent); }
+  .output-box { overflow-wrap:anywhere; max-height:420px; overflow:auto; }
+  .mini-output { overflow-wrap:anywhere; }
   .mini-input:focus { border-color:var(--accent); }
   .mini-output { background:var(--input-bg); border:1px solid var(--border); color:var(--accent); padding:10px 12px; border-radius:8px; font-family:'Space Mono',monospace; font-size:12px; word-break:break-all; min-height:40px; cursor:pointer; transition:all 0.2s; }
   .mini-output:hover { border-color:var(--accent); }
@@ -73,7 +90,7 @@
   footer a.footer-mail { text-decoration:none!important; color:var(--text2)!important; font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); text-decoration:none; transition:color 0.2s; }
   footer a.footer-mail:hover { color:var(--accent); }
   footer p { font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); }
-  @media(max-width:600px) { header{padding:16px 20px} .hero,.main{padding-left:20px;padding-right:20px} h1{letter-spacing:-3px} .extra-tools{grid-template-columns:1fr} }
+  @media(max-width:600px) { header .header-inner{padding:12px 20px} .content{width:100%} .card{padding:20px} .mode-btn{flex:1;padding:10px 8px} .share-bar{padding:20px} footer{flex-wrap:wrap;gap:10px;padding:24px 20px} .seo-section{padding:32px 20px 48px} .main{min-width:0} .main,.card,.mini-card{min-width:0} .hero,.main{padding-left:20px;padding-right:20px} h1{letter-spacing:-3px} .extra-tools{grid-template-columns:1fr} }
   .seo-section{max-width:860px;margin:0 auto;padding:40px 40px 60px;border-top:1px solid var(--border);text-align:left}
   .seo-h2{font-size:clamp(18px,2.5vw,24px);font-weight:800;letter-spacing:-0.5px;margin-bottom:12px;color:var(--text)}
   .seo-desc{font-size:14px;color:var(--text2);line-height:1.8;margin-bottom:24px}
@@ -94,14 +111,16 @@
   <header>
   <div class="header-inner">    <a href="/" class="logo">tektik<span>.la</span></a>
     <div style="display:flex;gap:8px;align-items:center">
+    <button class="ctrl-btn active" id="btn-tr" onclick="setLang('tr')">TR</button>
+    <button class="ctrl-btn" id="btn-en" onclick="setLang('en')">EN</button>
     <button class="ctrl-btn" onclick="toggleTheme()">◐</button>
     </div>
   </div>
 </header>
   <div class="hero">
     <div class="hero-tag">base64</div>
-    <h1>encode &<br><em>decode</em></h1>
-    <p class="hero-sub">Metni Base64'e çevir ya da geri al. URL encode da var.</p>
+    <h1 id="hero-h1">encode &amp;<br><em>decode</em></h1>
+    <p class="hero-sub" id="hero-sub"></p>
   </div>
   <div class="main">
     <div class="card">
@@ -109,55 +128,64 @@
         <button class="mode-btn active" id="btn-encode" onclick="setMode('encode')">Encode →</button>
         <button class="mode-btn" id="btn-decode" onclick="setMode('decode')">← Decode</button>
       </div>
-      <div class="card-label" style="margin-top:16px">
-        <span id="input-label">Düz Metin</span>
+      <div class="card-label" style="margin-top:16px"><span id="input-label">Düz Metin</span></div>
+      <textarea id="input-area" oninput="autoConvert()"></textarea>
+      <div class="opt-row" id="file-row">
+        <label class="file-btn" id="pick-file" for="file-input">📁 Dosya seç</label>
+        <input type="file" id="file-input" style="display:none">
+        <span class="file-name" id="file-name"></span>
+        <button class="copy-small" id="clear-file" style="display:none" onclick="clearFile()">Dosyayı kaldır</button>
       </div>
-      <textarea id="input-area" placeholder="Dönüştürmek istediğiniz metni buraya yazın..." oninput="autoConvert()"></textarea>
-      <button class="convert-btn" onclick="convert()" id="convert-btn">Base64'e Çevir →</button>
+      <div class="opt-row" id="opt-row">
+        <div class="toggle" id="toggle-urlsafe" onclick="toggleUrlSafe()" aria-checked="false"></div>
+        <span class="opt-label" id="lbl-urlsafe">URL-güvenli (- ve _)</span>
+      </div>
+      <button class="convert-btn" onclick="convert()" id="convert-btn"></button>
     </div>
-
     <div class="card">
       <div class="card-label">
         <span id="output-label">Base64 Çıktı</span>
         <button class="copy-small" onclick="copyOutput()" id="copy-btn">Kopyala</button>
       </div>
       <div class="output-box" id="output-box">—</div>
-      <div class="error-box" id="error-box">⚠ Geçersiz Base64 girdisi.</div>
+      <div class="trunc-note" id="trunc-note" style="display:none"></div>
+      <div class="error-box" id="error-box"></div>
+      <div id="bin-box" style="display:none">
+        <div class="bin-info" id="bin-info"></div>
+        <img id="preview-img" alt="" style="display:none">
+        <button class="convert-btn" id="dl-btn" onclick="downloadBin()">⬇ Dosyayı indir</button>
+      </div>
     </div>
-
     <div class="extra-tools">
       <div class="mini-card">
-        <div class="mini-title">URL Encode</div>
-        <input class="mini-input" placeholder="https://örnek.com/yol?q=değer" oninput="urlEncode(this.value)" id="url-in">
-        <div class="mini-output" id="url-out" onclick="copyMini('url-out')" title="Kopyalamak için tıkla">—</div>
+        <div class="mini-title" id="mini-t1">URL Encode</div>
+        <input class="mini-input" oninput="urlEncode(this.value)" id="url-in">
+        <div class="mini-output" id="url-out" onclick="copyMini('url-out')">—</div>
       </div>
       <div class="mini-card">
-        <div class="mini-title">URL Decode</div>
+        <div class="mini-title" id="mini-t2">URL Decode</div>
         <input class="mini-input" placeholder="https%3A%2F%2F..." oninput="urlDecode(this.value)" id="urld-in">
-        <div class="mini-output" id="urld-out" onclick="copyMini('urld-out')" title="Kopyalamak için tıkla">—</div>
+        <div class="mini-output" id="urld-out" onclick="copyMini('urld-out')">—</div>
       </div>
     </div>
   </div>
-
-    
-
 <div style="max-width:860px;margin:0 auto;padding:0 40px 40px;border-top:none">
   <a href="/blog/base64-kodlama-ve-kod-cozme-rehberi" style="display:inline-flex;align-items:center;gap:8px;font-family:'Space Mono',monospace;font-size:12px;color:var(--text2);text-decoration:none;border:1px solid var(--border);border-radius:8px;padding:10px 16px;transition:all 0.2s" onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text2)'">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-    Base64 Kodlama ve Çözme Rehberi
+    <span id="blog-text">Base64 Kodlama ve Çözme Rehberi</span>
   </a>
 </div>
 <div class="seo-section">
-<h2 class="seo-h2">Metin ve Verileri Base64 Formatına Çevirin</h2>
-<p class="seo-desc">Verilerini encode veya decode etmek için tektik.la/base64 yanında. Metinlerini yapıştırıp saniyeler içinde Base64 formatına dönüştürebilirsin. Tüm işlemler tarayıcında gerçekleşir, verin sunucuya gitmez.</p>
+<h2 class="seo-h2" id="seo-h2">Metin ve Verileri Base64 Formatına Çevirin</h2>
+<p class="seo-desc" id="seo-desc">Verilerini encode veya decode etmek için tektik.la/base64 yanında. Metinlerini yapıştırıp saniyeler içinde Base64 formatına dönüştürebilirsin. Tüm işlemler tarayıcında gerçekleşir, verin sunucuya gitmez.</p>
 </div>
 <div class="share-bar">
-    <span class="share-label">Paylaş</span>
+    <span class="share-label" id="share-label">Paylaş</span>
     <a class="share-btn x" href="https://twitter.com/intent/tweet?text=Base64 encoder/decoder — tektik.la%0A%0Ahttps%3A%2F%2Ftektik.la%2Fbase64&via=tektik_la" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.742l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg> Twitter</a>
     <a class="share-btn wa" href="https://wa.me/?text=Base64 encoder/decoder — tektik.la%0Ahttps%3A%2F%2Ftektik.la%2Fbase64" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> WhatsApp</a>
     <a class="share-btn tg" href="https://t.me/share/url?url=https://tektik.la/base64&text=Base64 encoder/decoder — tektik.la" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg> Telegram</a>
     <a class="share-btn rd" href="https://www.reddit.com/submit?url=https%3A//tektik.la/base64&title=Base64%20Encode/Decode%20%E2%80%94%20tektik.la%20%C3%BCcretsiz%20online%20ara%C3%A7" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.701zM9.25 12C8.561 12 8 12.562 8 13.25c0 .687.561 1.248 1.25 1.248.687 0 1.248-.561 1.248-1.249 0-.688-.561-1.249-1.249-1.249zm5.5 0c-.687 0-1.248.561-1.248 1.25 0 .687.561 1.248 1.249 1.248.688 0 1.249-.561 1.249-1.249 0-.687-.562-1.249-1.25-1.249zm-5.466 3.99a.327.327 0 0 0-.231.094.33.33 0 0 0 0 .463c.842.842 2.484.913 2.961.913.477 0 2.105-.056 2.961-.913a.361.361 0 0 0 .029-.463.33.33 0 0 0-.464 0c-.547.533-1.684.73-2.512.73-.828 0-1.979-.196-2.512-.73a.326.326 0 0 0-.232-.095z"/></svg> Reddit</a>
-    <button class="share-btn cp" onclick="navigator.clipboard.writeText('https://tektik.la/base64').then(()=>{this.textContent='✓ Kopyalandı!';setTimeout(()=>this.textContent='🔗 Linki Kopyala',2000)})">🔗 Linki Kopyala</button>
+    <button class="share-btn cp" id="btn-copylink" onclick="copyLink(this)">🔗 Linki Kopyala</button>
   </div>
     <footer>
     <p>tektik.la</p>
@@ -165,152 +193,229 @@
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
       info@tektik.la
     </a>
-    <p>© 2025 — Tüm araçlar ücretsiz</p>
+    <p id="footer-text">© 2026 — Tüm araçlar ücretsiz</p>
   </footer>
 </div>
 <script>
-let theme = localStorage.getItem('tektik-theme') || 'dark';
-let mode = 'encode';
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+var theme = lsGet('tektik-theme') === 'light' ? 'light' : 'dark';
+var lang = lsGet('tektik-lang') === 'en' ? 'en' : 'tr';
+var mode = 'encode', urlSafe = false, fileBytes = null, fileMime = '', fileName = '', outText = '', decBytes = null, decMime = '', blobUrl = null;
+var MAXFILE = 5 * 1024 * 1024, SHOWMAX = 100000;
 document.documentElement.setAttribute('data-theme', theme);
-function toggleTheme() { theme=theme==='dark'?'light':'dark'; document.documentElement.setAttribute('data-theme',theme); localStorage.setItem('tektik-theme',theme); }
+window.toggleTheme = function(){ theme = theme==='dark'?'light':'dark'; document.documentElement.setAttribute('data-theme', theme); lsSet('tektik-theme', theme); };
 
-function setMode(m) {
-  mode = m;
-  document.getElementById('btn-encode').classList.toggle('active', m==='encode');
-  document.getElementById('btn-decode').classList.toggle('active', m==='decode');
-  document.getElementById('input-label').textContent = m==='encode' ? 'Düz Metin' : 'Base64 Metin';
-  document.getElementById('output-label').textContent = m==='encode' ? 'Base64 Çıktı' : 'Düz Metin';
-  document.getElementById('convert-btn').textContent = m==='encode' ? "Base64'e Çevir →" : "← Metne Çevir";
-  document.getElementById('input-area').placeholder = m==='encode' ? 'Dönüştürmek istediğiniz metni buraya yazın...' : 'Base64 kodunu buraya yapıştırın...';
-  convert();
+var tx = {
+ tr:{ heroH1:'encode &<br><em>decode</em>', heroSub:'Metni ya da dosyayı Base64\'e çevir, geri al. URL-güvenli seçenek ve URL encode da var.',
+  encode:'Encode →', decode:'← Decode', inText:'Düz Metin', inB64:'Base64 Metin', outB64:'Base64 Çıktı', outText:'Düz Metin',
+  phEnc:'Dönüştürmek istediğiniz metni buraya yazın...', phDec:'Base64 kodunu ya da data:...;base64 adresini buraya yapıştırın...',
+  btnEnc:"Base64'e Çevir →", btnDec:'← Metne Çevir', urlsafe:'URL-güvenli (- ve _)', pickFile:'📁 Dosya seç', clearFile:'Dosyayı kaldır',
+  copy:'Kopyala', copied:'✓ Kopyalandı', copyFail:'Kopyalanamadı', dl:'⬇ Dosyayı indir', tooBig:'Dosya 5 MB sınırını aşıyor.', readErr:'Dosya okunamadı.',
+  errChar:'Geçersiz karakter var: ', errLen:'Base64 uzunluğu geçersiz (eksik ya da fazla karakter).', errEmpty:'—',
+  binInfo:'Bu veri metin değil (ikili dosya). Önizleme ya da indirme kullanabilirsin.', size:'Boyut', trunc:'Çıktı çok uzun, ilk 100.000 karakter gösteriliyor. Kopyala düğmesi hepsini kopyalar.',
+  urlEnc:'URL Encode', urlDec:'URL Decode', urlPh:'https://örnek.com/yol?q=değer', invalid:'⚠ Geçersiz', tapCopy:'Kopyalamak için tıkla', fileLabel:'Dosya', blog:'Base64 Kodlama ve Çözme Rehberi', share:'Paylaş', copylink:'🔗 Linki Kopyala', linkcopied:'✓ Kopyalandı!',
+  h2:'Metin ve Verileri Base64 Formatına Çevirin', desc:'Verilerini encode veya decode etmek için tektik.la/base64 yanında. Metin ya da dosyalarını saniyeler içinde Base64 formatına dönüştürebilir, URL-güvenli kodları (JWT gibi) çözebilirsin. Tüm işlemler tarayıcında gerçekleşir, verin sunucuya gitmez.', footer:'© 2026 — Tüm araçlar ücretsiz' },
+ en:{ heroH1:'base64<br><em>encode & decode</em>', heroSub:'Convert text or files to Base64 and back. URL-safe option and URL encode included.',
+  encode:'Encode →', decode:'← Decode', inText:'Plain text', inB64:'Base64 text', outB64:'Base64 output', outText:'Plain text',
+  phEnc:'Type or paste the text to convert...', phDec:'Paste Base64 code or a data:...;base64 address here...',
+  btnEnc:'Convert to Base64 →', btnDec:'← Convert to text', urlsafe:'URL-safe (- and _)', pickFile:'📁 Choose file', clearFile:'Remove file',
+  copy:'Copy', copied:'✓ Copied', copyFail:'Copy failed', dl:'⬇ Download file', tooBig:'File is larger than the 5 MB limit.', readErr:'Could not read the file.',
+  errChar:'Invalid character: ', errLen:'Invalid Base64 length (missing or extra characters).', errEmpty:'—',
+  binInfo:'This data is not text (binary file). You can preview or download it.', size:'Size', trunc:'Output is very long, showing the first 100,000 characters. The copy button copies all of it.',
+  urlEnc:'URL Encode', urlDec:'URL Decode', urlPh:'https://example.com/path?q=value', invalid:'⚠ Invalid', tapCopy:'Click to copy', fileLabel:'File', blog:'Base64 Encoding and Decoding Guide', share:'Share', copylink:'🔗 Copy link', linkcopied:'✓ Copied!',
+  h2:'Convert Text and Data to Base64', desc:'Encode or decode with tektik.la/base64. Turn text or files into Base64 in seconds and decode URL-safe codes (like JWT). Everything runs in your browser, your data never leaves it.', footer:'© 2026 — All tools are free' }
+};
+
+/* ── Çekirdek ───────────────────────────────────────── */
+function bytesToB64(bytes){
+  var s = '', CH = 0x8000;
+  for (var i = 0; i < bytes.length; i += CH) s += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+  return btoa(s);
 }
+function b64ToBytes(b64){
+  var bin = atob(b64), n = bin.length, out = new Uint8Array(n);
+  for (var i = 0; i < n; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function sniff(b){
+  function eq(a){ for (var i = 0; i < a.length; i++) if (b[i] !== a[i]) return false; return true; }
+  if (b.length > 3 && eq([0x89,0x50,0x4e,0x47])) return 'image/png';
+  if (b.length > 2 && eq([0xff,0xd8,0xff])) return 'image/jpeg';
+  if (b.length > 3 && eq([0x47,0x49,0x46,0x38])) return 'image/gif';
+  if (b.length > 11 && eq([0x52,0x49,0x46,0x46]) && b[8]===0x57 && b[9]===0x45 && b[10]===0x42 && b[11]===0x50) return 'image/webp';
+  if (b.length > 4 && eq([0x25,0x50,0x44,0x46])) return 'application/pdf';
+  return '';
+}
+function cleanB64(raw){
+  var t = raw.trim(), mime = '';
+  var m = /^data:([^;,]*)(?:;[^,]*)?;base64,/i.exec(t);
+  if (m) { mime = m[1]; t = t.slice(m[0].length); }
+  t = t.replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
+  var bad = /[^A-Za-z0-9+\/=]/.exec(t);
+  if (bad) return { err: tx[lang].errChar + bad[0] };
+  var eqs = t.indexOf('=');
+  if (eqs !== -1 && !/^=*$/.test(t.slice(eqs))) return { err: tx[lang].errChar + '=' };
+  t = t.replace(/=+$/, '');
+  if (t.length % 4 === 1) return { err: tx[lang].errLen };
+  while (t.length % 4) t += '=';
+  return { b64: t, mime: mime };
+}
+window.__core = { bytesToB64: bytesToB64, b64ToBytes: b64ToBytes, cleanB64: cleanB64 };
 
-function convert() {
-  const input = document.getElementById('input-area').value;
-  const errBox = document.getElementById('error-box');
-  errBox.style.display = 'none';
-  if (!input.trim()) { document.getElementById('output-box').textContent = '—'; return; }
-  try {
-    let result;
-    if (mode === 'encode') {
-      result = btoa(unescape(encodeURIComponent(input)));
-    } else {
-      result = decodeURIComponent(escape(atob(input.trim())));
+function setOut(text){
+  outText = text;
+  var box = $('output-box');
+  box.textContent = text.length > SHOWMAX ? text.slice(0, SHOWMAX) : (text || '—');
+  $('trunc-note').style.display = text.length > SHOWMAX ? 'block' : 'none';
+  $('trunc-note').textContent = tx[lang].trunc;
+}
+function clearExtras(){
+  $('error-box').style.display = 'none'; $('bin-box').style.display = 'none';
+  decBytes = null; if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; }
+  $('preview-img').style.display = 'none'; $('preview-img').removeAttribute('src');
+}
+function showErr(msg){ var e = $('error-box'); e.textContent = '⚠ ' + msg; e.style.display = 'block'; }
+
+function convert(){
+  clearExtras();
+  var d = tx[lang];
+  if (mode === 'encode') {
+    var bytes, prefix = '';
+    if (fileBytes) { bytes = fileBytes; }
+    else {
+      var input = $('input-area').value;
+      if (!input) { setOut(''); return; }
+      bytes = new TextEncoder().encode(input);
     }
-    document.getElementById('output-box').textContent = result;
-  } catch(e) {
-    document.getElementById('output-box').textContent = '—';
-    if (mode === 'decode') errBox.style.display = 'block';
+    var out = bytesToB64(bytes);
+    if (urlSafe) out = out.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    setOut(out);
+  } else {
+    var raw = $('input-area').value;
+    if (!raw.trim()) { setOut(''); return; }
+    var c = cleanB64(raw);
+    if (c.err) { setOut(''); showErr(c.err); return; }
+    var bytes2;
+    try { bytes2 = b64ToBytes(c.b64); } catch (e) { setOut(''); showErr(d.errLen); return; }
+    var text = null;
+    try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes2); } catch (e) {}
+    var mime = c.mime || sniff(bytes2);
+    var looksBinary = text !== null && /[\u0000-\u0008\u000e-\u001f]/.test(text);
+    if (text !== null && !looksBinary && !/^image\//.test(mime)) { setOut(text); return; }
+    setOut('');
+    decBytes = bytes2; decMime = mime || 'application/octet-stream';
+    $('bin-box').style.display = 'block';
+    $('bin-info').textContent = d.binInfo + ' ' + d.size + ': ' + fmtSize(bytes2.length) + (mime ? ' · ' + mime : '');
+    if (/^image\/(png|jpeg|gif|webp)$/.test(decMime)) {
+      blobUrl = URL.createObjectURL(new Blob([bytes2], { type: decMime }));
+      var im = $('preview-img'); im.src = blobUrl; im.style.display = 'block';
+    }
   }
 }
+function fmtSize(n){ return n < 1024 ? n + ' B' : n < 1048576 ? (n/1024).toFixed(1) + ' KB' : (n/1048576).toFixed(2) + ' MB'; }
+window.convert = convert;
 
-function autoConvert() { convert(); }
-
-function copyOutput() {
-  const text = document.getElementById('output-box').textContent;
-  if (text === '—') return;
-  navigator.clipboard.writeText(text).then(() => {
-    const btn = document.getElementById('copy-btn');
-    btn.textContent = '✓ Kopyalandı';
-    setTimeout(() => btn.textContent = 'Kopyala', 2000);
-  });
+window.setMode = function(m){
+  mode = m; var d = tx[lang];
+  $('btn-encode').classList.toggle('active', m==='encode'); $('btn-decode').classList.toggle('active', m==='decode');
+  $('file-row').style.display = m==='encode' ? 'flex' : 'none';
+  $('opt-row').style.display = m==='encode' ? 'flex' : 'none';
+  if (m === 'decode') clearFile(true);
+  labels(); convert();
+};
+function labels(){
+  var d = tx[lang];
+  $('input-label').textContent = mode==='encode' ? d.inText : d.inB64;
+  $('output-label').textContent = mode==='encode' ? d.outB64 : d.outText;
+  $('convert-btn').textContent = mode==='encode' ? d.btnEnc : d.btnDec;
+  $('input-area').placeholder = mode==='encode' ? d.phEnc : d.phDec;
 }
+window.autoConvert = function(){ if (fileBytes) clearFile(true); convert(); };
 
-function urlEncode(v) { document.getElementById('url-out').textContent = v ? encodeURIComponent(v) : '—'; }
-function urlDecode(v) {
-  try { document.getElementById('urld-out').textContent = v ? decodeURIComponent(v) : '—'; }
-  catch(e) { document.getElementById('urld-out').textContent = '⚠ Geçersiz'; }
+function clearFile(silent){
+  fileBytes = null; fileName = ''; fileMime = ''; $('file-input').value = ''; $('file-name').textContent = ''; $('clear-file').style.display = 'none';
+  $('input-area').disabled = false;
+  if (!silent) convert();
 }
-function copyMini(id) {
-  const text = document.getElementById(id).textContent;
-  if (text === '—' || text.startsWith('⚠')) return;
-  navigator.clipboard.writeText(text).then(() => {
-    const el = document.getElementById(id);
-    const orig = el.textContent;
-    el.textContent = '✓ Kopyalandı';
-    setTimeout(() => el.textContent = orig, 1500);
-  });
-}
-</script>
-
-<script>
-(function(){
-  var _lang = localStorage.getItem('tektik-lang') || 'tr';
-  var _tr_h1 = null, _tr_sub = null;
-
-  var _en = {
-    h1: 'base64<br><em>encode & decode</em>',
-    sub: '',
-    title: document.title,
-    meta: (document.querySelector('meta[name="description"]')||{}).content||'',
+window.clearFile = function(){ clearFile(false); };
+$('file-input').addEventListener('change', function(){
+  var f = this.files && this.files[0]; if (!f) return;
+  if (f.size > MAXFILE) { clearFile(true); setOut(''); showErr(tx[lang].tooBig); return; }
+  var r = new FileReader();
+  r.onload = function(){
+    fileBytes = new Uint8Array(r.result); fileName = f.name; fileMime = f.type;
+    $('file-name').textContent = f.name + ' · ' + fmtSize(f.size); $('clear-file').style.display = '';
+    $('input-area').value = ''; $('input-area').disabled = true; convert();
   };
+  r.onerror = function(){ clearFile(true); setOut(''); showErr(tx[lang].readErr); };
+  r.readAsArrayBuffer(f);
+});
+window.toggleUrlSafe = function(){ urlSafe = !urlSafe; $('toggle-urlsafe').classList.toggle('on', urlSafe); $('toggle-urlsafe').setAttribute('aria-checked', String(urlSafe)); convert(); };
 
-  function _applyLang(lang) {
-    _lang = lang;
-    localStorage.setItem('tektik-lang', lang);
-    var h1 = document.getElementById('hero-h1');
-    var sub = document.getElementById('hero-sub');
-    if (lang === 'en') {
-      if (h1 && _en.h1) h1.innerHTML = _en.h1;
-      if (sub && _en.sub) sub.textContent = _en.sub;
-    } else {
-      if (h1 && _tr_h1) h1.innerHTML = _tr_h1;
-      if (sub && _tr_sub) sub.textContent = _tr_sub;
-    }
-    var btnTr = document.getElementById('btn-tr');
-    var btnEn = document.getElementById('btn-en');
-    if (btnTr) btnTr.classList.toggle('active', lang==='tr');
-    if (btnEn) btnEn.classList.toggle('active', lang==='en');
-  }
+window.downloadBin = function(){
+  if (!decBytes) return;
+  var ext = {'image/png':'png','image/jpeg':'jpg','image/gif':'gif','image/webp':'webp','application/pdf':'pdf'}[decMime] || 'bin';
+  var url = URL.createObjectURL(new Blob([decBytes], { type: decMime }));
+  var a = document.createElement('a'); a.href = url; a.download = 'tektik-base64.' + ext; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+};
 
-  window.setLang = _applyLang;
-
-  document.addEventListener('DOMContentLoaded', function(){
-    var h1 = document.getElementById('hero-h1');
-    var sub = document.getElementById('hero-sub');
-    if (h1) _tr_h1 = h1.innerHTML;
-    if (sub) _tr_sub = sub.textContent;
-    _applyLang(_lang);
+function legacyCopy(text){
+  return new Promise(function(res, rej){
+    var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly','');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.select();
+    var ok = false; try { ok = document.execCommand('copy'); } catch(e){}
+    document.body.removeChild(ta); ok ? res() : rej(new Error('copy'));
   });
-})();
-</script>
+}
+function copyText(t){
+  if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).catch(function(){ return legacyCopy(t); });
+  return legacyCopy(t);
+}
+function flash(el, ok, okLabel, base){
+  el.textContent = ok ? okLabel : tx[lang].copyFail; clearTimeout(el._t);
+  el._t = setTimeout(function(){ el.textContent = base(); }, 1600);
+}
+window.copyOutput = function(){
+  if (!outText) return; var b = $('copy-btn');
+  copyText(outText).then(function(){ flash(b, true, tx[lang].copied, function(){ return tx[lang].copy; }); }, function(){ flash(b, false, '', function(){ return tx[lang].copy; }); });
+};
+window.copyMini = function(id){
+  var el = $(id), t = el.getAttribute('data-val'); if (!t) return;
+  copyText(t).then(function(){ el.textContent = tx[lang].copied; clearTimeout(el._t); el._t = setTimeout(function(){ el.textContent = t; }, 1400); }, function(){ el.textContent = tx[lang].copyFail; clearTimeout(el._t); el._t = setTimeout(function(){ el.textContent = t; }, 1400); });
+};
+window.copyLink = function(btn){
+  copyText('https://tektik.la/base64').then(function(){ flash(btn, true, tx[lang].linkcopied, function(){ return tx[lang].copylink; }); }, function(){ flash(btn, false, '', function(){ return tx[lang].copylink; }); });
+};
+function setMini(id, val){ var el = $(id); if (val) { el.textContent = val; el.setAttribute('data-val', val); } else { el.textContent = '—'; el.removeAttribute('data-val'); } }
+window.urlEncode = function(v){ setMini('url-out', v ? encodeURIComponent(v) : ''); };
+window.urlDecode = function(v){
+  var el = $('urld-out');
+  try { setMini('urld-out', v ? decodeURIComponent(v.replace(/\+/g, ' ')) : ''); }
+  catch(e){ el.textContent = tx[lang].invalid; el.removeAttribute('data-val'); }
+};
 
-<script>
-(function(){
-  var _trLabels = [("Base64'e Kodla", "Encode to Base64"), ("Base64'ten Çöz", "Decode from Base64"), ("Kopyala", "Copy"), ("Temizle", "Clear"), ("Giriş", "Input"), ("Çıkış", "Output")];
-  var _trPhs = [("Metin veya Base64 girin", "Enter text or Base64")];
-
-  function _applyDomLang(lang) {
-    if (lang === 'en') {
-      // Text node'larını çevir
-      _trLabels.forEach(function(pair) {
-        document.querySelectorAll('button, label, span, div, p, h2, h3, td, th, option').forEach(function(el) {
-          if (el.children.length === 0 && el.textContent.trim() === pair[0]) {
-            el.textContent = pair[1];
-          }
-        });
-      });
-      // Placeholder'ları çevir
-      _trPhs.forEach(function(pair) {
-        document.querySelectorAll('input, textarea').forEach(function(el) {
-          if (el.placeholder && el.placeholder.indexOf(pair[0]) !== -1) {
-            el.placeholder = el.placeholder.replace(pair[0], pair[1]);
-          }
-        });
-      });
-    }
-  }
-
-  var _origSetLang = window.setLang;
-  window.setLang = function(lang) {
-    if (_origSetLang) _origSetLang(lang);
-    _applyDomLang(lang);
-  };
-
-  document.addEventListener('DOMContentLoaded', function() {
-    var lang = localStorage.getItem('tektik-lang') || 'tr';
-    if (lang === 'en') _applyDomLang('en');
-  });
+function applyLang(){
+  var d = tx[lang]; document.documentElement.lang = lang;
+  $('hero-h1').innerHTML = d.heroH1; $('hero-sub').textContent = d.heroSub;
+  $('btn-encode').textContent = d.encode; $('btn-decode').textContent = d.decode;
+  $('lbl-urlsafe').textContent = d.urlsafe; $('pick-file').textContent = d.pickFile; $('clear-file').textContent = d.clearFile;
+  $('copy-btn').textContent = d.copy; $('dl-btn').textContent = d.dl;
+  $('mini-t1').textContent = d.urlEnc; $('mini-t2').textContent = d.urlDec; $('url-in').placeholder = d.urlPh;
+  $('url-out').title = d.tapCopy; $('urld-out').title = d.tapCopy;
+  $('blog-text').textContent = d.blog; $('share-label').textContent = d.share; $('btn-copylink').textContent = d.copylink;
+  $('seo-h2').textContent = d.h2; $('seo-desc').textContent = d.desc; $('footer-text').textContent = d.footer;
+  $('btn-tr').classList.toggle('active', lang==='tr'); $('btn-en').classList.toggle('active', lang==='en');
+  labels(); convert();
+}
+window.setLang = function(l){ lang = l==='en' ? 'en' : 'tr'; lsSet('tektik-lang', lang); applyLang(); };
+var ts = $('toggle-urlsafe'); ts.setAttribute('role','switch'); ts.setAttribute('tabindex','0');
+ts.addEventListener('keydown', function(e){ if (e.key===' '||e.key==='Enter'){ e.preventDefault(); ts.click(); } });
+applyLang();
 })();
 </script>
 </body>
