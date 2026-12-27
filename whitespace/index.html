@@ -8,7 +8,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
-<meta name="description" content="Metindeki gereksiz boşluk, tab ve boş satırları temizle.">
+<meta name="description" content="Metindeki gereksiz boşluk, tab, görünmez karakter ve boş satırları temizle. Ücretsiz, tarayıcında çalışır.">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-GFPX2NXXR8"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-GFPX2NXXR8");</script>
 <style>
@@ -30,6 +30,9 @@ h1{font-size:clamp(48px,7vw,88px);font-weight:800;line-height:0.95;letter-spacin
 h1 em{font-style:normal;color:var(--accent)}
 .hero-sub{font-size:15px;color:var(--text2)}
 .main{max-width:860px;margin:0 auto;padding:0 40px 80px}
+.ctrl-btn.active{border-color:var(--accent);color:var(--accent)}
+.opt-btn{line-height:1.4}
+textarea{min-width:0}
 .options-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
 .opt-btn{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);font-family:'Space Mono',monospace;font-size:11px;cursor:pointer;transition:all 0.2s;user-select:none}
 .opt-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(200,245,48,0.06)}
@@ -57,7 +60,7 @@ textarea:focus{border-color:var(--accent)}
 footer{border-top:1px solid var(--border);padding:20px 40px;display:flex;justify-content:center}
 footer p,footer a{font-family:'Space Mono',monospace;font-size:11px;color:var(--text2)!important;text-decoration:none!important}
 footer a:hover{color:var(--accent)!important}
-@media(max-width:600px){header{padding:16px 20px}.hero,.main{padding-left:20px;padding-right:20px}.editor-grid{grid-template-columns:1fr}}
+@media(max-width:600px){header .header-inner{padding:12px 20px}.content{width:100%}.pane,.main{min-width:0}textarea{min-height:180px}.opt-btn{width:100%}.action-row .btn-primary,.action-row .btn-sec{flex:1;padding:12px 10px}.share-bar{padding:20px}footer{flex-wrap:wrap;gap:10px;padding:24px 20px}.seo-section{padding:32px 20px 48px}.hero,.main{padding-left:20px;padding-right:20px}.editor-grid{grid-template-columns:1fr}}
   .seo-section{max-width:860px;margin:0 auto;padding:40px 40px 60px;border-top:1px solid var(--border);text-align:left}
   .seo-h2{font-size:clamp(18px,2.5vw,24px);font-weight:800;letter-spacing:-0.5px;margin-bottom:12px;color:var(--text)}
   .seo-desc{font-size:14px;color:var(--text2);line-height:1.8;margin-bottom:24px}
@@ -85,57 +88,46 @@ footer a:hover{color:var(--accent)!important}
 </header>
 
   <div class="hero">
-    <div class="hero-tag">metin aracı</div>
-    <h1>whitespace <em>temizleyici</em></h1>
-    <p class="hero-sub">Gereksiz boşluk, tab ve boş satırları tek tıkla temizle.</p>
+    <div class="hero-tag" id="hero-tag">metin aracı</div>
+    <h1 id="hero-h1">whitespace <em>temizleyici</em></h1>
+    <p class="hero-sub" id="hero-sub"></p>
   </div>
-
   <div class="main">
-    <div class="options-row">
-      <label class="opt-btn active"><input type="checkbox" id="opt-multi" checked> Çoklu boşlukları teke indir</label>
-      <label class="opt-btn active"><input type="checkbox" id="opt-trim" checked> Satır başı/sonu boşluk</label>
-      <label class="opt-btn"><input type="checkbox" id="opt-lines"> Boş satırları kaldır</label>
-      <label class="opt-btn"><input type="checkbox" id="opt-tabs"> Tab → boşluk</label>
-      <label class="opt-btn"><input type="checkbox" id="opt-newlines"> Tek satıra indir</label>
-    </div>
-
+    <div class="options-row" id="options"></div>
     <div class="editor-grid">
       <div class="pane">
-        <div class="pane-label"><span>GİRİŞ</span><span id="in-count">0 karakter</span></div>
-        <textarea id="input" placeholder="Temizlenecek metni buraya yapıştır..." oninput="clean()"></textarea>
+        <div class="pane-label"><span id="in-label">GİRİŞ</span><span id="in-count">0</span></div>
+        <textarea id="input" oninput="clean()" spellcheck="false"></textarea>
       </div>
       <div class="pane">
-        <div class="pane-label"><span>ÇIKTI</span><span id="out-count">0 karakter</span></div>
-        <textarea id="output" readonly placeholder="Temizlenmiş metin burada görünür..."></textarea>
+        <div class="pane-label"><span id="out-label">ÇIKTI</span><span id="out-count">0</span></div>
+        <textarea id="output" readonly></textarea>
       </div>
     </div>
-
     <div class="action-row">
-      <button class="btn-primary" onclick="copyOutput()">Kopyala</button>
-      <button class="btn-sec" onclick="swapTexts()">⇄ Yer Değiştir</button>
-      <button class="btn-sec" onclick="clearAll()">✕ Temizle</button>
-      <button class="btn-sec" onclick="loadSample()">Örnek Metin</button>
+      <button class="btn-primary" id="copy-btn" onclick="copyOutput()">Kopyala</button>
+      <button class="btn-sec" id="swap-btn" onclick="swapTexts()">⇄ Yer Değiştir</button>
+      <button class="btn-sec" id="clear-btn" onclick="clearAll()">✕ Temizle</button>
+      <button class="btn-sec" id="sample-btn" onclick="loadSample()">Örnek Metin</button>
     </div>
     <div class="stats-row" id="stats-row"></div>
   </div>
-
-
 <div style="max-width:860px;margin:0 auto;padding:0 40px 40px;border-top:none">
   <a href="/blog/metinlerde-gereksiz-bosluklari-temizleme" style="display:inline-flex;align-items:center;gap:8px;font-family:'Space Mono',monospace;font-size:12px;color:var(--text2);text-decoration:none;border:1px solid var(--border);border-radius:8px;padding:10px 16px;transition:all 0.2s" onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text2)'">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-    Metinlerde Gereksiz Boşlukları Temizleme
+    <span id="blog-text">Metinlerde Gereksiz Boşlukları Temizleme</span>
   </a>
 </div>
 <div class="seo-section">
-<h2 class="seo-h2">Metinlerdeki Gereksiz Boşlukları Tek Tıkla Silin</h2>
-<p class="seo-desc">Çift boşluklar, satır başı fazlalıkları ve gereksiz sekmeler canını mı sıkıyor? Metnini yapıştır ve tertemiz bir yazı al. Kodlarını küçültmek veya makalelerini yayına hazır hale getirmek için idealdir.</p>
+<h2 class="seo-h2" id="seo-h2">Metinlerdeki Gereksiz Boşlukları Tek Tıkla Silin</h2>
+<p class="seo-desc" id="seo-desc">Çift boşluklar, satır başı fazlalıkları ve gereksiz sekmeler canını mı sıkıyor? Metnini yapıştır ve tertemiz bir yazı al. Kodlarını küçültmek veya makalelerini yayına hazır hale getirmek için idealdir.</p>
 </div>
 <div class="share-bar">
-    <span class="share-label">Paylaş</span>
+    <span class="share-label" id="share-label">Paylaş</span>
     <a class="share-btn x" href="https://twitter.com/intent/tweet?text=Whitespace temizleyici — tektik.la&url=https://tektik.la/whitespace" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.742l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg> Twitter</a>
     <a class="share-btn wa" href="https://wa.me/?text=https://tektik.la/whitespace" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> WhatsApp</a>
     <a class="share-btn tg" href="https://t.me/share/url?url=https://tektik.la/whitespace" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg> Telegram</a>
-    <button class="share-btn cp" onclick="navigator.clipboard.writeText('https://tektik.la/whitespace').then(()=>{this.textContent='✓ Kopyalandı!';setTimeout(()=>this.textContent='🔗 Linki Kopyala',2000)})">🔗 Linki Kopyala</button>
+    <button class="share-btn cp" id="btn-copylink" onclick="copyLink(this)">🔗 Linki Kopyala</button>
   </div>
     <footer>
     <p>tektik.la</p>
@@ -143,118 +135,135 @@ footer a:hover{color:var(--accent)!important}
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
       info@tektik.la
     </a>
-    <p>© 2025 — Tüm araçlar ücretsiz</p>
+    <p id="footer-text">© 2026 — Tüm araçlar ücretsiz</p>
   </footer>
 </div>
 <script>
-function toggleTheme(){var t=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',t);localStorage.setItem('tektik-theme',t)}
-var _lang=localStorage.getItem('tektik-lang')||'tr';
-function setLang(l){_lang=l;localStorage.setItem('tektik-lang',l);document.getElementById('btn-tr').classList.toggle('active',l==='tr');document.getElementById('btn-en').classList.toggle('active',l==='en')}
-setLang(_lang);
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+var theme = lsGet('tektik-theme') === 'light' ? 'light' : 'dark';
+var lang = lsGet('tektik-lang') === 'en' ? 'en' : 'tr';
+document.documentElement.setAttribute('data-theme', theme);
+window.toggleTheme = function(){ theme = theme==='dark'?'light':'dark'; document.documentElement.setAttribute('data-theme', theme); lsSet('tektik-theme', theme); };
 
-document.querySelectorAll('.opt-btn input').forEach(function(cb){
-  cb.addEventListener('change',function(){this.closest('.opt-btn').classList.toggle('active',this.checked);clean()});
-});
+var OPTS = [
+  { k:'invisible', def:true }, { k:'multi', def:true }, { k:'trim', def:true }, { k:'tabs', def:false },
+  { k:'keepIndent', def:false }, { k:'maxone', def:false }, { k:'lines', def:false }, { k:'newlines', def:false }, { k:'all', def:false }
+];
+var st = {}; OPTS.forEach(function(o){ st[o.k] = o.def; });
+var outText = '';
+var tx = {
+ tr:{ heroTag:'metin aracı', heroH1:'whitespace <em>temizleyici</em>', heroSub:'Gereksiz boşluk, tab, görünmez karakter ve boş satırları tek tıkla temizle.',
+  o:{ invisible:'Sert/geniş boşlukları düzelt, sıfır genişlikli karakterleri sil', multi:'Çoklu boşlukları teke indir', trim:'Satır başı/sonu boşluğu sil', tabs:'Tab → boşluk', keepIndent:'Girintiyi koru', maxone:'Ardışık boş satırları 1\'e indir', lines:'Tüm boş satırları kaldır', newlines:'Tek satıra indir', all:'Tüm boşlukları kaldır' },
+  inL:'GİRİŞ', outL:'ÇIKTI', chars:'karakter', phIn:'Temizlenecek metni buraya yapıştır...', phOut:'Temizlenmiş metin burada görünür...',
+  copy:'Kopyala', copied:'✓ Kopyalandı', copyFail:'Kopyalanamadı', swap:'⇄ Yer Değiştir', clear:'✕ Temizle', sample:'Örnek Metin',
+  removed:'Kaldırılan', compress:'Sıkıştırma', lines_:'Satır', same:'Metinde temizlenecek bir şey bulunamadı.',
+  blog:'Metinlerde Gereksiz Boşlukları Temizleme', share:'Paylaş', copylink:'🔗 Linki Kopyala', linkcopied:'✓ Kopyalandı!',
+  h2:'Metinlerdeki Gereksiz Boşlukları Tek Tıkla Silin', desc:'Çift boşluklar, satır başı fazlalıkları, gereksiz sekmeler ve web\'den kopyalanan görünmez karakterler canını mı sıkıyor? Metnini yapıştır ve tertemiz bir yazı al. Kodlarını küçültmek veya makalelerini yayına hazır hale getirmek için ideal, tamamen tarayıcında çalışır.', footer:'© 2026 — Tüm araçlar ücretsiz',
+  sampleText:'Bu   metinde    çok   fazla    boşluk var.\n  Satır başlarında da boşluklar mevcut.   \n\nBu satırın altında boş satırlar var.\n\n\n\tTab\tkarakterleri\tde\tvar.\nWeb\u00a0\u00a0\u00a0sayfasından\u200b kopyalanan\u3000\u3000metin.\r\n' },
+ en:{ heroTag:'text tool', heroH1:'whitespace <em>remover</em>', heroSub:'Clean extra spaces, tabs, invisible characters and blank lines in one click.',
+  o:{ invisible:'Fix non-breaking/wide spaces, delete zero-width characters', multi:'Collapse multiple spaces into one', trim:'Trim line start/end', tabs:'Tab → space', keepIndent:'Keep indentation', maxone:'Collapse consecutive blank lines into 1', lines:'Remove all blank lines', newlines:'Join into a single line', all:'Remove all whitespace' },
+  inL:'INPUT', outL:'OUTPUT', chars:'chars', phIn:'Paste the text to clean here...', phOut:'Cleaned text appears here...',
+  copy:'Copy', copied:'✓ Copied', copyFail:'Copy failed', swap:'⇄ Swap', clear:'✕ Clear', sample:'Sample text',
+  removed:'Removed', compress:'Reduction', lines_:'Lines', same:'Nothing to clean in this text.',
+  blog:'Removing Unnecessary Whitespace from Text', share:'Share', copylink:'🔗 Copy link', linkcopied:'✓ Copied!',
+  h2:'Remove Extra Whitespace from Text in One Click', desc:'Annoyed by double spaces, leading whitespace, stray tabs and invisible characters copied from the web? Paste your text and get a clean result. Great for minifying code or preparing articles, and it all runs in your browser.', footer:'© 2026 — All tools are free',
+  sampleText:'This   text   has    way   too   many    spaces.\n  Lines also start with spaces.   \n\nThere are blank lines below this line.\n\n\n\tTab\tcharacters\ttoo.\nText\u00a0\u00a0\u00a0copied\u200b from\u3000\u3000a web page.\r\n' }
+};
 
-function clean(){
-  var input=document.getElementById('input').value;
-  document.getElementById('in-count').textContent=input.length+' karakter';
-  if(!input.trim()){document.getElementById('output').value='';document.getElementById('out-count').textContent='0 karakter';document.getElementById('stats-row').innerHTML='';return}
-  var r=input;
-  if(document.getElementById('opt-tabs').checked) r=r.replace(/\t/g,' ');
-  if(document.getElementById('opt-trim').checked) r=r.split('\n').map(function(l){return l.trim()}).join('\n');
-  if(document.getElementById('opt-multi').checked) r=r.replace(/ {2,}/g,' ');
-  if(document.getElementById('opt-lines').checked) r=r.split('\n').filter(function(l){return l.trim()!==''}).join('\n');
-  if(document.getElementById('opt-newlines').checked) r=r.replace(/\n+/g,' ').trim();
-  document.getElementById('output').value=r;
-  document.getElementById('out-count').textContent=r.length+' karakter';
-  var removed=input.length-r.length;
-  document.getElementById('stats-row').innerHTML='<div class="stat-pill">Kaldırılan: <strong>'+removed+'</strong> karakter</div><div class="stat-pill">Sıkıştırma: <strong>'+Math.round((1-r.length/input.length)*100)+'%</strong></div>';
+function cleanText(src, o){
+  var r = src.replace(/\r\n?/g, '\n');
+  if (o.invisible) r = r.replace(/[\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]/g, ' ').replace(/[\u200b\u2060\ufeff]/g, '');
+  if (o.all) return r.replace(/[\s\u180e]+/g, '');
+  if (o.tabs) r = r.replace(/\t/g, ' ');
+  var lines = r.split('\n').map(function(l){
+    var lead = '', body = l;
+    if (o.keepIndent) { var m = /^[ \t]*/.exec(l); lead = m[0]; body = l.slice(lead.length); }
+    if (o.trim) body = o.keepIndent ? body.replace(/[ \t]+$/, '') : body.replace(/^\s+|\s+$/g, '');
+    if (o.multi) body = body.replace(/[ \t]{2,}/g, function(m){ return m.indexOf('\t') === -1 ? ' ' : m; });
+    var res = lead + body;
+    return o.trim && res.trim() === '' ? '' : res;
+  });
+  if (o.newlines) { r = lines.filter(function(l){ return l.trim() !== ''; }).join(' '); if (o.multi) r = r.replace(/ {2,}/g, ' '); return o.trim ? r.trim() : r; }
+  if (o.lines) lines = lines.filter(function(l){ return l.trim() !== ''; });
+  else if (o.maxone) { var out = [], prevBlank = false; lines.forEach(function(l){ var b = l.trim() === ''; if (b && prevBlank) return; out.push(l); prevBlank = b; }); lines = out; }
+  r = lines.join('\n');
+  if (o.trim) r = r.replace(/^\n+|\n+$/g, '');
+  return r;
 }
-function copyOutput(){var o=document.getElementById('output').value;if(!o)return;navigator.clipboard.writeText(o).then(function(){var b=document.querySelector('.btn-primary');b.textContent='✓ Kopyalandı';setTimeout(function(){b.textContent='Kopyala'},2000)})}
-function swapTexts(){var i=document.getElementById('input'),o=document.getElementById('output');i.value=o.value;clean()}
-function clearAll(){document.getElementById('input').value='';document.getElementById('output').value='';document.getElementById('in-count').textContent='0 karakter';document.getElementById('out-count').textContent='0 karakter';document.getElementById('stats-row').innerHTML=''}
-function loadSample(){document.getElementById('input').value='Bu   metinde    çok   fazla    boşluk var.\n  Satır başlarında da boşluklar mevcut.   \n\nBu satırın altında boş satırlar var.\n\n\n\tTab\tkarakterleri\tde\tburada.\n  Temizle ve düzenle!  ';clean()}
-</script>
+window.__ws = { cleanText: cleanText };
 
-<script>
-(function(){
-  var _lang = localStorage.getItem('tektik-lang') || 'tr';
-  var _tr_h1 = null, _tr_sub = null;
+function len(s){ return Array.from(s).length; }
+function pill(label, val){ var d = document.createElement('div'); d.className = 'stat-pill'; d.appendChild(document.createTextNode(label + ': ')); var s = document.createElement('strong'); s.textContent = val; d.appendChild(s); return d; }
+function clean(){
+  var input = $('input').value, d = tx[lang], row = $('stats-row');
+  row.textContent = '';
+  $('in-count').textContent = len(input) + ' ' + d.chars;
+  if (!input) { $('output').value = ''; outText = ''; $('out-count').textContent = '0 ' + d.chars; return; }
+  var r = cleanText(input, st);
+  $('output').value = r; outText = r;
+  $('out-count').textContent = len(r) + ' ' + d.chars;
+  var a = len(input), b = len(r), removed = a - b;
+  row.appendChild(pill(d.removed, removed + ' ' + d.chars));
+  row.appendChild(pill(d.compress, (a ? Math.round((1 - b / a) * 100) : 0) + '%'));
+  row.appendChild(pill(d.lines_, input.split(/\r\n|\r|\n/).length + ' → ' + (r ? r.split('\n').length : 0)));
+  if (r === input.replace(/\r\n?/g, '\n') && removed === 0 && input === r) { var n = document.createElement('div'); n.className = 'stat-pill'; n.textContent = d.same; row.appendChild(n); }
+}
+window.clean = clean;
 
-  var _en = {
-    h1: 'whitespace<br><em>remover</em>',
-    sub: '',
-    title: document.title,
-    meta: (document.querySelector('meta[name="description"]')||{}).content||'',
-  };
-
-  function _applyLang(lang) {
-    _lang = lang;
-    localStorage.setItem('tektik-lang', lang);
-    var h1 = document.getElementById('hero-h1');
-    var sub = document.getElementById('hero-sub');
-    if (lang === 'en') {
-      if (h1 && _en.h1) h1.innerHTML = _en.h1;
-      if (sub && _en.sub) sub.textContent = _en.sub;
-    } else {
-      if (h1 && _tr_h1) h1.innerHTML = _tr_h1;
-      if (sub && _tr_sub) sub.textContent = _tr_sub;
-    }
-    var btnTr = document.getElementById('btn-tr');
-    var btnEn = document.getElementById('btn-en');
-    if (btnTr) btnTr.classList.toggle('active', lang==='tr');
-    if (btnEn) btnEn.classList.toggle('active', lang==='en');
-  }
-
-  window.setLang = _applyLang;
-
-  document.addEventListener('DOMContentLoaded', function(){
-    var h1 = document.getElementById('hero-h1');
-    var sub = document.getElementById('hero-sub');
-    if (h1) _tr_h1 = h1.innerHTML;
-    if (sub) _tr_sub = sub.textContent;
-    _applyLang(_lang);
+function buildOpts(){
+  var box = $('options'); box.textContent = '';
+  OPTS.forEach(function(o){
+    var lab = document.createElement('label'); lab.className = 'opt-btn' + (st[o.k] ? ' active' : ''); lab.id = 'optl-' + o.k;
+    var cb = document.createElement('input'); cb.type = 'checkbox'; cb.id = 'opt-' + o.k; cb.checked = st[o.k];
+    cb.addEventListener('change', function(){ st[o.k] = cb.checked; lab.classList.toggle('active', cb.checked); clean(); });
+    var sp = document.createElement('span'); sp.id = 'optt-' + o.k;
+    lab.appendChild(cb); lab.appendChild(sp); box.appendChild(lab);
   });
-})();
-</script>
-
-<script>
-(function(){
-  var _trLabels = [("Tüm boşlukları kaldır", "Remove all spaces"), ("Çift boşlukları kaldır", "Remove double spaces"), ("Boş satırları kaldır", "Remove empty lines"), ("Baş/son boşlukları kaldır", "Trim start & end"), ("Temizle", "Clean"), ("Kopyala", "Copy"), ("Sıfırla", "Reset"), ("Kaldırılan karakter sayısı", "Characters removed")];
-  var _trPhs = [("Metni buraya yapıştırın", "Paste text here")];
-
-  function _applyDomLang(lang) {
-    if (lang === 'en') {
-      // Text node'larını çevir
-      _trLabels.forEach(function(pair) {
-        document.querySelectorAll('button, label, span, div, p, h2, h3, td, th, option').forEach(function(el) {
-          if (el.children.length === 0 && el.textContent.trim() === pair[0]) {
-            el.textContent = pair[1];
-          }
-        });
-      });
-      // Placeholder'ları çevir
-      _trPhs.forEach(function(pair) {
-        document.querySelectorAll('input, textarea').forEach(function(el) {
-          if (el.placeholder && el.placeholder.indexOf(pair[0]) !== -1) {
-            el.placeholder = el.placeholder.replace(pair[0], pair[1]);
-          }
-        });
-      });
-    }
-  }
-
-  var _origSetLang = window.setLang;
-  window.setLang = function(lang) {
-    if (_origSetLang) _origSetLang(lang);
-    _applyDomLang(lang);
-  };
-
-  document.addEventListener('DOMContentLoaded', function() {
-    var lang = localStorage.getItem('tektik-lang') || 'tr';
-    if (lang === 'en') _applyDomLang('en');
+}
+function legacyCopy(text){
+  return new Promise(function(res, rej){
+    var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly','');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.select();
+    var ok = false; try { ok = document.execCommand('copy'); } catch(e){}
+    document.body.removeChild(ta); ok ? res() : rej(new Error('copy'));
   });
+}
+function copyText(t){
+  if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).catch(function(){ return legacyCopy(t); });
+  return legacyCopy(t);
+}
+function flash(btn, ok, okLabel, base){
+  btn.textContent = ok ? okLabel : tx[lang].copyFail; clearTimeout(btn._t);
+  btn._t = setTimeout(function(){ btn.textContent = base(); }, 1800);
+}
+window.copyOutput = function(){
+  if (!outText) return; var b = $('copy-btn');
+  copyText(outText).then(function(){ flash(b, true, tx[lang].copied, function(){ return tx[lang].copy; }); }, function(){ flash(b, false, '', function(){ return tx[lang].copy; }); });
+};
+window.copyLink = function(btn){
+  copyText('https://tektik.la/whitespace').then(function(){ flash(btn, true, tx[lang].linkcopied, function(){ return tx[lang].copylink; }); }, function(){ flash(btn, false, '', function(){ return tx[lang].copylink; }); });
+};
+window.swapTexts = function(){ $('input').value = outText; clean(); };
+window.clearAll = function(){ $('input').value = ''; clean(); };
+window.loadSample = function(){ $('input').value = tx[lang].sampleText; clean(); };
+
+function applyLang(){
+  var d = tx[lang]; document.documentElement.lang = lang;
+  $('hero-tag').textContent = d.heroTag; $('hero-h1').innerHTML = d.heroH1; $('hero-sub').textContent = d.heroSub;
+  OPTS.forEach(function(o){ $('optt-' + o.k).textContent = d.o[o.k]; });
+  $('in-label').textContent = d.inL; $('out-label').textContent = d.outL; $('input').placeholder = d.phIn; $('output').placeholder = d.phOut;
+  $('copy-btn').textContent = d.copy; $('swap-btn').textContent = d.swap; $('clear-btn').textContent = d.clear; $('sample-btn').textContent = d.sample;
+  $('blog-text').textContent = d.blog; $('share-label').textContent = d.share; $('btn-copylink').textContent = d.copylink;
+  $('seo-h2').textContent = d.h2; $('seo-desc').textContent = d.desc; $('footer-text').textContent = d.footer;
+  $('btn-tr').classList.toggle('active', lang === 'tr'); $('btn-en').classList.toggle('active', lang === 'en');
+  clean();
+}
+window.setLang = function(l){ lang = l === 'en' ? 'en' : 'tr'; lsSet('tektik-lang', lang); applyLang(); };
+buildOpts(); applyLang();
 })();
 </script>
 </body>
