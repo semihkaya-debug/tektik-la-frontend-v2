@@ -142,11 +142,40 @@
   }
   .info-list li::before { content: '→'; color: var(--accent); flex-shrink: 0; }
 
+  .ip-address.long { font-size: clamp(15px, 4.4vw, 26px); letter-spacing: 1px; }
+  .ip-badges { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:-8px 0 20px; min-height:26px; }
+  .ip-pill { font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); background:var(--bg3); border:1px solid var(--border); padding:4px 12px; border-radius:20px; }
+  .ip-pill.accent { color:var(--accent); border-color:var(--accent); }
+  .detail-item.span2 { grid-column: 1 / -1; }
+  .note-box { display:none; background:var(--bg3); border:1px solid var(--accent); border-radius:10px; padding:12px 16px; margin-bottom:20px; font-family:'Space Mono',monospace; font-size:12px; line-height:1.6; color:var(--text); }
+  .note-box.show { display:block; }
+  .sec-title { font-family:'Space Mono',monospace; font-size:11px; color:var(--accent); letter-spacing:1px; text-transform:uppercase; margin:28px 0 12px; }
+  .all-row { margin-bottom: 4px; }
+  .all-row .btn-ghost { width:100%; justify-content:center; }
+  .seo-section{max-width:860px;margin:0 auto;padding:40px 24px 40px;border-top:1px solid var(--border);text-align:left;position:relative;z-index:1}
+  .seo-h2{font-size:clamp(18px,2.5vw,24px);font-weight:800;letter-spacing:-0.5px;margin-bottom:12px;color:var(--text)}
+  .seo-desc{font-size:14px;color:var(--text2);line-height:1.8}
+  .share-bar{border-top:1px solid var(--border);padding:20px 40px;display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;position:relative;z-index:1}
+  .share-label{font-family:'Space Mono',monospace;font-size:11px;color:var(--text2);letter-spacing:2px;text-transform:uppercase}
+  .share-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);font-family:'Space Mono',monospace;font-size:11px;text-decoration:none;transition:all 0.2s;cursor:pointer}
+  .share-btn:hover{transform:translateY(-1px)}
+  .share-btn.x:hover{border-color:#1d9bf0;color:#1d9bf0}
+  .share-btn.wa:hover{border-color:#25d366;color:#25d366}
+  .share-btn.tg:hover{border-color:#2aabee;color:#2aabee}
+  .share-btn.rd:hover{border-color:#ff4500;color:#ff4500}
+  .share-btn.cp:hover{border-color:var(--accent);color:var(--accent)}
+  .tool-footer { flex-wrap: wrap; }
+
   @media (max-width: 500px) {
-    .detail-grid { grid-template-columns: 1fr; }
     .copy-row { flex-direction: column; }
     .ip-address { font-size: 24px; }
+    .detail-grid { gap: 8px; }
+    .detail-item { padding: 12px 12px; min-width: 0; }
+    .detail-value { overflow-wrap: anywhere; }
+    .share-bar { padding: 20px; }
+    .seo-section { padding: 32px 20px 32px; }
   }
+  @media (max-width: 420px) { .bl { display: none; } }
 </style>
 
 <script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script","wb02k6uw73");</script>
@@ -159,146 +188,332 @@
 </head>
 <body>
 <div class="grid-bg"></div>
-
 <header>
   <div class="header-inner">
     <a href="/" class="logo">tektik<span>.la</span></a>
     <div class="header-actions">
-      <a href="/" class="ctrl-btn">← Araçlar</a>
-      <button class="ctrl-btn" onclick="toggleTheme()" title="Tema değiştir">◐</button>
+      <a href="/" class="ctrl-btn" id="back-link">←<span class="bl" id="back-text"> Araçlar</span></a>
+      <button class="ctrl-btn active" id="btn-tr" onclick="setLang('tr')">TR</button>
+      <button class="ctrl-btn" id="btn-en" onclick="setLang('en')">EN</button>
+      <button class="ctrl-btn" onclick="toggleTheme()" title="Tema / Theme" aria-label="Theme">◐</button>
     </div>
   </div>
 </header>
-
 <main class="tool-page fade-up">
+  <div class="tool-tag" id="tool-tag">— IP SORGULAMA</div>
+  <h1 class="tool-title" id="tool-title">IP adresin <em>nedir?</em></h1>
+  <p class="tool-desc" id="tool-desc">İnternet bağlantınıza ait IP adresi ve yaklaşık konum bilgileri. Anında, ücretsiz.</p>
 
-  <div class="tool-tag">— IP SORGULAMA</div>
-  <h1 class="tool-title">IP adresin <em>nedir?</em></h1>
-  <p class="tool-desc">İnternet bağlantınıza ait IP adresi ve konum bilgileri. Anında, ücretsiz.</p>
-
-  <!-- ANA IP KUTUSU -->
   <div class="ip-display" id="ip-display">
     <div class="ip-flag" id="ip-flag">🌍</div>
-    <div class="ip-label">Senin IP Adresin</div>
-    <div class="ip-address" id="ip-address">
-      <span class="detail-value loading" style="width:200px; height:40px; display:block;">...</span>
-    </div>
+    <div class="ip-label" id="ip-label">Senin IP Adresin</div>
+    <div class="ip-address" id="ip-address">...</div>
+    <div class="ip-badges" id="ip-badges"></div>
     <div class="ip-location" id="ip-location">Konum bilgisi yükleniyor...</div>
     <div class="copy-row">
-      <button class="btn-primary" onclick="copyIP()" id="copy-btn">IP'yi Kopyala</button>
-      <button class="btn-ghost" onclick="refresh()">↻ Yenile</button>
+      <button class="btn-primary" id="copy-btn" onclick="copyIP()">IP'yi Kopyala</button>
+      <button class="btn-ghost" id="refresh-btn" onclick="refresh()">↻ Yenile</button>
     </div>
   </div>
 
-  <!-- DETAY GRİD -->
+  <div class="note-box" id="note-box" role="status"></div>
+
   <div class="detail-grid">
-    <div class="detail-item">
-      <div class="detail-label">Ülke</div>
-      <div class="detail-value loading" id="d-country" style="height:18px;">...</div>
-    </div>
-    <div class="detail-item">
-      <div class="detail-label">Şehir</div>
-      <div class="detail-value loading" id="d-city" style="height:18px;">...</div>
-    </div>
-    <div class="detail-item">
-      <div class="detail-label">Bölge</div>
-      <div class="detail-value loading" id="d-region" style="height:18px;">...</div>
-    </div>
-    <div class="detail-item">
-      <div class="detail-label">Zaman Dilimi</div>
-      <div class="detail-value loading" id="d-timezone" style="height:18px;">...</div>
-    </div>
+    <div class="detail-item"><div class="detail-label" id="l-country">Ülke</div><div class="detail-value loading" id="d-country">...</div></div>
+    <div class="detail-item"><div class="detail-label" id="l-city">Şehir</div><div class="detail-value loading" id="d-city">...</div></div>
+    <div class="detail-item"><div class="detail-label" id="l-region">Bölge</div><div class="detail-value loading" id="d-region">...</div></div>
+    <div class="detail-item"><div class="detail-label" id="l-timezone">Zaman Dilimi</div><div class="detail-value loading" id="d-timezone">...</div></div>
+    <div class="detail-item"><div class="detail-label" id="l-time">Yerel Saat</div><div class="detail-value loading" id="d-time">...</div></div>
+    <div class="detail-item"><div class="detail-label" id="l-version">IP Sürümü</div><div class="detail-value loading" id="d-version">...</div></div>
+    <div class="detail-item span2"><div class="detail-label" id="l-isp">İnternet Sağlayıcı</div><div class="detail-value loading" id="d-isp">...</div></div>
+    <div class="detail-item span2"><div class="detail-label" id="l-asn">ASN</div><div class="detail-value loading" id="d-asn">...</div></div>
+  </div>
+  <div class="all-row"><button class="btn-ghost" id="copyall-btn" onclick="copyAll()">Tüm bilgiyi kopyala (JSON)</button></div>
+
+  <div class="sec-title" id="sec-browser">— Tarayıcın</div>
+  <div class="detail-grid">
+    <div class="detail-item"><div class="detail-label" id="l-blang">Dil</div><div class="detail-value" id="d-blang">—</div></div>
+    <div class="detail-item"><div class="detail-label" id="l-bscreen">Ekran</div><div class="detail-value" id="d-bscreen">—</div></div>
+    <div class="detail-item span2"><div class="detail-label" id="l-btz">Tarayıcı zaman dilimi</div><div class="detail-value" id="d-btz">—</div></div>
   </div>
 
-  <!-- BİLGİ KUTUSU -->
   <div class="info-box">
-    <div class="info-title">— IP Adresi Nedir?</div>
+    <div class="info-title" id="info-title">— IP Adresi Nedir?</div>
     <ul class="info-list">
-      <li>IP (Internet Protocol) adresi, internete bağlı her cihaza atanan benzersiz bir numaradır.</li>
-      <li>Burada görünen IP, router'ınızın dışa dönük (public) adresidir — ev içi ağınızdaki adres değil.</li>
-      <li>VPN veya proxy kullanıyorsanız, gerçek konumunuz yerine sunucunun konumu görünür.</li>
-      <li>IP adresleri dinamik olabilir — internet sağlayıcınız her bağlantıda farklı bir IP atayabilir.</li>
+      <li id="info-1"></li><li id="info-2"></li><li id="info-3"></li><li id="info-4"></li><li id="info-5"></li>
     </ul>
   </div>
-
 </main>
 
+<div class="seo-section">
+  <h2 class="seo-h2" id="seo-h2"></h2>
+  <p class="seo-desc" id="seo-desc"></p>
+</div>
+<div class="share-bar">
+    <span class="share-label" id="share-label">Paylaş</span>
+    <a class="share-btn x" href="https://twitter.com/intent/tweet?text=IP adresim nedir? — tektik.la%0A%0Ahttps%3A%2F%2Ftektik.la%2Fip&via=tektik_la" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.742l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg> Twitter</a>
+    <a class="share-btn wa" href="https://wa.me/?text=IP adresim nedir? — tektik.la%0Ahttps%3A%2F%2Ftektik.la%2Fip" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> WhatsApp</a>
+    <a class="share-btn tg" href="https://t.me/share/url?url=https://tektik.la/ip&text=IP adresim nedir? — tektik.la" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg> Telegram</a>
+    <a class="share-btn rd" href="https://www.reddit.com/submit?url=https%3A//tektik.la/ip&title=IP%20adresim%20nedir%20%E2%80%94%20tektik.la" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.701zM9.25 12C8.561 12 8 12.562 8 13.25c0 .687.561 1.248 1.25 1.248.687 0 1.248-.561 1.248-1.249 0-.688-.561-1.249-1.249-1.249zm5.5 0c-.687 0-1.248.561-1.248 1.25 0 .687.561 1.248 1.249 1.248.688 0 1.249-.561 1.249-1.249 0-.687-.562-1.249-1.25-1.249zm-5.466 3.99a.327.327 0 0 0-.231.094.33.33 0 0 0 0 .463c.842.842 2.484.913 2.961.913.477 0 2.105-.056 2.961-.913a.361.361 0 0 0 .029-.463.33.33 0 0 0-.464 0c-.547.533-1.684.73-2.512.73-.828 0-1.979-.196-2.512-.73a.326.326 0 0 0-.232-.095z"/></svg> Reddit</a>
+    <button class="share-btn cp" id="btn-copylink" onclick="copyLink(this)">🔗 Linki Kopyala</button>
+  </div>
 <footer class="tool-footer">
   <p>tektik.la</p>
   <a href="https://twitter.com/tektik_la" target="_blank" rel="noopener">𝕏 @tektik_la</a>
   <a href="mailto:info@tektik.la">info@tektik.la</a>
-  <p>© 2026 — Tüm araçlar ücretsiz</p>
+  <p id="footer-text">© 2026 — Tüm araçlar ücretsiz</p>
 </footer>
-
 <script>
-(function() {
-  let currentIP = '';
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
 
-  function setLoading(loading) {
-    document.querySelectorAll('.detail-value').forEach(el => {
-      if (loading) el.classList.add('loading');
-      else el.classList.remove('loading');
+var theme = lsGet('tektik-theme') === 'light' ? 'light' : 'dark';
+var lang = lsGet('tektik-lang') === 'en' ? 'en' : 'tr';
+document.documentElement.setAttribute('data-theme', theme);
+window.toggleTheme = function(){ theme = theme === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', theme); lsSet('tektik-theme', theme); };
+
+var tx = {
+  tr:{ back:' Araçlar', tag:'— IP SORGULAMA', h1:'IP adresin <em>nedir?</em>',
+    desc:'İnternet bağlantınıza ait IP adresi ve yaklaşık konum bilgileri. Anında, ücretsiz.',
+    label:'Senin IP Adresin', locLoading:'Konum bilgisi yükleniyor...', locNone:'Konum bilgisi alınamadı',
+    errAddr:'Hata', errMsg:'IP bilgisi alınamadı. İnternet bağlantını kontrol edip yenile.',
+    copyIP:"IP'yi Kopyala", copied:'✓ Kopyalandı!', copyFail:'Kopyalanamadı', refresh:'↻ Yenile', copyAll:'Tüm bilgiyi kopyala (JSON)',
+    country:'Ülke', city:'Şehir', region:'Bölge', timezone:'Zaman Dilimi', time:'Yerel Saat', version:'IP Sürümü', isp:'İnternet Sağlayıcı', asn:'ASN',
+    browser:'— Tarayıcın', blang:'Dil', bscreen:'Ekran', btz:'Tarayıcı zaman dilimi',
+    vpn:'Tarayıcının zaman dilimi ({b}) ile IP konumu ({i}) uyuşmuyor. VPN ya da proxy kullanıyor olabilirsin.',
+    tor:'Bu bağlantı Tor ağından geliyor görünüyor.', torName:'Tor ağı', unknownCountry:'Bilinmiyor', eu:'AB ülkesi',
+    infoTitle:'— IP Adresi Nedir?',
+    info:['IP (Internet Protocol) adresi, internete bağlı her cihaza atanan benzersiz bir numaradır.',
+      "Burada görünen IP, router'ınızın dışa dönük (public) adresidir; ev içi ağınızdaki adres değil.",
+      'VPN veya proxy kullanıyorsanız, gerçek konumunuz yerine sunucunun konumu görünür.',
+      'IP adresleri dinamik olabilir: internet sağlayıcınız her bağlantıda farklı bir IP atayabilir.',
+      "Konum IP'ye göre tahmin edilir; çoğu zaman şehir düzeyinde yaklaşıktır ve tam adresinizi göstermez. IP adresiniz tektik.la veritabanında saklanmaz."],
+    h2:'IP Adresimi Öğren: Ücretsiz IP Sorgulama',
+    seo:'Bu sayfa, internete çıkarken görünen genel (public) IP adresinizi, IPv4 mü IPv6 mı olduğunu, yaklaşık konumunuzu, zaman diliminizi ve internet sağlayıcınızı (ISP ve ASN) anında gösterir. Kayıt gerekmez, reklam yok. Tarayıcınızın zaman dilimiyle IP konumunu karşılaştırarak VPN ya da proxy kullanıp kullanmadığınızı anlamanıza da yardımcı olur.',
+    share:'Paylaş', copylink:'🔗 Linki Kopyala', linkcopied:'✓ Kopyalandı!', footer:'© 2026 — Tüm araçlar ücretsiz' },
+  en:{ back:' Tools', tag:'— IP LOOKUP', h1:'What is your <em>IP address?</em>',
+    desc:'The IP address of your connection and its approximate location. Instant and free.',
+    label:'Your IP address', locLoading:'Loading location...', locNone:'Location unavailable',
+    errAddr:'Error', errMsg:'Could not load IP info. Check your connection and refresh.',
+    copyIP:'Copy IP', copied:'✓ Copied!', copyFail:'Copy failed', refresh:'↻ Refresh', copyAll:'Copy all info (JSON)',
+    country:'Country', city:'City', region:'Region', timezone:'Time zone', time:'Local time', version:'IP version', isp:'Internet provider', asn:'ASN',
+    browser:'— Your browser', blang:'Language', bscreen:'Screen', btz:'Browser time zone',
+    vpn:'Your browser time zone ({b}) does not match the IP location ({i}). You may be using a VPN or proxy.',
+    tor:'This connection appears to come from the Tor network.', torName:'Tor network', unknownCountry:'Unknown', eu:'EU country',
+    infoTitle:'— What is an IP address?',
+    info:['An IP (Internet Protocol) address is a unique number assigned to every device connected to the internet.',
+      "The IP shown here is your router's public address, not the address on your home network.",
+      'If you use a VPN or proxy, the location of the server is shown instead of your real location.',
+      'IP addresses can be dynamic: your internet provider may assign a different one each time you connect.',
+      'The location is estimated from the IP, usually only to city level, and does not reveal your exact address. Your IP address is not stored in the tektik.la database.'],
+    h2:'Find My IP Address: Free IP Lookup',
+    seo:'This page instantly shows the public IP address you use on the internet, whether it is IPv4 or IPv6, your approximate location, time zone and internet provider (ISP and ASN). No sign-up, no ads. It also compares your browser time zone with the IP location to help you tell whether you are using a VPN or proxy.',
+    share:'Share', copylink:'🔗 Copy link', linkcopied:'✓ Copied!', footer:'© 2026 — All tools are free' }
+};
+
+var info = null;          // son başarılı yanıt
+var state = 'loading';    // loading | ok | err
+var timer = null;
+
+/* ── Yardımcılar ───────────────────────────────────── */
+function validTZ(tz){
+  if (!tz || typeof tz !== 'string') return false;
+  try { new Intl.DateTimeFormat('en-US', { timeZone: tz }); return true; } catch(e){ return false; }
+}
+function tzOffset(tz, at){
+  var d = at || new Date();
+  var f = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', second:'2-digit' });
+  var o = {}; f.formatToParts(d).forEach(function(p){ o[p.type] = p.value; });
+  var asUTC = Date.UTC(+o.year, +o.month - 1, +o.day, +o.hour % 24, +o.minute, +o.second);
+  return Math.round((asUTC - Math.floor(d.getTime() / 1000) * 1000) / 60000);
+}
+function browserTZ(){ try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch(e){ return ''; } }
+function ipVersion(ip){
+  if (!ip) return '';
+  if (ip.indexOf(':') >= 0) return 'IPv6';
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)) return 'IPv4';
+  return '';
+}
+function flagOf(code){
+  if (!/^[A-Z]{2}$/.test(code || '') || code === 'XX' || code === 'T1') return '';
+  return String.fromCodePoint(0x1F1E6 + code.charCodeAt(0) - 65, 0x1F1E6 + code.charCodeAt(1) - 65);
+}
+function countryName(code){
+  if (!code) return '';
+  if (code === 'T1') return tx[lang].torName;
+  if (code === 'XX') return tx[lang].unknownCountry;
+  try { var n = new Intl.DisplayNames([lang], { type: 'region' }).of(code); if (n && n !== code) return n; } catch(e){}
+  return code;
+}
+function localTime(tz){
+  try { return new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'tr-TR', { timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(new Date()); }
+  catch(e){ return ''; }
+}
+function dash(v){ return v == null || v === '' ? '—' : String(v); }
+
+/* ── Çizim ─────────────────────────────────────────── */
+function setLoading(on){
+  ['d-country','d-city','d-region','d-timezone','d-time','d-version','d-isp','d-asn'].forEach(function(id){ $(id).classList.toggle('loading', on); });
+}
+function render(){
+  var d = tx[lang];
+  $('note-box').className = 'note-box'; $('note-box').textContent = '';
+  $('ip-badges').textContent = '';
+  if (state === 'loading') {
+    $('ip-address').textContent = '...'; $('ip-address').className = 'ip-address';
+    $('ip-flag').textContent = '🌍'; $('ip-location').textContent = d.locLoading;
+    ['d-country','d-city','d-region','d-timezone','d-time','d-version','d-isp','d-asn'].forEach(function(id){ $(id).textContent = '...'; });
+    setLoading(true); $('ip-display').classList.remove('loaded'); return;
+  }
+  setLoading(false);
+  if (state === 'err' || !info) {
+    $('ip-address').textContent = d.errAddr; $('ip-address').className = 'ip-address';
+    $('ip-flag').textContent = '🌍'; $('ip-location').textContent = d.errMsg;
+    ['d-country','d-city','d-region','d-timezone','d-time','d-version','d-isp','d-asn'].forEach(function(id){ $(id).textContent = '—'; });
+    $('ip-display').classList.remove('loaded'); return;
+  }
+  var code = info.country_code || '', cname = countryName(code), flag = flagOf(code);
+  var ver = ipVersion(info.ip);
+  $('ip-address').textContent = info.ip || '—';
+  $('ip-address').className = 'ip-address' + ((info.ip || '').length > 20 ? ' long' : '');
+  $('ip-flag').textContent = flag || '🌍';
+  var loc = [info.city, cname].filter(Boolean).join(', ');
+  $('ip-location').textContent = loc || d.locNone;
+  $('d-country').textContent = dash([flag, cname].filter(Boolean).join(' '));
+  $('d-city').textContent = dash(info.city);
+  $('d-region').textContent = dash(info.region);
+  $('d-timezone').textContent = dash(info.timezone);
+  $('d-version').textContent = dash(ver);
+  $('d-isp').textContent = dash(info.isp);
+  $('d-asn').textContent = info.asn != null ? 'AS' + info.asn : '—';
+  tick();
+  var badges = [];
+  if (ver) badges.push([ver, true]);
+  if (info.is_eu) badges.push([d.eu, false]);
+  badges.forEach(function(b){ var s = document.createElement('span'); s.className = 'ip-pill' + (b[1] ? ' accent' : ''); s.textContent = b[0]; $('ip-badges').appendChild(s); });
+  var msg = vpnNote();
+  if (msg) { $('note-box').textContent = msg; $('note-box').className = 'note-box show'; }
+  $('ip-display').classList.add('loaded');
+}
+function vpnNote(){
+  if (!info) return '';
+  if (info.country_code === 'T1') return tx[lang].tor;
+  var b = browserTZ();
+  if (validTZ(b) && validTZ(info.timezone)) {
+    try { if (tzOffset(b) !== tzOffset(info.timezone)) return tx[lang].vpn.replace('{b}', b).replace('{i}', info.timezone); } catch(e){}
+  }
+  return '';
+}
+function tick(){
+  if (state === 'ok' && info && validTZ(info.timezone)) $('d-time').textContent = localTime(info.timezone) || '—';
+  else if (state === 'ok') $('d-time').textContent = '—';
+}
+function renderBrowser(){
+  $('d-blang').textContent = dash(navigator.language);
+  var sw = (window.screen && screen.width) || 0, sh = (window.screen && screen.height) || 0, dpr = window.devicePixelRatio || 1;
+  $('d-bscreen').textContent = sw && sh ? sw + ' × ' + sh + (dpr !== 1 ? ' @' + (Math.round(dpr * 100) / 100) + 'x' : '') : '—';
+  $('d-btz').textContent = dash(browserTZ());
+}
+
+/* ── Veri ──────────────────────────────────────────── */
+function fetchJSON(){
+  var ctl = window.AbortController ? new AbortController() : null;
+  var to = setTimeout(function(){ if (ctl) ctl.abort(); }, 8000);
+  return fetch('/api/ip', { cache: 'no-store', signal: ctl ? ctl.signal : undefined }).then(function(r){
+    clearTimeout(to);
+    if (!r.ok) throw new Error('http ' + r.status);
+    return r.json();
+  }, function(e){ clearTimeout(to); throw e; });
+}
+var runId = 0;
+function load(){
+  var my = ++runId;
+  state = 'loading'; render();
+  var attempt = function(n){
+    fetchJSON().then(function(data){
+      if (my !== runId) return;
+      if (!data || !data.ip) throw new Error('no ip');
+      info = data; state = 'ok'; render();
+    }).catch(function(){
+      if (my !== runId) return;
+      if (n < 2) { setTimeout(function(){ if (my === runId) attempt(n + 1); }, 1200); return; }
+      info = null; state = 'err'; render();
     });
-  }
+  };
+  attempt(1);
+}
+window.refresh = load;
 
-  async function fetchIP() {
-    setLoading(true);
-    document.getElementById('ip-display').classList.remove('loaded');
-    try {
-      const res = await fetch('/api/ip');
-      const data = await res.json();
+/* ── Kopyalama ─────────────────────────────────────── */
+function legacyCopy(text){
+  return new Promise(function(res, rej){
+    var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.select();
+    var ok = false; try { ok = document.execCommand('copy'); } catch(e){}
+    document.body.removeChild(ta); ok ? res() : rej(new Error('copy'));
+  });
+}
+function copyText(t){
+  if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).catch(function(){ return legacyCopy(t); });
+  return legacyCopy(t);
+}
+function flash(btn, base, ok, okLabel){
+  btn.textContent = ok ? okLabel : tx[lang].copyFail;
+  clearTimeout(btn._t); btn._t = setTimeout(function(){ btn.textContent = base(); }, 1800);
+}
+window.copyIP = function(){
+  if (!info || !info.ip) return;
+  var btn = $('copy-btn'), base = function(){ return tx[lang].copyIP; };
+  copyText(info.ip).then(function(){ flash(btn, base, true, tx[lang].copied); }, function(){ flash(btn, base, false); });
+};
+function snapshot(){
+  var code = info.country_code || '';
+  var tz = validTZ(info.timezone) ? info.timezone : null;
+  return {
+    ip: info.ip, version: ipVersion(info.ip) || null,
+    country: countryName(code) || null, country_code: code || null,
+    city: info.city || null, region: info.region || null,
+    timezone: info.timezone || null, local_time: tz ? localTime(tz) : null,
+    isp: info.isp || null, asn: info.asn != null ? 'AS' + info.asn : null,
+    browser: { language: navigator.language || null, timezone: browserTZ() || null },
+    note: 'approximate location (from IP)'
+  };
+}
+window.copyAll = function(){
+  if (!info) return;
+  var btn = $('copyall-btn'), base = function(){ return tx[lang].copyAll; };
+  copyText(JSON.stringify(snapshot(), null, 2)).then(function(){ flash(btn, base, true, tx[lang].copied); }, function(){ flash(btn, base, false); });
+};
+window.copyLink = function(btn){
+  var base = function(){ return tx[lang].copylink; };
+  copyText('https://tektik.la/ip').then(function(){ flash(btn, base, true, tx[lang].linkcopied); }, function(){ flash(btn, base, false); });
+};
 
-      currentIP = data.ip;
+/* ── Dil ───────────────────────────────────────────── */
+function applyLang(){
+  var d = tx[lang];
+  document.documentElement.lang = lang;
+  $('back-text').textContent = d.back; $('tool-tag').textContent = d.tag; $('tool-title').innerHTML = d.h1; $('tool-desc').textContent = d.desc;
+  $('ip-label').textContent = d.label; $('copy-btn').textContent = d.copyIP; $('refresh-btn').textContent = d.refresh; $('copyall-btn').textContent = d.copyAll;
+  ['country','city','region','timezone','time','version','isp','asn'].forEach(function(k){ $('l-' + k).textContent = d[k]; });
+  $('sec-browser').textContent = d.browser; $('l-blang').textContent = d.blang; $('l-bscreen').textContent = d.bscreen; $('l-btz').textContent = d.btz;
+  $('info-title').textContent = d.infoTitle; d.info.forEach(function(t, i){ $('info-' + (i + 1)).textContent = t; });
+  $('seo-h2').textContent = d.h2; $('seo-desc').textContent = d.seo;
+  $('share-label').textContent = d.share; $('btn-copylink').textContent = d.copylink; $('footer-text').textContent = d.footer;
+  $('btn-tr').classList.toggle('active', lang === 'tr'); $('btn-en').classList.toggle('active', lang === 'en');
+  render();
+}
+window.setLang = function(l){ lang = l === 'en' ? 'en' : 'tr'; lsSet('tektik-lang', lang); applyLang(); };
 
-      // Ana kutu
-      document.getElementById('ip-address').textContent = data.ip;
-      document.getElementById('ip-flag').textContent = data.country_flag || '🌍';
+window.__ip = { tzOffset: tzOffset, ipVersion: ipVersion, flagOf: flagOf, countryName: countryName, snapshot: function(){ return info ? snapshot() : null; }, state: function(){ return state; } };
 
-      const loc = [data.city, data.country_name].filter(Boolean).join(', ');
-      document.getElementById('ip-location').textContent = loc || 'Konum bilgisi alınamadı';
-
-      // Detaylar
-      document.getElementById('d-country').textContent = [data.country_flag, data.country_name].filter(Boolean).join(' ') || '—';
-      document.getElementById('d-city').textContent = data.city || '—';
-      document.getElementById('d-region').textContent = data.region || '—';
-      document.getElementById('d-timezone').textContent = data.timezone || '—';
-
-      document.getElementById('ip-display').classList.add('loaded');
-
-    } catch (e) {
-      document.getElementById('ip-address').textContent = 'Hata';
-      document.getElementById('ip-location').textContent = 'IP bilgisi alınamadı, lütfen sayfayı yenileyin.';
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  function copyIP() {
-    if (!currentIP) return;
-    navigator.clipboard.writeText(currentIP).then(() => {
-      const btn = document.getElementById('copy-btn');
-      btn.textContent = '✓ Kopyalandı!';
-      btn.style.background = 'var(--accent2)';
-      setTimeout(() => {
-        btn.textContent = 'IP\'yi Kopyala';
-        btn.style.background = '';
-      }, 2000);
-    });
-  }
-
-  function refresh() { fetchIP(); }
-
-  function toggleTheme() {
-    const t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', t);
-    localStorage.setItem('tektik-theme', t);
-  }
-
-  window.copyIP = copyIP;
-  window.refresh = refresh;
-  window.toggleTheme = toggleTheme;
-
-  fetchIP();
+renderBrowser();
+applyLang();
+load();
+timer = setInterval(tick, 1000);
 })();
 </script>
 </body>

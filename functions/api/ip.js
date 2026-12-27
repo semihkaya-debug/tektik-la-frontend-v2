@@ -1,57 +1,38 @@
 // ============================================
 // tektik.la - IP Bilgisi API
-// Cloudflare Pages Function
-// /functions/api/ip.js
+// Cloudflare Pages Function: /api/ip
+// Konum bilgisi Cloudflare'ın request.cf nesnesinden gelir (yaklaşık, IP'ye göre).
+// Hiçbir şey saklanmaz; yanıt sadece isteği yapan ziyaretçinin kendi bilgisidir.
+// Ülke adı ve bayrak tarayıcıda country_code'dan üretilir.
 // ============================================
+
+const clean = (v) => (typeof v === 'string' && v.trim() ? v.trim() : null);
 
 export async function onRequest(context) {
   const { request } = context;
-  const headers = request.headers;
+  const cf = request.cf || {};
 
-  const ip = headers.get('CF-Connecting-IP') || headers.get('X-Forwarded-For') || 'Bilinmiyor';
-  const country = headers.get('CF-IPCountry') || '';
-  const city = headers.get('CF-IPCity') || '';
-  const region = headers.get('CF-IPRegion') || '';
-  const timezone = headers.get('CF-Timezone') || '';
-  const isp = headers.get('CF-ISP') || '';
-
-  const countryNames = {
-    TR: 'Türkiye', US: 'Amerika Birleşik Devletleri', DE: 'Almanya',
-    GB: 'Birleşik Krallık', FR: 'Fransa', NL: 'Hollanda',
-    RU: 'Rusya', UA: 'Ukrayna', PL: 'Polonya', IT: 'İtalya',
-    ES: 'İspanya', SE: 'İsveç', NO: 'Norveç', FI: 'Finlandiya',
-    CH: 'İsviçre', AT: 'Avusturya', BE: 'Belçika', PT: 'Portekiz',
-    JP: 'Japonya', CN: 'Çin', KR: 'Güney Kore', AU: 'Avustralya',
-    CA: 'Kanada', BR: 'Brezilya', IN: 'Hindistan', MX: 'Meksika',
-    SA: 'Suudi Arabistan', AE: 'Birleşik Arap Emirlikleri', EG: 'Mısır',
-    AZ: 'Azerbaycan', GE: 'Gürcistan', SY: 'Suriye', IQ: 'Irak',
-  };
-
-  const countryFlags = {
-    TR: '🇹🇷', US: '🇺🇸', DE: '🇩🇪', GB: '🇬🇧', FR: '🇫🇷',
-    NL: '🇳🇱', RU: '🇷🇺', UA: '🇺🇦', PL: '🇵🇱', IT: '🇮🇹',
-    ES: '🇪🇸', SE: '🇸🇪', NO: '🇳🇴', FI: '🇫🇮', CH: '🇨🇭',
-    AT: '🇦🇹', BE: '🇧🇪', PT: '🇵🇹', JP: '🇯🇵', CN: '🇨🇳',
-    KR: '🇰🇷', AU: '🇦🇺', CA: '🇨🇦', BR: '🇧🇷', IN: '🇮🇳',
-    MX: '🇲🇽', SA: '🇸🇦', AE: '🇦🇪', EG: '🇪🇬', AZ: '🇦🇿',
-    GE: '🇬🇪', SY: '🇸🇾', IQ: '🇮🇶',
-  };
+  // Sadece Cloudflare'ın doğruladığı başlık; X-Forwarded-For istemci tarafından sahtelenebilir.
+  const ip = clean(request.headers.get('CF-Connecting-IP'));
 
   const data = {
     ip,
-    country_code: country,
-    country_name: countryNames[country] || country,
-    country_flag: countryFlags[country] || '🌍',
-    city: city || null,
-    region: region || null,
-    timezone: timezone || null,
-    isp: isp || null,
+    country_code: clean(cf.country),
+    city: clean(cf.city),
+    region: clean(cf.region),
+    region_code: clean(cf.regionCode),
+    timezone: clean(cf.timezone),
+    isp: clean(cf.asOrganization),
+    asn: Number.isFinite(cf.asn) ? cf.asn : null,
+    continent: clean(cf.continent),
+    is_eu: cf.isEUCountry === '1' || cf.isEUCountry === 1 || cf.isEUCountry === true,
+    protocol: clean(cf.httpProtocol),
   };
 
   return new Response(JSON.stringify(data), {
     status: 200,
     headers: {
-      'Content-Type': 'application/json',
+      'Content-Type': 'application/json; charset=utf-8',
       'Access-Control-Allow-Origin': '*',
       'Cache-Control': 'no-store',
     },
