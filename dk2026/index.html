@@ -58,6 +58,9 @@ h1 .neon{color:var(--neon)}
 .filters button.tr-btn.active{background:var(--neon);color:var(--bg);border-left-color:var(--tr-red)}
 .filters button{background:transparent;border:1px solid var(--border-2);color:var(--text-dim);padding:.4rem .85rem;font-size:.825rem;cursor:pointer;border-radius:3px;font-family:inherit;font-weight:500;transition:all .15s}
 .filters button:hover{border-color:var(--text-dim);color:var(--text)}
+.sortrow{display:flex;justify-content:flex-end;margin:-.75rem 0 1rem}
+.sortbtn{background:transparent;border:0;color:var(--text-dim);font-size:.8rem;cursor:pointer;font-family:inherit;padding:.3rem 0}
+.sortbtn:hover{color:var(--neon)}
 .filters button.active{background:var(--neon);color:var(--bg);border-color:var(--neon);font-weight:600}
 .day{margin-top:1.5rem}
 .day-head{font-size:11px;letter-spacing:.15em;color:var(--text-faint);text-transform:uppercase;margin-bottom:.5rem;padding-bottom:.25rem;border-bottom:1px solid var(--border)}
@@ -130,6 +133,8 @@ footer a{color:var(--text-dim)}
   <button data-filter="group">Grup</button>
   <button data-filter="all">Tümü</button>
 </div>
+
+<div class="sortrow"><button type="button" class="sortbtn" id="sort-btn" aria-live="polite"></button></div>
 
 <div id="match-list"></div>
 
@@ -1031,6 +1036,7 @@ function gunKey(iso){
 }
 
 let currentFilter = "ko";
+let yeniOnce = true;
 
 function macTr(m){ return m.ev === "Türkiye" || m.dep === "Türkiye"; }
 function macGrup(m){ return m.asama === "grup"; }
@@ -1053,6 +1059,9 @@ function asamaEtiket(a){
 
 function render(){
   const liste = MACLAR.filter(filtrele);
+  if(yeniOnce) liste.reverse();
+  const sb = document.getElementById("sort-btn");
+  if(sb) sb.textContent = yeniOnce ? "Sıralama: yeniden eskiye ⇅" : "Sıralama: eskiden yeniye ⇅";
   const container = document.getElementById("match-list");
   if(liste.length === 0){
     container.innerHTML = '<div class="no-results">Bu filtreye uyan maç yok.</div>';
@@ -1101,6 +1110,9 @@ document.querySelectorAll(".filters button").forEach(b=>{
     render();
   });
 });
+
+const sortBtn = document.getElementById("sort-btn");
+if(sortBtn) sortBtn.addEventListener("click",()=>{ yeniOnce = !yeniOnce; render(); });
 
 render();
 </script>
