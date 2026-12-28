@@ -31,7 +31,8 @@ const DYNAMIC_DNS_AND_TUNNELS = [
 ];
 
 // Kumar: hostname içinde geçmesi yeterli.
-const GAMBLING_PATTERN = /(bahis|casino|jojobet|betboo|1xbet|\bbet\d{2,})/i;
+// Marka adları + "bet/slot + rakam" kalıbı (betzula947, batumslot799, virusbettr1167, sorosbet330 gibi).
+const GAMBLING_PATTERN = /(bahis|casino|jojobet|betboo|1xbet|betzula|tipobet|(?<!alpha)(?:bet|bets|bettr|slot|slots)\d{2,})/i;
 
 function matchesDomain(hostname, list) {
   return list.some((d) => hostname === d || hostname.endsWith('.' + d));
