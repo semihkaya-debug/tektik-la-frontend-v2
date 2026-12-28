@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('tektik-theme')||'dark')}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fiyat Teklifi ve Proforma Fatura Oluşturucu — Ücretsiz PDF | tektik.la</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta name="description" content="Ücretsiz fiyat teklifi ve proforma fatura hazırla: logo, kalemler, iskonto, KDV, yazıyla tutar. Üyelik yok, filigran yok, veriler tarayıcıda kalır. Tek tıkla PDF.">
+<meta name="keywords" content="fiyat teklifi hazırlama, teklif formu pdf, proforma fatura hazırlama, online teklif şablonu, ücretsiz teklif oluşturucu, proforma fatura örneği">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://tektik.la/teklif">
+<meta property="og:title" content="Fiyat Teklifi ve Proforma Fatura Oluşturucu — Ücretsiz PDF | tektik.la">
+<meta property="og:description" content="Üyeliksiz, filigransız fiyat teklifi ve proforma PDF. Veriler tarayıcında kalır.">
+<meta property="og:url" content="https://tektik.la/teklif">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://tektik.la/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Fiyat teklifi nasıl hazırlanır?", "acceptedAnswer": {"@type": "Answer", "text": "Önce firma bilgilerini ve logonu, sonra müşteriyi ekle. Her kalemi miktar, birim ve fiyatıyla gir. Geçerlilik tarihini, ödeme koşullarını ve teslim süresini yaz. Kapsamı, toplam fiyatı ve geçerlilik tarihini net yazmak teklifin kolay kabul edilmesini sağlar."}}, {"@type": "Question", "name": "Proforma fatura nedir, resmi fatura yerine geçer mi?", "acceptedAnswer": {"@type": "Answer", "text": "Proforma fatura, satış kesinleşmeden önce fiyat ve koşulları bildiren ön belgedir. Resmi fatura değildir ve yerine geçmez. Resmi faturalar gerektiği şekilde e-Fatura, e-Arşiv ya da kâğıt olarak düzenlenir."}}, {"@type": "Question", "name": "Fiyatları KDV dahil mi hariç mi girmeliyim?", "acceptedAnswer": {"@type": "Answer", "text": "Fiyat listen KDV hariçse \"KDV hariç\", müşteriye nihai fiyat veriyorsan \"KDV dahil\" seç. Hangisini seçersen seç belgede KDV hariç ara toplam, oran bazında KDV ve genel toplam görünür. Her kalem için KDV oranını kendin kontrol et."}}, {"@type": "Question", "name": "Bilgilerim bir sunucuya gönderiliyor mu?", "acceptedAnswer": {"@type": "Answer", "text": "Hayır. Her şey tarayıcında kalır. Taslak cihazında saklanır, sonra devam edebilirsin, ancak tarayıcı verisini temizlersen silinir. Bir kopya tutmak ya da aynı müşteriye revize hazırlamak için \"Yedekle (JSON)\" düğmesini kullan."}}, {"@type": "Question", "name": "PDF'i nasıl indiririm?", "acceptedAnswer": {"@type": "Answer", "text": "\"PDF İndir / Yazdır\" düğmesine bas. Açılan pencerede hedef olarak \"PDF olarak kaydet\" seç. Telefonda tarayıcının paylaş ya da yazdır seçeneğinden PDF'i seç. Yalnızca belgenin kendisi yazdırılır."}}, {"@type": "Question", "name": "Teklif geçerlilik süresi ne kadar olmalı?", "acceptedAnswer": {"@type": "Answer", "text": "Maliyetlerine ve piyasaya bağlıdır. Fiyatların hızlı değiştiği işlerde bir iki hafta gibi kısa süreler yaygındır. Önemli olan tarihi teklifin üzerinde açıkça yazmaktır."}}]}</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-GFPX2NXXR8"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-GFPX2NXXR8");</script>
+<script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","vzkd0dklo1");</script>
+<style>
+:root[data-theme="dark"]{--bg:#0a0a0a;--bg3:#1a1a1a;--border:#2a2a2a;--text:#f0f0f0;--text2:#888;--accent:#c8f530;--card:#141414;--input-bg:#0f0f0f;--green:#4ade80;--red:#f87171;--orange:#fb923c}
+:root[data-theme="light"]{--bg:#f5f5f0;--bg3:#e5e4de;--border:#d0cfc8;--text:#111;--text2:#666;--accent:#5a9e00;--card:#fff;--input-bg:#fafaf8;--green:#16a34a;--red:#dc2626;--orange:#ea580c}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Bricolage Grotesque',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.grid-bg{position:fixed;inset:0;pointer-events:none;opacity:0.03;background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px);background-size:40px 40px;z-index:0}
+.content{position:relative;z-index:1}
+header{border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg);z-index:1000}
+.header-inner{max-width:1240px;margin:0 auto;width:100%;padding:16px 32px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-family:'Space Mono',monospace;font-size:18px;font-weight:700;text-decoration:none;color:var(--text)}
+.logo span{color:var(--accent)}
+.hdr-actions{display:flex;gap:8px}
+.ctrl-btn{background:var(--bg3);border:1px solid var(--border);color:var(--text2);padding:6px 14px;border-radius:6px;cursor:pointer;font-family:'Space Mono',monospace;font-size:12px;transition:all .2s}
+.ctrl-btn:hover,.ctrl-btn.active{border-color:var(--accent);color:var(--accent)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 32px}
+.hero{padding:44px 0 20px}
+.hero-tag{font-family:'Space Mono',monospace;font-size:11px;color:var(--accent);letter-spacing:3px;text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.hero-tag::before{content:'';width:24px;height:1px;background:var(--accent)}
+h1{font-size:clamp(40px,6vw,76px);font-weight:800;line-height:.98;letter-spacing:-2.5px;margin-bottom:10px}
+h1 em{font-style:normal;color:var(--accent)}
+.hero-sub{font-size:15px;color:var(--text2);line-height:1.5;max-width:720px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 18px}
+.btn{background:var(--bg3);color:var(--text);border:1px solid var(--border);padding:11px 16px;border-radius:10px;font-family:'Space Mono',monospace;font-size:12px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);color:#0a0a0a;border-color:var(--accent);font-weight:700}
+.btn.primary:hover{opacity:.9;color:#0a0a0a}
+.btn.danger.arm{border-color:var(--red);color:var(--red)}
+.btn.sm{padding:6px 10px;font-size:11px;border-radius:8px}
+.spacer{flex:1}
+.mtabs{display:none;gap:4px;background:var(--bg3);border-radius:10px;padding:4px;margin-bottom:14px}
+.mtab{flex:1;padding:10px;border-radius:7px;border:1px solid transparent;background:transparent;color:var(--text2);font-family:'Space Mono',monospace;font-size:12px;cursor:pointer}
+.mtab.active{background:var(--card);color:var(--text);border-color:var(--border)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+.preview-col{position:sticky;top:76px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:14px;min-width:0}
+.card-label{font-family:'Space Mono',monospace;font-size:10px;color:var(--accent);letter-spacing:2px;text-transform:uppercase;margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.field{margin-bottom:12px;min-width:0}
+.field label,.fl{display:block;font-family:'Space Mono',monospace;font-size:10px;color:var(--text2);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
+input[type=text],input[type=number],input[type=date],input[type=email],input[type=tel],select,textarea{width:100%;background:var(--input-bg);border:1px solid var(--border);color:var(--text);padding:10px 12px;border-radius:8px;font-family:'Space Mono',monospace;font-size:13px;outline:none;transition:border-color .2s;min-width:0}
+textarea{resize:vertical;min-height:60px;line-height:1.5}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+input.bad{border-color:var(--red)}
+input[type=color]{width:100%;height:42px;background:var(--input-bg);border:1px solid var(--border);border-radius:8px;padding:3px;cursor:pointer}
+.chk{display:flex;align-items:flex-start;gap:10px;margin:4px 0 10px;font-family:'Space Mono',monospace;font-size:11px;color:var(--text);line-height:1.5;cursor:pointer}
+.chk input{margin-top:2px;accent-color:var(--accent);width:16px;height:16px;flex-shrink:0}
+.hint{font-family:'Space Mono',monospace;font-size:10px;color:var(--text2);line-height:1.5;margin-top:5px}
+.logo-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo-prev{max-height:48px;max-width:140px;border:1px dashed var(--border);border-radius:6px;padding:4px;background:#fff;display:none}
+.item{border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px;background:var(--bg3)}
+.item-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.item-n{font-family:'Space Mono',monospace;font-size:11px;color:var(--accent)}
+.item-btns{display:flex;gap:6px}
+.item-tot{font-family:'Space Mono',monospace;font-size:12px;color:var(--text);text-align:right;margin-top:4px}
+.warn{display:none;background:rgba(251,146,60,.08);border:1px solid var(--orange);color:var(--orange);border-radius:10px;padding:12px 14px;font-family:'Space Mono',monospace;font-size:11px;line-height:1.6;margin-bottom:12px}
+.warn.show{display:block}
+.toast{font-family:'Space Mono',monospace;font-size:11px;color:var(--green);min-height:16px}
+.toast.err{color:var(--red)}
+.paper-box{background:#7d7d7d33;border:1px solid var(--border);border-radius:12px;padding:12px;overflow:hidden}
+:root[data-theme="light"] .paper-box{background:#c9c8c2}
+#paper-wrap{margin:0 auto}
+#paper{background:#fff;color:#111;width:794px;min-height:1123px;padding:48px 48px 40px;font-family:'Bricolage Grotesque',Arial,sans-serif;font-size:12.5px;line-height:1.45;transform-origin:top left;box-shadow:0 4px 24px rgba(0,0,0,.35)}
+#paper *{box-sizing:border-box}
+#paper .bar-top{height:7px;background:var(--pc);margin:-48px -48px 30px}
+#paper.tpl-plain .bar-top,#paper.tpl-classic .bar-top{display:none}
+#paper .ph{display:flex;justify-content:space-between;gap:24px;margin-bottom:24px}
+#paper .ph-l{min-width:0;flex:1}
+#paper .ph-r{text-align:right;min-width:210px}
+#paper .co-logo{max-height:62px;max-width:200px;display:block;margin-bottom:10px}
+#paper .co-name{font-size:17px;font-weight:800;letter-spacing:-.3px;margin-bottom:3px}
+#paper .co-line{color:#444;font-size:11.5px;white-space:normal;overflow-wrap:anywhere}
+#paper .doc-title{font-size:26px;font-weight:800;letter-spacing:-.5px;color:var(--pc);line-height:1.05;margin-bottom:10px}
+#paper.tpl-classic .doc-title{color:#111;letter-spacing:3px;font-size:22px;border-bottom:2px solid #111;padding-bottom:6px;display:inline-block}
+#paper.tpl-plain .doc-title{color:#111}
+#paper .meta{font-size:11.5px;color:#333}
+#paper .meta div{margin-bottom:2px}
+#paper .meta b{display:inline-block;min-width:78px;text-align:right;color:#666;font-weight:600;margin-right:6px}
+#paper .parties{display:flex;gap:24px;margin-bottom:20px}
+#paper .party{flex:1;min-width:0;border-left:3px solid var(--pc);padding:2px 0 2px 12px}
+#paper.tpl-plain .party{border-left:1px solid #bbb}
+#paper.tpl-classic .party{border:1px solid #111;padding:10px 12px}
+#paper .party-h{font-size:9.5px;letter-spacing:1.5px;text-transform:uppercase;color:#777;font-weight:700;margin-bottom:5px}
+#paper .party-n{font-weight:800;font-size:13.5px;margin-bottom:2px;overflow-wrap:anywhere}
+#paper .party-l{color:#444;font-size:11.5px;overflow-wrap:anywhere}
+#paper table.lines{width:100%;border-collapse:collapse;margin-bottom:14px}
+#paper table.lines thead{display:table-header-group}
+#paper table.lines th{background:var(--pc);color:#fff;font-size:10px;letter-spacing:.8px;text-transform:uppercase;font-weight:700;padding:8px;text-align:right}
+#paper.tpl-plain table.lines th{background:#fff;color:#111;border-bottom:2px solid #111}
+#paper.tpl-classic table.lines th{background:#f0f0f0;color:#111;border:1px solid #111}
+#paper table.lines th.l,#paper table.lines td.l{text-align:left}
+#paper table.lines td{padding:8px;text-align:right;border-bottom:1px solid #e3e3e3;vertical-align:top}
+#paper.tpl-classic table.lines td{border:1px solid #999}
+#paper table.lines tr{break-inside:avoid;page-break-inside:avoid}
+#paper table.lines td.desc{text-align:left;overflow-wrap:anywhere;width:100%}
+#paper td.nw,#paper th.nw{white-space:nowrap}
+#paper .totals-wrap{display:flex;justify-content:flex-end;break-inside:avoid;page-break-inside:avoid}
+#paper table.totals{width:310px;border-collapse:collapse}
+#paper table.totals td{padding:5px 8px;text-align:right}
+#paper table.totals td:first-child{text-align:left;color:#555}
+#paper table.totals tr.grand td{font-size:15px;font-weight:800;color:#111;border-top:2px solid var(--pc);padding-top:9px}
+#paper.tpl-classic table.totals tr.grand td{border-top:2px solid #111}
+#paper.tpl-plain table.totals tr.grand td{border-top:2px solid #111}
+#paper .words{margin:8px 0 18px;font-size:11.5px;color:#333;break-inside:avoid;text-align:right}
+#paper .words b{color:#666;font-weight:600}
+#paper .tblock{margin-bottom:12px;break-inside:avoid;page-break-inside:avoid}
+#paper .tblock-h{font-size:9.5px;letter-spacing:1.5px;text-transform:uppercase;color:#777;font-weight:700;margin-bottom:3px}
+#paper .tblock-b{font-size:12px;color:#222;overflow-wrap:anywhere}
+#paper .signs{display:flex;gap:30px;margin-top:34px;break-inside:avoid;page-break-inside:avoid}
+#paper .sign{flex:1;min-height:90px;border-top:1px solid #333;padding-top:6px;font-size:10.5px;color:#555}
+#paper .sign span{display:block;margin-top:3px;color:#111;font-weight:700}
+#paper .disc{margin-top:18px;font-size:10.5px;color:#666;line-height:1.5;border-top:1px solid #e3e3e3;padding-top:8px;break-inside:avoid}
+#paper .made{margin-top:10px;font-size:9.5px;color:#999;text-align:center}
+.info-box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;font-size:13px;color:var(--text2);line-height:1.7;margin-top:12px}
+.info-box b{color:var(--text)}
+.info-box.warnbox{border-color:var(--orange);background:rgba(251,146,60,.06)}
+.rel{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:24px 0 8px}
+.rel a{display:inline-flex;font-family:'Space Mono',monospace;font-size:12px;color:var(--text2);text-decoration:none;border:1px solid var(--border);border-radius:8px;padding:9px 14px;transition:all .2s}
+.rel a:hover{border-color:var(--accent);color:var(--accent)}
+.rel .rel-l{font-family:'Space Mono',monospace;font-size:10px;color:var(--text2);letter-spacing:1px;text-transform:uppercase;width:100%}
+.share-bar{border-top:1px solid var(--border);padding:20px 32px;display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
+.share-label{font-family:'Space Mono',monospace;font-size:11px;color:var(--text2);letter-spacing:2px;text-transform:uppercase}
+.share-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);font-family:'Space Mono',monospace;font-size:11px;text-decoration:none;cursor:pointer;transition:all .2s}
+.share-btn:hover{transform:translateY(-1px)}
+.share-btn.x:hover{border-color:#1d9bf0;color:#1d9bf0}
+.share-btn.wa:hover{border-color:#25d366;color:#25d366}
+.share-btn.tg:hover{border-color:#2aabee;color:#2aabee}
+.share-btn.rd:hover{border-color:#ff4500;color:#ff4500}
+.share-btn.cp:hover{border-color:var(--accent);color:var(--accent)}
+.seo-section{padding:40px 0 50px;border-top:1px solid var(--border);margin-top:28px;max-width:860px}
+.seo-h2{font-size:clamp(18px,2.5vw,24px);font-weight:800;letter-spacing:-.5px;margin-bottom:12px}
+.seo-desc{font-size:14px;color:var(--text2);line-height:1.8;margin-bottom:24px}
+.seo-faq{display:flex;flex-direction:column;gap:10px}
+.seo-faq-item{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px}
+.seo-faq-q{font-size:13px;font-weight:700;margin-bottom:5px}
+.seo-faq-a{font-size:13px;color:var(--text2);line-height:1.7}
+footer{border-top:1px solid var(--border);padding:20px 32px;display:flex;justify-content:center;gap:16px;flex-wrap:wrap;align-items:center}
+footer p,footer a{font-family:'Space Mono',monospace;font-size:11px;color:var(--text2)!important;text-decoration:none!important}
+footer a:hover{color:var(--accent)!important}
+@media(max-width:980px){
+ .header-inner{padding:14px 20px}.wrap{padding:0 20px}.share-bar,footer{padding-left:20px;padding-right:20px}
+ .hero{padding:32px 0 14px}
+ .mtabs{display:flex}
+ .layout{grid-template-columns:minmax(0,1fr)}
+ .layout .preview-col{display:none;position:static}
+ .layout.show-prev .form-col{display:none}
+ .layout.show-prev .preview-col{display:block}
+ .grid3{grid-template-columns:1fr 1fr}
+ h1{letter-spacing:-2px}
+}
+@media(max-width:480px){.grid2{grid-template-columns:1fr}.btn{padding:11px 12px}}
+@page{size:A4;margin:12mm}
+@media print{
+ html,body{background:#fff!important;color:#000!important;min-height:0}
+ header,.hero,.bar,.mtabs,.grid-bg,.form-col,.rel,.share-bar,footer,.seo-section,.info-box,.preview-ui,.no-print{display:none!important}
+ .wrap{max-width:none;padding:0}
+ .layout{display:block!important}
+ .layout .preview-col{display:block!important;position:static}
+ .paper-box{background:none;border:0;padding:0;overflow:visible}
+ #paper-wrap{width:auto!important;height:auto!important;margin:0}
+ #paper{transform:none!important;width:auto;min-height:0;padding:0;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #paper .bar-top{margin:0 0 20px}
+}
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="content">
+<header>
+  <div class="header-inner">
+    <a href="/" class="logo">tektik<span>.la</span></a>
+    <div class="hdr-actions">
+      <button class="ctrl-btn active" id="btn-tr" type="button">TR</button>
+      <button class="ctrl-btn" id="btn-en" type="button">EN</button>
+      <button class="ctrl-btn" id="btn-theme" type="button" aria-label="Tema / Theme">◐</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+<div class="hero">
+  <div class="hero-tag" data-i="tag">iş araçları</div>
+  <h1 data-i="h1">fiyat teklifi &amp;<br><em>proforma</em> oluşturucu</h1>
+  <p class="hero-sub" data-i="sub">Logonu ekle, kalemleri gir, KDV ve iskontoyu ayarla, tek tıkla PDF al. Üyelik yok, filigran yok, bilgilerin tarayıcında kalır.</p>
+</div>
+
+<div class="bar">
+  <button class="btn primary" id="btn-print" type="button" data-i="print">⬇ PDF İndir / Yazdır</button>
+  <button class="btn" id="btn-export" type="button" data-i="export">Yedekle (JSON)</button>
+  <button class="btn" id="btn-import" type="button" data-i="import">Yedekten Yükle</button>
+  <input type="file" id="imp" accept="application/json,.json" style="display:none">
+  <button class="btn" id="btn-sample" type="button" data-i="sample">Örnek Doldur</button>
+  <button class="btn" id="btn-next" type="button" data-i="next">Yeni Teklif</button>
+  <button class="btn danger" id="btn-clear" type="button" data-i="clear">Hepsini Temizle</button>
+  <span class="toast" id="toast" role="status"></span>
+</div>
+
+<div class="mtabs" role="tablist">
+  <button class="mtab active" id="mtab-edit" type="button" data-i="mEdit">✏️ Düzenle</button>
+  <button class="mtab" id="mtab-prev" type="button" data-i="mPrev">👁 Önizleme</button>
+</div>
+
+<div class="layout" id="layout">
+<div class="form-col">
+
+  <div class="card">
+    <div class="card-label" data-i="cDoc">Belge</div>
+    <div class="grid2">
+      <div class="field"><label data-i="lType">Belge Türü</label>
+        <select id="d-type" data-f="type"><option value="teklif" data-i="tTeklif">Fiyat Teklifi</option><option value="proforma" data-i="tProforma">Proforma Fatura</option></select></div>
+      <div class="field"><label data-i="lNo">Belge No</label><input type="text" id="d-no" data-f="no" maxlength="40"></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label data-i="lDate">Tarih</label><input type="date" id="d-date" data-f="date"></div>
+      <div class="field"><label data-i="lValid">Geçerlilik</label>
+        <select id="d-vmode" data-f="vmode"><option value="days" data-i="vDays">Gün sayısı</option><option value="date" data-i="vDate">Belirli tarih</option><option value="none" data-i="vNone">Gösterme</option></select></div>
+    </div>
+    <div class="grid2">
+      <div class="field" id="w-vdays"><label data-i="lVdays">Geçerlilik (gün)</label><input type="number" id="d-vdays" data-f="vdays" min="1" max="3650" step="1" inputmode="numeric"></div>
+      <div class="field" id="w-vdate"><label data-i="lVdate">Geçerlilik Tarihi</label><input type="date" id="d-vdate" data-f="vdate"></div>
+    </div>
+    <div class="grid3">
+      <div class="field"><label data-i="lCur">Para Birimi</label>
+        <select id="d-cur" data-f="cur"><option value="₺">₺ TL</option><option value="$">$ USD</option><option value="€">€ EUR</option><option value="£">£ GBP</option></select></div>
+      <div class="field"><label data-i="lVat">Fiyatlar</label>
+        <select id="d-vat" data-f="vat"><option value="excl" data-i="vExcl">KDV hariç</option><option value="incl" data-i="vIncl">KDV dahil</option></select></div>
+      <div class="field"><label data-i="lDlang">Belge Dili</label>
+        <select id="d-dlang" data-f="dlang"><option value="tr">Türkçe</option><option value="en">English</option></select></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label data-i="lTpl">Şablon</label>
+        <select id="d-tpl" data-f="tpl"><option value="modern" data-i="tplM">Modern</option><option value="classic" data-i="tplC">Klasik</option><option value="plain" data-i="tplP">Sade</option></select></div>
+      <div class="field"><label data-i="lColor">Vurgu Rengi</label><input type="color" id="d-color" data-f="color"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label" data-i="cSeller">Firma Bilgileri (Düzenleyen)</div>
+    <div class="field"><label data-i="lLogo">Logo</label>
+      <div class="logo-row">
+        <input type="file" id="s-logo" accept="image/png,image/jpeg,image/webp,image/svg+xml" style="max-width:260px">
+        <img id="s-logo-prev" class="logo-prev" alt="">
+        <button class="btn sm" id="s-logo-rm" type="button" style="display:none" data-i="logoRm">Logoyu Kaldır</button>
+      </div>
+      <div class="hint" data-i="logoHint">PNG, JPG, WebP veya SVG. Logo cihazından çıkmaz.</div>
+    </div>
+    <div class="field"><label data-i="lName">Ünvan / Ad</label><input type="text" id="s-name" data-f="seller.name" maxlength="200"></div>
+    <div class="grid2">
+      <div class="field"><label data-i="lTaxOff">Vergi Dairesi</label><input type="text" id="s-taxoff" data-f="seller.taxOff" maxlength="100"></div>
+      <div class="field"><label data-i="lTaxNo">Vergi No / TCKN</label><input type="text" id="s-taxno" data-f="seller.taxNo" maxlength="30"></div>
+    </div>
+    <div class="field"><label data-i="lAddr">Adres</label><textarea id="s-addr" data-f="seller.addr" maxlength="500" rows="2"></textarea></div>
+    <div class="grid3">
+      <div class="field"><label data-i="lPhone">Telefon</label><input type="tel" id="s-phone" data-f="seller.phone" maxlength="40"></div>
+      <div class="field"><label data-i="lEmail">E-posta</label><input type="email" id="s-email" data-f="seller.email" maxlength="120"></div>
+      <div class="field"><label data-i="lWeb">Web</label><input type="text" id="s-web" data-f="seller.web" maxlength="120"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label" data-i="cBuyer">Müşteri Bilgileri</div>
+    <div class="field"><label data-i="lBName">Müşteri Ünvanı / Ad</label><input type="text" id="b-name" data-f="buyer.name" maxlength="200"></div>
+    <div class="field"><label data-i="lContact">Yetkili Kişi</label><input type="text" id="b-contact" data-f="buyer.contact" maxlength="120"></div>
+    <div class="grid2">
+      <div class="field"><label data-i="lTaxNoB">Vergi No / TCKN</label><input type="text" id="b-taxno" data-f="buyer.taxNo" maxlength="30"></div>
+      <div class="field"><label data-i="lEmailB">E-posta</label><input type="email" id="b-email" data-f="buyer.email" maxlength="120"></div>
+    </div>
+    <div class="field"><label data-i="lAddrB">Adres</label><textarea id="b-addr" data-f="buyer.addr" maxlength="500" rows="2"></textarea></div>
+  </div>
+
+  <div class="card">
+    <div class="card-label" data-i="cItems">Kalemler</div>
+    <div id="items"></div>
+    <button class="btn" id="add-item" type="button" data-i="addItem">+ Kalem Ekle</button>
+    <datalist id="dl-units"><option value="Adet"><option value="Saat"><option value="Gün"><option value="Ay"><option value="Yıl"><option value="Hizmet"><option value="Paket"><option value="Kg"><option value="Lt"><option value="m"><option value="m²"><option value="Koli"></datalist>
+    <datalist id="dl-vat"><option value="0"><option value="1"><option value="10"><option value="20"></datalist>
+  </div>
+
+  <div class="card">
+    <div class="card-label" data-i="cTotals">Genel İskonto</div>
+    <div class="grid2">
+      <div class="field"><label data-i="lGType">İskonto Türü</label>
+        <select id="g-type" data-f="gtype"><option value="pct">%</option><option value="amt" data-i="gAmt">Tutar</option></select></div>
+      <div class="field"><label data-i="lGVal">Değer</label><input type="number" id="g-val" data-f="gval" min="0" step="any" inputmode="decimal"></div>
+    </div>
+    <div class="hint" data-i="gHint">Genel iskonto tüm kalemlere orantılı uygulanır, KDV buna göre yeniden hesaplanır. Belgede iskonto KDV hariç tutar olarak gösterilir.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-label" data-i="cTerms">Koşullar ve Notlar</div>
+    <div class="field"><label data-i="lPay">Ödeme Koşulları</label><textarea id="t-pay" data-f="terms.pay" maxlength="800" rows="2"></textarea></div>
+    <div class="field"><label data-i="lDel">Teslim / Uygulama Süresi</label><textarea id="t-del" data-f="terms.del" maxlength="800" rows="2"></textarea></div>
+    <div class="field"><label data-i="lNotes">Notlar</label><textarea id="t-notes" data-f="terms.notes" maxlength="1500" rows="3"></textarea></div>
+    <div class="field"><label data-i="lSigner">Hazırlayan Kişi</label><input type="text" id="t-signer" data-f="terms.signer" maxlength="120"></div>
+    <label class="chk"><input type="checkbox" id="t-sign" data-f="sign"><span data-i="lSign">İmza / onay alanlarını göster</span></label>
+    <label class="chk"><input type="checkbox" id="t-brand" data-f="brand"><span data-i="lBrand">Alt bilgiye "tektik.la ile hazırlandı" yaz (isteğe bağlı)</span></label>
+  </div>
+
+  <div class="warn" id="warn" role="alert"></div>
+</div>
+
+<div class="preview-col">
+  <div class="paper-box"><div id="paper-wrap"><div id="paper"></div></div></div>
+  <div class="hint preview-ui" style="margin-top:8px" data-i="prevHint">Önizleme A4 ölçüsündedir. PDF için yazdır penceresinde "PDF olarak kaydet" seç.</div>
+</div>
+</div>
+
+<div class="info-box warnbox" id="disc">
+  <b data-i="discT">Önemli</b><br>
+  <span data-i="discB">Bu araç bilgilendirme amaçlı teklif ve proforma belgesi hazırlar. e-Fatura, e-Arşiv fatura veya e-İrsaliye değildir ve resmi fatura yerine geçmez. KDV oranları ve belge içeriğinin doğruluğu sana aittir.</span>
+</div>
+
+<div class="rel">
+  <div class="rel-l" data-i="relL">İlgili araçlar</div>
+  <a href="/kdv" data-i="relK">KDV Hesaplama</a>
+  <a href="/cv" data-i="relCv">CV Oluşturucu</a>
+  <a href="/imza" data-i="relI">E-posta İmzası</a>
+  <a href="/qr" data-i="relQ">QR Kod</a>
+  <a href="/hizmetler" data-i="relH">Web sitesi / QR menü mü lazım? Hizmetler →</a>
+</div>
+
+<div class="seo-section">
+  <h2 class="seo-h2" data-i="seoH">Ücretsiz Fiyat Teklifi ve Proforma Fatura Oluşturucu</h2>
+  <p class="seo-desc" data-i="seoD">Freelancer, esnaf ve küçük işletmeler için hızlı teklif hazırlama aracı. Kalem, miktar, birim fiyat, kalem ve genel iskonto, KDV oranı, geçerlilik tarihi ve ödeme koşullarını gir; toplam, KDV dökümü ve yazıyla tutar otomatik hesaplanır. Üyelik gerekmez, PDF'te filigran yoktur.</p>
+  <div class="seo-faq">
+<div class="seo-faq-item"><div class="seo-faq-q" data-i="faq1q">Fiyat teklifi nasıl hazırlanır?</div><div class="seo-faq-a" data-i="faq1a">Önce firma bilgilerini ve logonu, sonra müşteriyi ekle. Her kalemi miktar, birim ve fiyatıyla gir. Geçerlilik tarihini, ödeme koşullarını ve teslim süresini yaz. Kapsamı, toplam fiyatı ve geçerlilik tarihini net yazmak teklifin kolay kabul edilmesini sağlar.</div></div>
+<div class="seo-faq-item"><div class="seo-faq-q" data-i="faq2q">Proforma fatura nedir, resmi fatura yerine geçer mi?</div><div class="seo-faq-a" data-i="faq2a">Proforma fatura, satış kesinleşmeden önce fiyat ve koşulları bildiren ön belgedir. Resmi fatura değildir ve yerine geçmez. Resmi faturalar gerektiği şekilde e-Fatura, e-Arşiv ya da kâğıt olarak düzenlenir.</div></div>
+<div class="seo-faq-item"><div class="seo-faq-q" data-i="faq3q">Fiyatları KDV dahil mi hariç mi girmeliyim?</div><div class="seo-faq-a" data-i="faq3a">Fiyat listen KDV hariçse "KDV hariç", müşteriye nihai fiyat veriyorsan "KDV dahil" seç. Hangisini seçersen seç belgede KDV hariç ara toplam, oran bazında KDV ve genel toplam görünür. Her kalem için KDV oranını kendin kontrol et.</div></div>
+<div class="seo-faq-item"><div class="seo-faq-q" data-i="faq4q">Bilgilerim bir sunucuya gönderiliyor mu?</div><div class="seo-faq-a" data-i="faq4a">Hayır. Her şey tarayıcında kalır. Taslak cihazında saklanır, sonra devam edebilirsin, ancak tarayıcı verisini temizlersen silinir. Bir kopya tutmak ya da aynı müşteriye revize hazırlamak için "Yedekle (JSON)" düğmesini kullan.</div></div>
+<div class="seo-faq-item"><div class="seo-faq-q" data-i="faq5q">PDF'i nasıl indiririm?</div><div class="seo-faq-a" data-i="faq5a">"PDF İndir / Yazdır" düğmesine bas. Açılan pencerede hedef olarak "PDF olarak kaydet" seç. Telefonda tarayıcının paylaş ya da yazdır seçeneğinden PDF'i seç. Yalnızca belgenin kendisi yazdırılır.</div></div>
+<div class="seo-faq-item"><div class="seo-faq-q" data-i="faq6q">Teklif geçerlilik süresi ne kadar olmalı?</div><div class="seo-faq-a" data-i="faq6a">Maliyetlerine ve piyasaya bağlıdır. Fiyatların hızlı değiştiği işlerde bir iki hafta gibi kısa süreler yaygındır. Önemli olan tarihi teklifin üzerinde açıkça yazmaktır.</div></div>
+  </div>
+</div>
+</div>
+
+<div class="share-bar">
+    <span class="share-label" id="share-label">Paylaş</span>
+    <a class="share-btn x" href="https://twitter.com/intent/tweet?text=Fiyat teklifi ve proforma oluşturucu — tektik.la%0A%0Ahttps%3A%2F%2Ftektik.la%2Fteklif&via=tektik_la" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.742l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg> Twitter</a>
+    <a class="share-btn wa" href="https://wa.me/?text=Fiyat teklifi ve proforma oluşturucu — tektik.la%0Ahttps%3A%2F%2Ftektik.la%2Fteklif" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> WhatsApp</a>
+    <a class="share-btn tg" href="https://t.me/share/url?url=https://tektik.la/teklif&text=Fiyat teklifi ve proforma oluşturucu — tektik.la" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg> Telegram</a>
+    <a class="share-btn rd" href="https://www.reddit.com/submit?url=https%3A//tektik.la/teklif&title=Fiyat%20teklifi%20ve%20proforma%20olu%C5%9Fturucu%20%E2%80%94%20tektik.la" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.701zM9.25 12C8.561 12 8 12.562 8 13.25c0 .687.561 1.248 1.25 1.248.687 0 1.248-.561 1.248-1.249 0-.688-.561-1.249-1.249-1.249zm5.5 0c-.687 0-1.248.561-1.248 1.25 0 .687.561 1.248 1.249 1.248.688 0 1.249-.561 1.249-1.249 0-.687-.562-1.249-1.25-1.249zm-5.466 3.99a.327.327 0 0 0-.231.094.33.33 0 0 0 0 .463c.842.842 2.484.913 2.961.913.477 0 2.105-.056 2.961-.913a.361.361 0 0 0 .029-.463.33.33 0 0 0-.464 0c-.547.533-1.684.73-2.512.73-.828 0-1.979-.196-2.512-.73a.326.326 0 0 0-.232-.095z"/></svg> Reddit</a>
+    <button class="share-btn cp" id="btn-copylink" >🔗 Linki Kopyala</button>
+  </div>
+
+
+<footer>
+  <p>tektik.la</p>
+  <a href="mailto:info@tektik.la" style="display:flex;align-items:center;gap:6px">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+    info@tektik.la
+  </a>
+  <p data-i="foot">© 2026 — Tüm araçlar ücretsiz</p>
+</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);return true;}catch(e){return false;}}
+var $=function(id){return document.getElementById(id);};
+var KEY='tektik-teklif-v1';
+var lang=lsGet('tektik-lang')==='en'?'en':'tr';
+
+/* ================= UI metinleri (EN; TR HTML'de) ================= */
+var EN={
+ tag:'business tools',h1:'quotation &amp;<br><em>proforma</em> maker',
+ sub:'Add your logo, enter items, set VAT and discount, get a PDF in one click. No sign-up, no watermark, your data stays in your browser.',
+ print:'⬇ Download PDF / Print',export:'Back up (JSON)',import:'Restore Backup',sample:'Fill Example',next:'New Quote',clear:'Clear All',
+ mEdit:'✏️ Edit',mPrev:'👁 Preview',cDoc:'Document',lType:'Document Type',tTeklif:'Quotation',tProforma:'Proforma Invoice',lNo:'Document No',lDate:'Date',
+ lValid:'Validity',vDays:'Number of days',vDate:'Specific date',vNone:'Do not show',lVdays:'Valid for (days)',lVdate:'Valid until',lCur:'Currency',lVat:'Prices',vExcl:'VAT excluded',vIncl:'VAT included',
+ lDlang:'Document Language',lTpl:'Template',tplM:'Modern',tplC:'Classic',tplP:'Plain',lColor:'Accent Color',
+ cSeller:'Your Company (Issuer)',lLogo:'Logo',logoRm:'Remove Logo',logoHint:'PNG, JPG, WebP or SVG. The logo never leaves your device.',lName:'Company / Name',lTaxOff:'Tax Office',lTaxNo:'Tax No / ID',lAddr:'Address',lPhone:'Phone',lEmail:'Email',lWeb:'Website',
+ cBuyer:'Customer',lBName:'Customer Company / Name',lContact:'Contact Person',lTaxNoB:'Tax No / ID',lEmailB:'Email',lAddrB:'Address',
+ cItems:'Items',addItem:'+ Add Item',cTotals:'Overall Discount',lGType:'Discount Type',gAmt:'Amount',lGVal:'Value',
+ gHint:'The overall discount applies proportionally to every item and VAT is recalculated. It is shown on the document as an amount excluding VAT.',
+ cTerms:'Terms and Notes',lPay:'Payment Terms',lDel:'Delivery / Completion Time',lNotes:'Notes',lSigner:'Prepared By',lSign:'Show signature / approval boxes',lBrand:'Add "made with tektik.la" to the footer (optional)',
+ prevHint:'The preview is A4 sized. In the print dialog choose "Save as PDF".',
+ discT:'Important',discB:'This tool prepares an informational quotation or proforma document. It is not an e-Invoice, e-Archive invoice or e-Waybill and does not replace an official invoice. You are responsible for the VAT rates and the accuracy of the content.',
+ relL:'Related tools',relK:'VAT Calculator',relCv:'Resume Builder',relI:'Email Signature',relQ:'QR Code',relH:'Need a website or QR menu? Services →',
+ seoH:'Free Quotation and Proforma Invoice Maker',
+ seoD:'A fast quote tool for freelancers, shops and small businesses. Enter items, quantity, unit price, item and overall discounts, VAT rate, validity date and payment terms; totals, VAT breakdown and the amount in words are calculated automatically. No account needed and no watermark on the PDF.',
+ faq1q:'How do I prepare a price quotation?',faq1a:'Add your company details and logo, then the customer. Enter each item with quantity, unit and price. Set the validity date, payment terms and delivery time. A clear scope, total price and validity date keep the quote easy to accept.',
+ faq2q:'What is a proforma invoice? Does it replace an official invoice?',faq2a:'A proforma invoice is a preliminary document that states the price and terms before the sale is final. It is not an official invoice and does not replace one. Official invoices are issued through the e-Invoice or e-Archive system or on paper as required.',
+ faq3q:'Should I enter prices with or without VAT?',faq3a:'Use "VAT excluded" if your price list is without VAT, and "VAT included" if you quote final prices. The totals show the VAT-excluded subtotal, VAT by rate and the grand total either way. Check the rate for each item yourself.',
+ faq4q:'Is my data sent to a server?',faq4a:'No. Everything stays in your browser. The draft is saved on your device so you can continue later, but clearing browser data removes it. Use "Back up (JSON)" to keep a copy or to prepare a revision for the same customer.',
+ faq5q:'How do I download the PDF?',faq5a:'Press "Download PDF / Print". In the dialog choose "Save as PDF" as the destination. On phones use the share or print option of your browser and pick PDF. Only the document itself is printed.',
+ faq6q:'How long should a quote stay valid?',faq6a:'It depends on your costs and market. Short validity, such as one or two weeks, is common when prices change quickly. Write the date clearly on the quote.',
+ foot:'© 2026 — All tools are free'
+};
+var TR={};
+
+/* ================= Belge metinleri ================= */
+var DOC={
+ tr:{teklif:'FİYAT TEKLİFİ',proforma:'PROFORMA FATURA',no:'Belge No',date:'Tarih',valid:'Geçerlilik',issuer:'DÜZENLEYEN',to:'SAYIN',contact:'Yetkili',taxOff:'V.D.',taxNo:'Vergi No',tel:'Tel',mail:'E-posta',web:'Web',
+  cDesc:'Açıklama',cQty:'Miktar',cUnit:'Birim',cPrice:'Birim Fiyat',cDisc:'İskonto',cVat:'KDV',cAmt:'Tutar',exv:'KDV hariç',inv:'KDV dahil',
+  sub:'Ara Toplam (KDV hariç)',gdisc:'Genel İskonto',base:'Matrah (KDV hariç)',vat:'KDV',total:'GENEL TOPLAM',words:'Yazıyla',
+  pay:'Ödeme Koşulları',del:'Teslim / Uygulama Süresi',notes:'Notlar',prep:'Teklifi Hazırlayan',accept:'Müşteri Onayı',signL:'Kaşe / İmza',
+  quoteNote:function(d){return d?'Bu teklif '+d+' tarihine kadar geçerlidir.':'';},
+  profNote:function(d){return 'Bu belge proforma niteliğindedir ve resmi fatura yerine geçmez.'+(d?' Geçerlilik: '+d+'.':'');},
+  made:'tektik.la ile hazırlandı',empty:'(boş)',
+  cur:{'₺':['Türk Lirası','Kuruş'],'$':['Amerikan Doları','Sent'],'€':['Euro','Sent'],'£':['İngiliz Sterlini','Peni']}},
+ en:{teklif:'QUOTATION',proforma:'PROFORMA INVOICE',no:'Document No',date:'Date',valid:'Valid until',issuer:'FROM',to:'TO',contact:'Attn',taxOff:'Tax Office',taxNo:'Tax No',tel:'Tel',mail:'Email',web:'Web',
+  cDesc:'Description',cQty:'Qty',cUnit:'Unit',cPrice:'Unit Price',cDisc:'Discount',cVat:'VAT',cAmt:'Amount',exv:'excl. VAT',inv:'incl. VAT',
+  sub:'Subtotal (excl. VAT)',gdisc:'Overall Discount',base:'Taxable Amount',vat:'VAT',total:'GRAND TOTAL',words:'In words',
+  pay:'Payment Terms',del:'Delivery / Completion Time',notes:'Notes',prep:'Prepared by',accept:'Customer Approval',signL:'Stamp / Signature',
+  quoteNote:function(d){return d?'This quotation is valid until '+d+'.':'';},
+  profNote:function(d){return 'This document is a proforma and does not replace an official invoice.'+(d?' Valid until '+d+'.':'');},
+  made:'made with tektik.la',empty:'(empty)',
+  cur:{'₺':['Turkish Lira','Kurus'],'$':['US Dollars','Cents'],'€':['Euros','Cents'],'£':['Pounds Sterling','Pence']}}
+};
+var MSG={
+ tr:{neg:'Negatif ya da geçersiz değer var, hesapta 0 sayıldı:',item:function(n,f){return 'Kalem '+n+' — '+f;},
+  f:{qty:'miktar',price:'birim fiyat',disc:'iskonto',vat:'KDV oranı'},gv:'Genel iskonto',pct100:'iskonto %100\'ü aşamaz, 100 sayıldı',
+  imp:'Yedek yüklendi',impBad:'Geçersiz yedek dosyası',saved:'Kaydedilemedi, tarayıcı depolaması dolu olabilir',logoBig:'Logo çok büyük (en fazla ~300 KB)',logoBad:'Logo okunamadı',
+  newOk:'Yeni teklif hazır',cleared:'Temizlendi',sure:'Emin misin? Tekrar bas',filled:'Örnek dolduruldu',exp:'Yedek indirildi',noprint:'Yazdırma bu tarayıcıda açılamadı'},
+ en:{neg:'Negative or invalid values were counted as 0:',item:function(n,f){return 'Item '+n+' — '+f;},
+  f:{qty:'quantity',price:'unit price',disc:'discount',vat:'VAT rate'},gv:'Overall discount',pct100:'discount cannot exceed 100%, treated as 100',
+  imp:'Backup loaded',impBad:'Invalid backup file',saved:'Could not save, browser storage may be full',logoBig:'Logo is too large (max ~300 KB)',logoBad:'Could not read the logo',
+  newOk:'New quote ready',cleared:'Cleared',sure:'Sure? Press again',filled:'Example filled',exp:'Backup downloaded',noprint:'Could not open the print dialog in this browser'}
+};
+var ITEM_L={tr:{desc:'Açıklama',qty:'Miktar',unit:'Birim',price:'Birim Fiyat',disc:'İskonto',dtype:'İskonto Türü',vat:'KDV %',tot:'Tutar',up:'Yukarı',down:'Aşağı',dup:'Kopyala',del:'Sil',amt:'Tutar',ph:'Ürün veya hizmet açıklaması',item:'Kalem'},
+ en:{desc:'Description',qty:'Qty',unit:'Unit',price:'Unit Price',disc:'Discount',dtype:'Discount Type',vat:'VAT %',tot:'Amount',up:'Up',down:'Down',dup:'Copy',del:'Delete',amt:'Amount',ph:'Product or service description',item:'Item'}};
+var PH={tr:{'s-name':'Firma ünvanı','b-name':'Müşteri ünvanı','d-no':'TKL-2026-001'},en:{'s-name':'Company name','b-name':'Customer name','d-no':'QT-2026-001'}};
+
+/* ================= Durum ================= */
+function pad(n){return (n<10?'0':'')+n;}
+function todayISO(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function addDaysISO(iso,n){var p=iso.split('-');var t=Date.UTC(+p[0],+p[1]-1,+p[2])+n*86400000;var d=new Date(t);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate());}
+function isISO(s){return typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(Date.parse(s));}
+function blankItem(){return {desc:'',qty:'1',unit:'Adet',price:'',dtype:'pct',disc:'',vat:'20'};}
+function defaults(){
+ var t=todayISO();
+ return {type:'teklif',no:'TKL-'+t.slice(0,4)+'-001',date:t,vmode:'days',vdays:'15',vdate:addDaysISO(t,15),cur:'₺',vat:'excl',dlang:'tr',tpl:'modern',color:'#2563eb',
+  seller:{name:'',taxOff:'',taxNo:'',addr:'',phone:'',email:'',web:'',logo:''},
+  buyer:{name:'',contact:'',taxNo:'',email:'',addr:''},
+  items:[blankItem()],gtype:'pct',gval:'',terms:{pay:'',del:'',notes:'',signer:''},sign:true,brand:false};
+}
+function str(v,max){return typeof v==='string'?v.slice(0,max):(typeof v==='number'&&isFinite(v)?String(v):'');}
+function oneOf(v,arr,def){return arr.indexOf(v)>=0?v:def;}
+function sanitize(raw){
+ var d=defaults();if(!raw||typeof raw!=='object')return d;
+ d.type=oneOf(raw.type,['teklif','proforma'],d.type);d.no=str(raw.no,40)||d.no;
+ d.date=isISO(raw.date)?raw.date:d.date;d.vmode=oneOf(raw.vmode,['days','date','none'],d.vmode);
+ d.vdays=str(raw.vdays,6)||d.vdays;d.vdate=isISO(raw.vdate)?raw.vdate:addDaysISO(d.date,15);
+ d.cur=oneOf(raw.cur,['₺','$','€','£'],d.cur);d.vat=oneOf(raw.vat,['excl','incl'],d.vat);d.dlang=oneOf(raw.dlang,['tr','en'],d.dlang);
+ d.tpl=oneOf(raw.tpl,['modern','classic','plain'],d.tpl);d.color=(typeof raw.color==='string'&&/^#[0-9a-fA-F]{6}$/.test(raw.color))?raw.color:d.color;
+ var s=raw.seller||{},b=raw.buyer||{},t=raw.terms||{};
+ d.seller={name:str(s.name,200),taxOff:str(s.taxOff,100),taxNo:str(s.taxNo,30),addr:str(s.addr,500),phone:str(s.phone,40),email:str(s.email,120),web:str(s.web,120),
+  logo:(typeof s.logo==='string'&&/^data:image\/(png|jpeg|webp|svg\+xml);base64,[A-Za-z0-9+\/=]+$/.test(s.logo)&&s.logo.length<450000)?s.logo:''};
+ d.buyer={name:str(b.name,200),contact:str(b.contact,120),taxNo:str(b.taxNo,30),email:str(b.email,120),addr:str(b.addr,500)};
+ d.terms={pay:str(t.pay,800),del:str(t.del,800),notes:str(t.notes,1500),signer:str(t.signer,120)};
+ d.gtype=oneOf(raw.gtype,['pct','amt'],'pct');d.gval=str(raw.gval,20);
+ d.sign=raw.sign!==false;d.brand=raw.brand===true;
+ if(Array.isArray(raw.items)&&raw.items.length){
+  d.items=raw.items.slice(0,100).map(function(it){it=it||{};return {desc:str(it.desc,2000),qty:str(it.qty,20),unit:str(it.unit,20),price:str(it.price,20),dtype:oneOf(it.dtype,['pct','amt'],'pct'),disc:str(it.disc,20),vat:str(it.vat,10)};});
+ }
+ return d;
+}
+var S;
+(function(){var raw=lsGet(KEY),p=null;if(raw){try{p=JSON.parse(raw);}catch(e){}}S=sanitize(p);})();
+
+function save(){
+ var ok=lsSet(KEY,JSON.stringify(S));
+ if(!ok){var c=JSON.parse(JSON.stringify(S));c.seller.logo='';lsSet(KEY,JSON.stringify(c));toast(MSG[lang].saved,true);}
+}
+
+/* ================= Hesap ================= */
+function r2(x){return Math.round((x+Number.EPSILON)*100)/100;}
+function num(v){
+ if(v===''||v==null)return {v:0,bad:false,empty:true};
+ var n=Number(String(v).replace(',','.'));
+ if(!isFinite(n))return {v:0,bad:true};
+ if(n<0)return {v:0,bad:true};
+ return {v:n,bad:false};
+}
+function calc(st){
+ var incl=st.vat==='incl',warns=[],lines=[],sumEx=0,sumIncl=0;
+ st.items.forEach(function(it,i){
+  var q=num(it.qty),p=num(it.price),dv=num(it.disc),vt=num(it.vat);
+  var vr=vt.v;
+  var bad=[];
+  if(q.bad)bad.push('qty');if(p.bad)bad.push('price');if(dv.bad)bad.push('disc');if(vt.bad)bad.push('vat');
+  if(vr>100){vr=100;bad.push('vat');}
+  var gross=q.v*p.v,d=0;
+  if(it.dtype==='pct'){var pc=dv.v;if(pc>100){pc=100;warns.push({i:i,k:'pct100'});}d=gross*pc/100;}else{d=Math.min(dv.v,gross);}
+  var net=r2(gross-d);
+  var ex=incl?net/(1+vr/100):net;
+  lines.push({desc:it.desc,qty:q.v,qtyEmpty:q.empty,unit:it.unit,price:p.v,priceEmpty:p.empty,discV:dv.v,dtype:it.dtype,discAmt:r2(d),vat:vr,net:net,ex:ex,shown:net});
+  bad.forEach(function(k){warns.push({i:i,k:k});});
+  sumEx+=ex;sumIncl+=net;
+ });
+ sumEx=r2(sumEx);
+ var gv=num(st.gval),gbad=gv.bad,r=0,gW=false;
+ var base=incl?r2(sumIncl):sumEx;
+ if(st.gtype==='pct'){var gp=gv.v;if(gp>100){gp=100;gW=true;}r=gp/100;}
+ else{var D=Math.min(gv.v,base);r=base>0?D/base:0;}
+ var byRate={};
+ lines.forEach(function(l){var k=String(l.vat);byRate[k]=(byRate[k]||0)+l.ex*(1-r);});
+ var rates=Object.keys(byRate).map(Number).sort(function(a,b){return a-b;});
+ var vats=[],matrah=0,vatTotal=0;
+ rates.forEach(function(rt){var ex=r2(byRate[String(rt)]);var v=r2(ex*rt/100);matrah+=ex;vatTotal+=v;vats.push({rate:rt,base:ex,vat:v});});
+ matrah=r2(matrah);vatTotal=r2(vatTotal);
+ var gdisc=r2(sumEx-matrah);if(gdisc<0)gdisc=0;
+ var total=r2(matrah+vatTotal);
+ return {lines:lines,sumEx:sumEx,gdisc:gdisc,matrah:matrah,vats:vats,vatTotal:vatTotal,total:total,warns:warns,gbad:gbad,gW:gW,hasDisc:lines.some(function(l){return l.discAmt>0;})};
+}
+
+/* ================= Yazıyla tutar ================= */
+function trWords(n){
+ if(n===0)return 'sıfır';
+ var ones=['','bir','iki','üç','dört','beş','altı','yedi','sekiz','dokuz'],tens=['','on','yirmi','otuz','kırk','elli','altmış','yetmiş','seksen','doksan'],grp=['','bin','milyon','milyar','trilyon'];
+ var out=[],g=0;
+ while(n>0&&g<grp.length){
+  var c=n%1000;n=Math.floor(n/1000);
+  if(c){var w=[],h=Math.floor(c/100),t=Math.floor(c%100/10),o=c%10;
+   if(h)w.push((h>1?ones[h]+' ':'')+'yüz');
+   if(t)w.push(tens[t]);
+   if(o&&!(g===1&&c===1))w.push(ones[o]);
+   if(g)w.push(grp[g]);
+   out.unshift(w.join(' '));}
+  g++;
+ }
+ return out.join(' ');
+}
+function enWords(n){
+ if(n===0)return 'zero';
+ var ones=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'],tens=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'],grp=['','thousand','million','billion','trillion'];
+ function three(c){var w=[],h=Math.floor(c/100),r=c%100;if(h)w.push(ones[h]+' hundred');if(r){if(r<20)w.push(ones[r]);else w.push(tens[Math.floor(r/10)]+(r%10?'-'+ones[r%10]:''));}return w.join(' ');}
+ var out=[],g=0;
+ while(n>0&&g<grp.length){var c=n%1000;n=Math.floor(n/1000);if(c)out.unshift(three(c)+(g?' '+grp[g]:''));g++;}
+ return out.join(' ');
+}
+function amountWords(total,cur,dl){
+ var cents=Math.round(total*100),main=Math.floor(cents/100),sub=cents%100;
+ if(main>=1e15)return '';
+ var names=DOC[dl].cur[cur];
+ var cap=function(s){return s?s.charAt(0).toLocaleUpperCase(dl==='tr'?'tr':'en')+s.slice(1):s;};
+ var W=dl==='tr'?trWords:enWords;
+ var s=W(main)+' '+names[0];
+ if(sub)s+=(dl==='tr'?' ':' and ')+W(sub)+' '+names[1];
+ return cap(s);
+}
+
+/* ================= Biçim ================= */
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function escBr(s){return esc(s).replace(/\r?\n/g,'<br>');}
+function money(n,cur,dl){
+ var s=new Intl.NumberFormat(dl==='en'?'en-US':'tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
+ return dl==='en'?cur+s:s+' '+cur;
+}
+function qtyFmt(n,dl){return new Intl.NumberFormat(dl==='en'?'en-US':'tr-TR',{maximumFractionDigits:4}).format(n);}
+function dateFmt(iso,dl){
+ if(!isISO(iso))return '';
+ var p=iso.split('-');
+ if(dl==='tr')return p[2]+'.'+p[1]+'.'+p[0];
+ return new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(+p[0],+p[1]-1,+p[2])));
+}
+function validISO(st){
+ if(st.vmode==='none')return '';
+ if(st.vmode==='date')return isISO(st.vdate)?st.vdate:'';
+ var n=parseInt(st.vdays,10);if(!(n>=1&&n<=3650))return '';
+ return addDaysISO(st.date,n);
+}
+
+/* ================= Belge HTML ================= */
+function line(label,val){return val?'<div class="co-line">'+(label?esc(label)+': ':'')+esc(val)+'</div>':'';}
+function renderDoc(st){
+ var dl=st.dlang,L=DOC[dl],c=calc(st),cur=st.cur,incl=st.vat==='incl';
+ var vi=validISO(st),vtxt=vi?dateFmt(vi,dl):'';
+ var title=st.type==='proforma'?L.proforma:L.teklif;
+ var se=st.seller,bu=st.buyer,h='';
+ h+='<div class="bar-top"></div><div class="ph"><div class="ph-l">';
+ if(se.logo)h+='<img class="co-logo" src="'+se.logo+'" alt="">';
+ h+='<div class="co-name">'+esc(se.name||'')+'</div>';
+ if(se.addr)h+='<div class="co-line">'+escBr(se.addr)+'</div>';
+ if(se.taxOff||se.taxNo)h+='<div class="co-line">'+[se.taxOff?L.taxOff+' '+esc(se.taxOff):'',se.taxNo?L.taxNo+': '+esc(se.taxNo):''].filter(Boolean).join(' · ')+'</div>';
+ h+=line(L.tel,se.phone)+line(L.mail,se.email)+line(L.web,se.web);
+ h+='</div><div class="ph-r"><div class="doc-title">'+esc(title)+'</div><div class="meta">';
+ h+='<div><b>'+esc(L.no)+'</b>'+esc(st.no)+'</div><div><b>'+esc(L.date)+'</b>'+esc(dateFmt(st.date,dl))+'</div>';
+ if(vtxt)h+='<div><b>'+esc(L.valid)+'</b>'+esc(vtxt)+'</div>';
+ h+='</div></div></div>';
+ if(bu.name||bu.contact||bu.addr||bu.taxNo||bu.email){
+  h+='<div class="parties"><div class="party"><div class="party-h">'+esc(L.to)+'</div><div class="party-n">'+esc(bu.name)+'</div>';
+  if(bu.contact)h+='<div class="party-l">'+esc(L.contact)+': '+esc(bu.contact)+'</div>';
+  if(bu.addr)h+='<div class="party-l">'+escBr(bu.addr)+'</div>';
+  if(bu.taxNo)h+='<div class="party-l">'+esc(L.taxNo)+': '+esc(bu.taxNo)+'</div>';
+  if(bu.email)h+='<div class="party-l">'+esc(bu.email)+'</div>';
+  h+='</div></div>';
+ }
+ var tag=incl?L.inv:L.exv;
+ h+='<table class="lines"><thead><tr><th class="l nw">#</th><th class="l" style="width:100%">'+esc(L.cDesc)+'</th><th class="nw">'+esc(L.cQty)+'</th><th class="nw l">'+esc(L.cUnit)+'</th><th class="nw">'+esc(L.cPrice)+' ('+esc(tag)+')</th>';
+ if(c.hasDisc)h+='<th class="nw">'+esc(L.cDisc)+'</th>';
+ h+='<th class="nw">'+esc(L.cVat)+'</th><th class="nw">'+esc(L.cAmt)+' ('+esc(tag)+')</th></tr></thead><tbody>';
+ c.lines.forEach(function(l,i){
+  var disc='';if(l.discAmt>0)disc=l.dtype==='pct'?(dl==='tr'?'%'+qtyFmt(l.discV,dl):qtyFmt(l.discV,dl)+'%'):money(l.discAmt,cur,dl);
+  h+='<tr><td class="l nw">'+(i+1)+'</td><td class="desc">'+(l.desc?escBr(l.desc):'<span style="color:#aaa">—</span>')+'</td><td class="nw">'+qtyFmt(l.qty,dl)+'</td><td class="nw l">'+esc(l.unit)+'</td><td class="nw">'+money(l.price,cur,dl)+'</td>';
+  if(c.hasDisc)h+='<td class="nw">'+disc+'</td>';
+  h+='<td class="nw">%'+qtyFmt(l.vat,dl)+'</td><td class="nw">'+money(l.shown,cur,dl)+'</td></tr>';
+ });
+ h+='</tbody></table>';
+ h+='<div class="totals-wrap"><table class="totals"><tbody>';
+ h+='<tr><td>'+esc(L.sub)+'</td><td>'+money(c.sumEx,cur,dl)+'</td></tr>';
+ if(c.gdisc>0)h+='<tr><td>'+esc(L.gdisc)+'</td><td>−'+money(c.gdisc,cur,dl)+'</td></tr><tr><td>'+esc(L.base)+'</td><td>'+money(c.matrah,cur,dl)+'</td></tr>';
+ c.vats.forEach(function(v){h+='<tr><td>'+esc(L.vat)+' (%'+qtyFmt(v.rate,dl)+')</td><td>'+money(v.vat,cur,dl)+'</td></tr>';});
+ h+='<tr class="grand"><td>'+esc(L.total)+'</td><td>'+money(c.total,cur,dl)+'</td></tr></tbody></table></div>';
+ var words=amountWords(c.total,cur,dl);
+ if(words&&c.total>0)h+='<div class="words"><b>'+esc(L.words)+':</b> '+esc(words)+'</div>';else h+='<div class="words"></div>';
+ var T=st.terms;
+ [['pay',T.pay],['del',T.del],['notes',T.notes]].forEach(function(x){if(x[1])h+='<div class="tblock"><div class="tblock-h">'+esc(L[x[0]])+'</div><div class="tblock-b">'+escBr(x[1])+'</div></div>';});
+ if(st.sign){
+  h+='<div class="signs"><div class="sign">'+esc(L.prep)+'<span>'+esc(T.signer||se.name||'')+'</span></div><div class="sign">'+esc(L.accept)+'<span>'+esc(bu.contact||bu.name||'')+'</span></div></div>';
+ }
+ var note=st.type==='proforma'?L.profNote(vtxt):L.quoteNote(vtxt);
+ if(note)h+='<div class="disc">'+esc(note)+'</div>';
+ if(st.brand)h+='<div class="made">'+esc(L.made)+'</div>';
+ return {html:h,calc:c};
+}
+
+/* ================= Önizleme ================= */
+var paper=$('paper'),wrap=$('paper-wrap');
+function fit(){
+ var box=wrap.parentNode,w=box.clientWidth-24;if(w<=0)return;
+ var s=Math.min(1,w/794);
+ paper.style.transform='scale('+s+')';
+ wrap.style.width=Math.round(794*s)+'px';
+ wrap.style.height=Math.ceil(paper.offsetHeight*s)+'px';
+}
+var lastCalc=null;
+function render(){
+ var r=renderDoc(S);lastCalc=r.calc;
+ paper.className='tpl-'+S.tpl;paper.style.setProperty('--pc',S.color);
+ paper.innerHTML=r.html;
+ updateTotals(r.calc);showWarns(r.calc);fit();
+}
+function updateTotals(c){
+ var els=document.querySelectorAll('.item-tot');
+ for(var i=0;i<els.length;i++){var l=c.lines[i];els[i].textContent=l?ITEM_L[lang].tot+': '+money(l.shown,S.cur,lang):'';}
+}
+function showWarns(c){
+ var w=$('warn'),m=MSG[lang],out=[];
+ c.warns.forEach(function(x){
+  if(x.k==='pct100')out.push(m.item(x.i+1,m.pct100));
+  else out.push(m.item(x.i+1,m.f[x.k]));
+ });
+ if(c.gbad)out.push(m.gv);
+ if(c.gW)out.push(m.gv+': '+m.pct100);
+ var cls=document.querySelectorAll('#items input.bad');for(var j=0;j<cls.length;j++)cls[j].classList.remove('bad');
+ c.warns.forEach(function(x){
+  if(x.k==='pct100')return;
+  var el=document.querySelector('#items [data-idx="'+x.i+'"][data-k="'+x.k+'"]');if(el)el.classList.add('bad');
+ });
+ $('g-val').classList.toggle('bad',!!c.gbad);
+ if(out.length){w.innerHTML=esc(m.neg)+'<br>'+out.map(esc).join('<br>');w.classList.add('show');}
+ else{w.classList.remove('show');w.textContent='';}
+}
+
+/* ================= Form bağlama ================= */
+function getPath(o,p){return p.split('.').reduce(function(a,k){return a?a[k]:undefined;},o);}
+function setPath(o,p,v){var a=p.split('.'),l=a.pop(),t=a.reduce(function(x,k){return x[k];},o);t[l]=v;}
+function loadForm(){
+ var els=document.querySelectorAll('[data-f]');
+ for(var i=0;i<els.length;i++){var e=els[i],v=getPath(S,e.getAttribute('data-f'));if(e.type==='checkbox')e.checked=!!v;else e.value=v==null?'':v;}
+ syncValid();syncLogo();renderItems();
+}
+function syncValid(){
+ $('w-vdays').style.display=S.vmode==='days'?'':'none';
+ $('w-vdate').style.display=S.vmode==='date'?'':'none';
+}
+function syncLogo(){
+ var im=$('s-logo-prev'),rm=$('s-logo-rm');
+ if(S.seller.logo){im.src=S.seller.logo;im.style.display='block';rm.style.display='';}else{im.removeAttribute('src');im.style.display='none';rm.style.display='none';}
+}
+document.addEventListener('input',function(e){
+ var t=e.target;if(!t||!t.getAttribute)return;
+ var f=t.getAttribute('data-f');
+ if(f){setPath(S,f,t.type==='checkbox'?t.checked:t.value);if(f==='vmode')syncValid();commit();return;}
+});
+document.addEventListener('change',function(e){
+ var t=e.target;if(!t||!t.getAttribute)return;
+ var f=t.getAttribute('data-f');
+ if(f&&(t.tagName==='SELECT'||t.type==='checkbox'||t.type==='color'||t.type==='date')){setPath(S,f,t.type==='checkbox'?t.checked:t.value);if(f==='vmode')syncValid();commit();}
+});
+function commit(){save();render();}
+
+/* ---- kalemler ---- */
+function itemHTML(it,i,n){
+ var L=ITEM_L[lang];
+ return '<div class="item" data-row="'+i+'"><div class="item-top"><span class="item-n">'+esc(L.item)+' '+(i+1)+'</span><span class="item-btns">'
+  +'<button class="btn sm" type="button" data-act="up" data-idx="'+i+'" title="'+esc(L.up)+'"'+(i===0?' disabled':'')+'>↑</button>'
+  +'<button class="btn sm" type="button" data-act="down" data-idx="'+i+'" title="'+esc(L.down)+'"'+(i===n-1?' disabled':'')+'>↓</button>'
+  +'<button class="btn sm" type="button" data-act="dup" data-idx="'+i+'" title="'+esc(L.dup)+'">⧉</button>'
+  +'<button class="btn sm" type="button" data-act="del" data-idx="'+i+'" title="'+esc(L.del)+'"'+(n===1?' disabled':'')+'>✕</button></span></div>'
+  +'<div class="field"><label class="fl">'+esc(L.desc)+'</label><textarea data-idx="'+i+'" data-k="desc" rows="2" maxlength="2000" placeholder="'+esc(L.ph)+'">'+esc(it.desc)+'</textarea></div>'
+  +'<div class="grid3"><div class="field"><label class="fl">'+esc(L.qty)+'</label><input type="number" data-idx="'+i+'" data-k="qty" min="0" step="any" inputmode="decimal" value="'+esc(it.qty)+'"></div>'
+  +'<div class="field"><label class="fl">'+esc(L.unit)+'</label><input type="text" list="dl-units" data-idx="'+i+'" data-k="unit" maxlength="20" value="'+esc(it.unit)+'"></div>'
+  +'<div class="field"><label class="fl">'+esc(L.price)+'</label><input type="number" data-idx="'+i+'" data-k="price" min="0" step="any" inputmode="decimal" value="'+esc(it.price)+'"></div></div>'
+  +'<div class="grid3"><div class="field"><label class="fl">'+esc(L.disc)+'</label><input type="number" data-idx="'+i+'" data-k="disc" min="0" step="any" inputmode="decimal" value="'+esc(it.disc)+'"></div>'
+  +'<div class="field"><label class="fl">'+esc(L.dtype)+'</label><select data-idx="'+i+'" data-k="dtype"><option value="pct"'+(it.dtype==='pct'?' selected':'')+'>%</option><option value="amt"'+(it.dtype==='amt'?' selected':'')+'>'+esc(L.amt)+'</option></select></div>'
+  +'<div class="field"><label class="fl">'+esc(L.vat)+'</label><input type="number" list="dl-vat" data-idx="'+i+'" data-k="vat" min="0" max="100" step="any" inputmode="decimal" value="'+esc(it.vat)+'"></div></div>'
+  +'<div class="item-tot"></div></div>';
+}
+function renderItems(){
+ var n=S.items.length;
+ $('items').innerHTML=S.items.map(function(it,i){return itemHTML(it,i,n);}).join('');
+ if(lastCalc)updateTotals(lastCalc);
+}
+$('items').addEventListener('input',function(e){
+ var t=e.target,k=t.getAttribute('data-k');if(!k)return;
+ var i=+t.getAttribute('data-idx');S.items[i][k]=t.value;commit();
+});
+$('items').addEventListener('change',function(e){
+ var t=e.target,k=t.getAttribute('data-k');if(!k||t.tagName!=='SELECT')return;
+ S.items[+t.getAttribute('data-idx')][k]=t.value;commit();
+});
+$('items').addEventListener('click',function(e){
+ var b=e.target.closest?e.target.closest('[data-act]'):null;if(!b||b.disabled)return;
+ var i=+b.getAttribute('data-idx'),a=b.getAttribute('data-act'),it=S.items;
+ if(a==='del'&&it.length>1)it.splice(i,1);
+ else if(a==='dup'&&it.length<100)it.splice(i+1,0,JSON.parse(JSON.stringify(it[i])));
+ else if(a==='up'&&i>0){var x=it[i];it[i]=it[i-1];it[i-1]=x;}
+ else if(a==='down'&&i<it.length-1){var y=it[i];it[i]=it[i+1];it[i+1]=y;}
+ renderItems();commit();
+});
+$('add-item').addEventListener('click',function(){
+ if(S.items.length>=100)return;
+ S.items.push(blankItem());renderItems();commit();
+ var d=document.querySelectorAll('#items textarea');if(d.length)d[d.length-1].focus();
+});
+
+/* ---- logo ---- */
+$('s-logo').addEventListener('change',function(){
+ var f=this.files&&this.files[0];this.value='';if(!f)return;
+ var ok=/^image\/(png|jpeg|webp|svg\+xml)$/.test(f.type);
+ if(!ok){toast(MSG[lang].logoBad,true);return;}
+ var fr=new FileReader();
+ fr.onerror=function(){toast(MSG[lang].logoBad,true);};
+ fr.onload=function(){
+  var url=String(fr.result);
+  if(f.type==='image/svg+xml'){
+   if(url.length>400000){toast(MSG[lang].logoBig,true);return;}
+   S.seller.logo=url;syncLogo();commit();return;
+  }
+  var img=new Image();
+  img.onerror=function(){toast(MSG[lang].logoBad,true);};
+  img.onload=function(){
+   var max=400,sc=Math.min(1,max/Math.max(img.width,img.height)),w=Math.max(1,Math.round(img.width*sc)),h=Math.max(1,Math.round(img.height*sc));
+   var cv=document.createElement('canvas');cv.width=w;cv.height=h;var cx=cv.getContext('2d');
+   var png=f.type==='image/png'||f.type==='image/webp';
+   if(!png){cx.fillStyle='#fff';cx.fillRect(0,0,w,h);}
+   cx.drawImage(img,0,0,w,h);
+   var out=png?cv.toDataURL('image/png'):cv.toDataURL('image/jpeg',0.88);
+   if(out.length>400000){toast(MSG[lang].logoBig,true);return;}
+   S.seller.logo=out;syncLogo();commit();
+  };
+  img.src=url;
+ };
+ fr.readAsDataURL(f);
+});
+$('s-logo-rm').addEventListener('click',function(){S.seller.logo='';syncLogo();commit();});
+
+/* ---- araç çubuğu ---- */
+var toastT=null;
+function toast(msg,isErr){var t=$('toast');t.textContent=msg;t.className='toast'+(isErr?' err':'');clearTimeout(toastT);toastT=setTimeout(function(){t.textContent='';},3500);}
+var titleBefore=document.title;
+function doPrint(){
+ render();
+ var no=(S.no||'belge').replace(/[^\w\-.ğüşöçıİĞÜŞÖÇ ]+/g,'').trim()||'belge';
+ titleBefore=document.title;document.title=no;
+ try{window.print();}catch(e){toast(MSG[lang].noprint,true);document.title=titleBefore;}
+}
+window.addEventListener('afterprint',function(){document.title=titleBefore;});
+$('btn-print').addEventListener('click',doPrint);
+$('btn-export').addEventListener('click',function(){
+ try{
+  var blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=(S.no||'teklif').replace(/[^\w\-.]+/g,'_')+'.json';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(a.href);},1000);toast(MSG[lang].exp);
+ }catch(e){toast(MSG[lang].impBad,true);}
+});
+$('btn-import').addEventListener('click',function(){$('imp').click();});
+$('imp').addEventListener('change',function(){
+ var f=this.files&&this.files[0];this.value='';if(!f)return;
+ if(f.size>2000000){toast(MSG[lang].impBad,true);return;}
+ var fr=new FileReader();
+ fr.onload=function(){
+  try{var p=JSON.parse(String(fr.result));if(!p||typeof p!=='object'||!Array.isArray(p.items))throw 0;S=sanitize(p);loadForm();commit();toast(MSG[lang].imp);}
+  catch(e){toast(MSG[lang].impBad,true);}
+ };
+ fr.onerror=function(){toast(MSG[lang].impBad,true);};
+ fr.readAsText(f);
+});
+function nextNo(no){var m=String(no).match(/^(.*?)(\d+)(\D*)$/);if(!m)return no+'-2';var n=String(parseInt(m[2],10)+1);while(n.length<m[2].length)n='0'+n;return m[1]+n+m[3];}
+$('btn-next').addEventListener('click',function(){
+ var keep=S,d=defaults();
+ d.seller=keep.seller;d.type=keep.type;d.cur=keep.cur;d.vat=keep.vat;d.dlang=keep.dlang;d.tpl=keep.tpl;d.color=keep.color;d.vdays=keep.vdays;d.vmode=keep.vmode;
+ d.terms={pay:keep.terms.pay,del:keep.terms.del,notes:keep.terms.notes,signer:keep.terms.signer};d.sign=keep.sign;d.brand=keep.brand;
+ d.no=nextNo(keep.no);S=d;loadForm();commit();toast(MSG[lang].newOk);
+});
+var armT=null;
+$('btn-clear').addEventListener('click',function(){
+ var b=this;
+ if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent=MSG[lang].sure;clearTimeout(armT);armT=setTimeout(disarm,4000);return;}
+ disarm();S=defaults();loadForm();commit();toast(MSG[lang].cleared);
+});
+function disarm(){var b=$('btn-clear');b.classList.remove('arm');b.textContent=lang==='en'?EN.clear:TR.clear;}
+$('btn-sample').addEventListener('click',function(){
+ var tr=lang==='tr';
+ S.seller.name=tr?'Örnek Dijital Ajans Ltd. Şti.':'Sample Digital Agency Ltd.';S.seller.taxOff=tr?'Kadıköy':'Central';S.seller.taxNo='1234567890';
+ S.seller.addr=tr?'Örnek Mah. Deneme Sok. No:1\nKadıköy / İstanbul':'1 Example Street\nIstanbul';S.seller.phone='+90 212 000 00 00';S.seller.email='info@ornek.com';S.seller.web='www.ornek.com';
+ S.buyer.name=tr?'Müşteri Anonim Şirketi':'Customer Inc.';S.buyer.contact=tr?'Ayşe Yılmaz':'Jane Doe';S.buyer.addr=tr?'Çiçek Cad. No:5\nÇankaya / Ankara':'5 Flower Road\nAnkara';S.buyer.taxNo='9876543210';S.buyer.email='ayse@musteri.com';
+ S.items=[
+  {desc:tr?'Kurumsal web sitesi tasarımı ve geliştirme (5 sayfa)':'Corporate website design and development (5 pages)',qty:'1',unit:tr?'Hizmet':'Service',price:'18000',dtype:'pct',disc:'10',vat:'20'},
+  {desc:tr?'QR menü kurulumu':'QR menu setup',qty:'2',unit:tr?'Adet':'Pcs',price:'1500',dtype:'amt',disc:'',vat:'20'},
+  {desc:tr?'Aylık bakım ve destek':'Monthly maintenance and support',qty:'12',unit:tr?'Ay':'Month',price:'750',dtype:'pct',disc:'',vat:'20'}
+ ];
+ S.gtype='pct';S.gval='5';S.terms.pay=tr?'%50 peşin, kalan %50 teslimde.':'50% upfront, 50% on delivery.';S.terms.del=tr?'Onaydan sonra 3 hafta.':'3 weeks after approval.';
+ S.terms.notes=tr?'Fiyatlara alan adı ve barındırma dahil değildir.':'Domain and hosting are not included.';S.terms.signer=tr?'Mehmet Demir':'John Smith';
+ loadForm();commit();toast(MSG[lang].filled);
+});
+
+/* ---- sekmeler / dil / tema ---- */
+function showTab(t){
+ $('layout').classList.toggle('show-prev',t==='prev');
+ $('mtab-edit').classList.toggle('active',t==='edit');$('mtab-prev').classList.toggle('active',t==='prev');
+ if(t==='prev')fit();
+}
+$('mtab-edit').addEventListener('click',function(){showTab('edit');});
+$('mtab-prev').addEventListener('click',function(){showTab('prev');window.scrollTo(0,0);});
+window.addEventListener('resize',fit);
+function applyLang(l){
+ lang=l;lsSet('tektik-lang',l);document.documentElement.lang=l;
+ var els=document.querySelectorAll('[data-i]');
+ for(var i=0;i<els.length;i++){var k=els[i].getAttribute('data-i');
+  if(l==='en'&&EN[k]!==undefined)els[i].innerHTML=EN[k];else if(TR[k]!==undefined)els[i].innerHTML=TR[k];}
+ $('btn-tr').classList.toggle('active',l==='tr');$('btn-en').classList.toggle('active',l==='en');
+ var ph=PH[l];Object.keys(ph).forEach(function(id){var e=$(id);if(e)e.placeholder=ph[id];});
+ document.title=l==='en'?'Quotation & Proforma Invoice Maker — Free PDF | tektik.la':'Fiyat Teklifi ve Proforma Fatura Oluşturucu — Ücretsiz PDF | tektik.la';
+ titleBefore=document.title;
+ var sl=$('share-label');if(sl)sl.textContent=l==='en'?'Share':'Paylaş';
+ var cl=$('btn-copylink');if(cl)cl.textContent=l==='en'?'🔗 Copy Link':'🔗 Linki Kopyala';
+ renderItems();render();
+}
+var tr0=document.querySelectorAll('[data-i]');for(var q=0;q<tr0.length;q++)TR[tr0[q].getAttribute('data-i')]=tr0[q].innerHTML;
+$('btn-tr').addEventListener('click',function(){applyLang('tr');});
+$('btn-en').addEventListener('click',function(){applyLang('en');});
+$('btn-theme').addEventListener('click',function(){var t=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',t);lsSet('tektik-theme',t);});
+var cl0=$('btn-copylink');
+if(cl0)cl0.addEventListener('click',function(){
+ var b=this,txt='https://tektik.la/teklif';
+ function ok(){b.textContent=lang==='en'?'✓ Copied':'✓ Kopyalandı';setTimeout(function(){b.textContent=lang==='en'?'🔗 Copy Link':'🔗 Linki Kopyala';},2000);}
+ function fail(){var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();var d=false;try{d=document.execCommand('copy');}catch(e){}document.body.removeChild(ta);if(d)ok();else{b.textContent=lang==='en'?'Could not copy':'Kopyalanamadı';setTimeout(function(){b.textContent=lang==='en'?'🔗 Copy Link':'🔗 Linki Kopyala';},2500);}}
+ try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok,fail);return;}}catch(e){}
+ fail();
+});
+
+loadForm();applyLang(lang);
+window.__t={calc:calc,sanitize:sanitize,renderDoc:renderDoc,amountWords:amountWords,trWords:trWords,enWords:enWords,state:function(){return S;},setState:function(s){S=sanitize(s);loadForm();commit();},nextNo:nextNo,defaults:defaults,validISO:validISO,dateFmt:dateFmt,money:money};
+})();
+
+</script>
+</body>
+</html>
