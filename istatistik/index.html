@@ -247,7 +247,7 @@ async function load(manual) {
     lastData = d; shortUrl = 'https://t1.ist/' + d.slug;
     $('d-short').textContent = 't1.ist/' + d.slug;
     $('d-orig').textContent = d.host;
-    const exp = d.expires_at ? 'Son geçerlilik: ' + fmtDate(d.expires_at) : 'Süresiz';
+    const exp = d.expires_at ? 'Son geçerlilik: ' + fmtDate(d.expires_at) + ' (sonrasında link ve bu sayfa kapanır)' : 'Süresiz';
     $('d-meta').textContent = 'Oluşturulma: ' + fmtDate(d.created_at) + ' · ' + exp;
     $('n-total').textContent = fmtN(d.total); $('n-today').textContent = fmtN(d.today);
     $('n-7').textContent = fmtN(d.days7); $('n-30').textContent = fmtN(d.days30);

@@ -1670,6 +1670,7 @@
           <div class="tk-feat"><span class="tk-feat-check">✓</span><span><strong>Kayıt gerekmez</strong> — hemen kısalt, anında kullan</span></div>
           <div class="tk-feat"><span class="tk-feat-check">✓</span><span><strong>Reklamsız & ücretsiz</strong> — takip yok, popup yok</span></div>
           <div class="tk-feat"><span class="tk-feat-check">✓</span><span><strong>QR kod otomatik</strong> — her link için indirilebilir QR</span></div>
+          <div class="tk-feat"><span class="tk-feat-check">✓</span><span><strong>5 gün geçerli</strong> — ücretsiz linkler 5 gün sonra kapanır</span></div>
         </div>
         <button type="button" class="inline-history-btn" id="inline-history-btn" onclick="openDrawer('link')" style="display:none;">
           <span>📋 Bu oturumdaki linkler</span>
@@ -2084,6 +2085,17 @@ function genSlug() {
   return Math.random().toString(36).slice(2, 8);
 }
 
+function shortMetaText(data) {
+  var en = (typeof lang !== 'undefined' && lang === 'en');
+  if (data.permanent) return (en ? 'Permanent' : 'Süresiz') + ' · ' + (en ? '0 clicks' : '0 tıklama');
+  var until = '';
+  if (data.expires_at) {
+    var d = new Date(data.expires_at);
+    if (!isNaN(d)) until = d.toLocaleDateString(en ? 'en-GB' : 'tr-TR', { day: 'numeric', month: 'long' });
+  }
+  if (en) return (until ? 'Valid until ' + until : 'Temporary') + ' · 0 clicks';
+  return (until ? until + ' tarihine kadar geçerli' : 'Geçici') + ' · 0 tıklama';
+}
 var shortenBusy = false;
 var SHORT_REPEAT_MS = 15000;
 // Aynı adres kısa sürede tekrar gönderilirse (çift dokunuş, tekrar tıklama) yeni link açmaz, önceki sonucu gösterir.
@@ -2135,7 +2147,7 @@ async function shortenLink() {
     const shortUrl = data.short_url;
     currentShortUrl = shortUrl;
     document.getElementById('result-url').textContent = shortUrl;
-    document.getElementById('result-meta').textContent = (data.permanent ? 'Süresiz' : 'Geçici') + ' · 0 tıklama';
+    document.getElementById('result-meta').textContent = shortMetaText(data);
     showStatsLink(data.stats_url);
     document.getElementById('result-box').style.display = 'flex';
     generateQR(shortUrl);

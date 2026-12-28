@@ -1,4 +1,4 @@
-// POST /api/kisalt  { "url": "https://..." }  ->  { "slug": "abc123", "short_url": "https://t1.ist/abc123", "stats_url": "https://tektik.la/istatistik#abc123.<gizli kod>" }
+// POST /api/kisalt  { "url": "https://..." }  ->  { "slug": "abc123", "short_url": "https://t1.ist/abc123", "stats_url": "https://tektik.la/istatistik#abc123.<gizli kod>", "permanent": false, "expires_at": "<ISO tarih ya da null>" }
 //
 // Link kısaltma artık tarayıcıdan doğrudan Supabase'e yazılmıyor, sadece bu uçtan geçiyor.
 // Gerekli ortam değişkenleri (Cloudflare Pages > Settings > Variables and Secrets):
@@ -12,7 +12,8 @@ import { validateUrl, isFlaggedBySafeBrowsing, supabaseHeaders } from '../_lib/g
 const DEFAULT_SUPABASE_URL = 'https://yxeuthrfqdquqgzwuxvm.supabase.co';
 const ALLOWED_ORIGINS = ['https://tektik.la', 'https://www.tektik.la'];
 const SLUG_CHARS = 'abcdefghijklmnopqrstuvwxyz0123456789';
-const LINK_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000;
+const LINK_LIFETIME_DAYS = 5; // ücretsiz (ajans kodsuz) linklerin ömrü
+const LINK_LIFETIME_MS = LINK_LIFETIME_DAYS * 24 * 60 * 60 * 1000;
 
 const ERRORS = {
   invalid: 'Geçersiz link. Başında http:// ya da https:// olan, gerçek bir adres gir.',
@@ -134,6 +135,7 @@ export async function onRequestPost({ request, env }) {
         short_url: `https://t1.ist/${slug}`,
         stats_url: `https://tektik.la/istatistik#${slug}.${secret}`,
         permanent,
+        expires_at: expiresAt,
       }, 201);
     }
     if (res.status === 409) continue;
