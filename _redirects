@@ -51,7 +51,8 @@
 
 # ---- Statik sayfalar ----
 /destek           /destek/index.html          200
-/hizmetler        /hizmetler/index.html       200
+/hizmetler        /   302
+/hizmetler/*      /   302
 /imza             /imza/index.html            200
 
 # ---- Eski URL yönlendirmeleri ----
