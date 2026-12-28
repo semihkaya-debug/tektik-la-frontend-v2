@@ -208,6 +208,10 @@
   .result-box.show { display: flex; }
   .result-url { font-family: 'Space Mono', monospace; font-size: 15px; color: var(--accent); font-weight: 700; flex: 1; min-width: 0; overflow-wrap: anywhere; word-break: normal; line-height: 1.3; }
   .result-meta { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--text2); margin-top: 6px; }
+  .days-sel { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--text2); margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+  .days-sel button { background: none; border: 1px solid var(--border); color: var(--text2); border-radius: 6px; padding: 3px 10px; cursor: pointer; font-family: inherit; font-size: 11px; }
+  .days-sel button.on { border-color: var(--accent); color: var(--accent); }
+  .days-sel a { color: var(--text2); text-decoration: underline; }
   .agency-row { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--text2); margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .agency-row a { color: var(--text2); text-decoration: underline; }
   .agency-row input { background: transparent; border: 1px solid var(--border); color: var(--text); border-radius: 6px; padding: 4px 8px; font-family: inherit; font-size: 11px; width: 130px; }
@@ -1664,13 +1668,14 @@
             <button class="btn-primary" id="shorten-btn" onclick="handleInlineShorten()"><span id="btn-text">Kısalt</span></button>
           </div>
           <div class="status" id="status-msg"></div>
+          <div class="days-sel" role="group" aria-label="Link süresi"><span>Süre:</span><button type="button" data-d="3" class="on" onclick="setLinkDays(3)">3 gün</button><button type="button" data-d="21" onclick="setLinkDays(21)">21 gün</button><a href="mailto:info@tektik.la?subject=S%C3%BCresiz%20link">süresiz için iletişim</a></div>
         </div>
         <div class="link-counter" id="link-counter" style="display:none" aria-live="polite"></div>
         <div class="tk-card-features">
           <div class="tk-feat"><span class="tk-feat-check">✓</span><span><strong>Kayıt gerekmez</strong> — hemen kısalt, anında kullan</span></div>
           <div class="tk-feat"><span class="tk-feat-check">✓</span><span><strong>Reklamsız & ücretsiz</strong> — takip yok, popup yok</span></div>
           <div class="tk-feat"><span class="tk-feat-check">✓</span><span><strong>QR kod otomatik</strong> — her link için indirilebilir QR</span></div>
-          <div class="tk-feat"><span class="tk-feat-check">✓</span><span><strong>5 gün geçerli</strong> — ücretsiz linkler 5 gün sonra kapanır</span></div>
+          <div class="tk-feat"><span class="tk-feat-check">✓</span><span><strong>3 ya da 21 gün geçerli</strong> — süresiz link için iletişime geç</span></div>
         </div>
         <button type="button" class="inline-history-btn" id="inline-history-btn" onclick="openDrawer('link')" style="display:none;">
           <span>📋 Bu oturumdaki linkler</span>
@@ -2096,18 +2101,28 @@ function shortMetaText(data) {
   if (en) return (until ? 'Valid until ' + until : 'Temporary') + ' · 0 clicks';
   return (until ? until + ' tarihine kadar geçerli' : 'Geçici') + ' · 0 tıklama';
 }
+var linkDays = 3;
+try { var _ld = parseInt(localStorage.getItem('tektik-days'), 10); if (_ld === 3 || _ld === 21) linkDays = _ld; } catch (e) {}
+function syncLinkDays() {
+  document.querySelectorAll('.days-sel button').forEach(function(b) { b.classList.toggle('on', parseInt(b.getAttribute('data-d'), 10) === linkDays); });
+}
+function setLinkDays(n) {
+  linkDays = (n === 21) ? 21 : 3;
+  try { localStorage.setItem('tektik-days', String(linkDays)); } catch (e) {}
+  syncLinkDays();
+}
 var shortenBusy = false;
 var SHORT_REPEAT_MS = 15000;
 // Aynı adres kısa sürede tekrar gönderilirse (çift dokunuş, tekrar tıklama) yeni link açmaz, önceki sonucu gösterir.
 function recentShort(fullUrl) {
   try {
     var r = JSON.parse(sessionStorage.getItem('tektik-lastshort') || 'null');
-    if (r && r.url === fullUrl && r.agency === getAgencyCode() && Date.now() - r.t < SHORT_REPEAT_MS && r.data && r.data.slug) return r.data;
+    if (r && r.url === fullUrl && r.agency === getAgencyCode() && r.days === linkDays && Date.now() - r.t < SHORT_REPEAT_MS && r.data && r.data.slug) return r.data;
   } catch (e) {}
   return null;
 }
 function rememberShort(fullUrl, data) {
-  try { sessionStorage.setItem('tektik-lastshort', JSON.stringify({ url: fullUrl, agency: getAgencyCode(), t: Date.now(), data: data })); } catch (e) {}
+  try { sessionStorage.setItem('tektik-lastshort', JSON.stringify({ url: fullUrl, agency: getAgencyCode(), days: linkDays, t: Date.now(), data: data })); } catch (e) {}
 }
 
 async function shortenLink() {
@@ -2134,7 +2149,7 @@ async function shortenLink() {
       const res = await fetch('/api/kisalt', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: fullUrl, agency_code: getAgencyCode() || undefined })
+        body: JSON.stringify({ url: fullUrl, days: linkDays, agency_code: getAgencyCode() || undefined })
       });
       data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -2826,6 +2841,7 @@ document.querySelectorAll('#main-tools-grid .tool-card').forEach(function(card) 
             '<button class="btn-primary" id="shorten-btn" onclick="shortenLink()"><span id="btn-text">Kısalt</span></button>' +
           '</div>' +
           '<div class="status" id="status-msg"></div>' +
+          '<div class="days-sel" role="group" aria-label="Link süresi"><span>Süre:</span><button type="button" data-d="3" class="on" onclick="setLinkDays(3)">3 gün</button><button type="button" data-d="21" onclick="setLinkDays(21)">21 gün</button><a href="mailto:info@tektik.la?subject=S%C3%BCresiz%20link">süresiz için iletişim</a></div>' +
           '<div class="agency-row"><a href="#" id="agency-toggle" onclick="toggleAgency(event)">Ajans kodu</a> <span id="agency-box" style="display:none"><input type="password" id="agency-input" placeholder="Ajans kodu" autocomplete="off" /><button type="button" onclick="saveAgency()">Kaydet</button></span> <span id="agency-state">' + (getAgencyCode() ? '✓ Ajans modu açık: linkler süresiz' : '') + '</span> <button type="button" id="agency-clear" onclick="clearAgency()" style="display:' + (getAgencyCode() ? 'inline-block' : 'none') + '">Kodu kaldır</button></div>' +
           '<div class="result-box" id="result-box"><div style="flex:1"><div class="result-url" id="result-url"></div><div class="result-meta" id="result-meta"></div><div class="result-stats" id="result-stats" style="display:none"></div></div><button class="btn-primary" id="copy-btn" onclick="copyResult()">Kopyala</button></div>' +
           '<div class="qr-box" id="qr-box">' +
@@ -3080,6 +3096,7 @@ document.querySelectorAll('#main-tools-grid .tool-card').forEach(function(card) 
     document.body.style.overflow = 'hidden';
     // Link drawer açılınca renderHistory çağır
     if (key === 'link') {
+      try { syncLinkDays(); } catch(e) {}
       try { renderHistory(); } catch(e) {}
     }
   }
@@ -3100,6 +3117,7 @@ document.querySelectorAll('#main-tools-grid .tool-card').forEach(function(card) 
   window.shareTektik = shareTektik;
   window.scrollToTools = scrollToTools;
   window.shortenLink = shortenLink;
+  window.setLinkDays = setLinkDays;
   window.toggleAgency = toggleAgency; window.saveAgency = saveAgency; window.clearAgency = clearAgency;
   window.clearHistory = clearHistory;
   window.copyResult = copyResult;

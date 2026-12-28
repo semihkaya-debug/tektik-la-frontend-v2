@@ -1,4 +1,4 @@
-// POST /api/kisalt  { "url": "https://..." }  ->  { "slug": "abc123", "short_url": "https://t1.ist/abc123", "stats_url": "https://tektik.la/istatistik#abc123.<gizli kod>", "permanent": false, "expires_at": "<ISO tarih ya da null>" }
+// POST /api/kisalt  { "url": "https://...", "days": 3 | 21 (opsiyonel, varsayılan 3) }  ->  { "slug": "abc123", "short_url": "https://t1.ist/abc123", "stats_url": "https://tektik.la/istatistik#abc123.<gizli kod>", "permanent": false, "expires_at": "<ISO tarih ya da null>" }
 //
 // Link kısaltma artık tarayıcıdan doğrudan Supabase'e yazılmıyor, sadece bu uçtan geçiyor.
 // Gerekli ortam değişkenleri (Cloudflare Pages > Settings > Variables and Secrets):
@@ -12,8 +12,8 @@ import { validateUrl, isFlaggedBySafeBrowsing, supabaseHeaders } from '../_lib/g
 const DEFAULT_SUPABASE_URL = 'https://yxeuthrfqdquqgzwuxvm.supabase.co';
 const ALLOWED_ORIGINS = ['https://tektik.la', 'https://www.tektik.la'];
 const SLUG_CHARS = 'abcdefghijklmnopqrstuvwxyz0123456789';
-const LINK_LIFETIME_DAYS = 5; // ücretsiz (ajans kodsuz) linklerin ömrü
-const LINK_LIFETIME_MS = LINK_LIFETIME_DAYS * 24 * 60 * 60 * 1000;
+const ALLOWED_DAYS = [3, 21]; // ücretsiz (ajans kodsuz) linklerde seçilebilen süreler (gün); ilki varsayılan
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 const ERRORS = {
   invalid: 'Geçersiz link. Başında http:// ya da https:// olan, gerçek bir adres gir.',
@@ -101,7 +101,9 @@ export async function onRequestPost({ request, env }) {
   }
 
   const supabaseUrl = env.SUPABASE_URL || DEFAULT_SUPABASE_URL;
-  const expiresAt = permanent ? null : new Date(Date.now() + LINK_LIFETIME_MS).toISOString();
+  const askedDays = Number(body && body.days);
+  const days = ALLOWED_DAYS.includes(askedDays) ? askedDays : ALLOWED_DAYS[0];
+  const expiresAt = permanent ? null : new Date(Date.now() + days * DAY_MS).toISOString();
 
   const secret = randomSecret();
   const statsHash = await sha256Hex(secret);
