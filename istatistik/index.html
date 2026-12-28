@@ -39,6 +39,15 @@
   .btn:hover { border-color:var(--accent); color:var(--accent); }
   .btn.primary { background:var(--accent); color:#0a0a0a; border-color:var(--accent); font-weight:700; }
   .btn-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+  .edit-box { margin-top:16px; border-top:1px solid var(--border); padding-top:14px; }
+  .edit-box summary { cursor:pointer; font-family:'Space Mono',monospace; font-size:12px; color:var(--text2); }
+  .edit-box summary:hover { color:var(--accent); }
+  .edit-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  .edit-row input { flex:1; min-width:200px; background:var(--bg3); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:9px 12px; font-size:16px; font-family:inherit; }
+  .edit-row input:focus { outline:none; border-color:var(--accent); }
+  .edit-msg { font-family:'Space Mono',monospace; font-size:11px; line-height:1.6; margin-top:8px; min-height:16px; color:var(--text2); }
+  .edit-msg.ok { color:var(--accent); }
+  .edit-msg.bad { color:#e55; }
   .nums { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px; }
   .num-box { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px 12px; text-align:center; }
   .num-box.big { border-color:var(--accent); }
@@ -115,6 +124,15 @@
           <button class="btn" onclick="downloadCsv()">⬇ CSV indir</button>
           <button class="btn" id="btn-save" onclick="toggleSaved()"></button>
         </div>
+        <details class="edit-box">
+          <summary>Hedef adresi değiştir</summary>
+          <p class="note">Aynı kısa link (ve QR kod) yeni adrese yönlenir. Yeni adres de oluşturma sırasındaki kontrollerden geçer. Bu özellik sadece bu istatistik linkine sahip olan kişiye açıktır.</p>
+          <div class="edit-row">
+            <input type="url" id="edit-url" placeholder="Yeni hedef adres (https://...)" autocomplete="off" />
+            <button class="btn primary" id="edit-btn" onclick="changeTarget()">Güncelle</button>
+          </div>
+          <div class="edit-msg" id="edit-msg" role="status" aria-live="polite"></div>
+        </details>
       </div>
 
       <div class="nums">
@@ -238,6 +256,27 @@ function renderBars(daily) {
 function show(which) { ['view-error', 'view-list', 'view-detail'].forEach(id => { $(id).hidden = id !== which; }); }
 function showError(msg) { $('error-msg').textContent = msg; show('view-error'); }
 
+async function changeTarget() {
+  if (!cur) return;
+  const msg = $('edit-msg'), btn = $('edit-btn');
+  let u = $('edit-url').value.trim();
+  const say = (t, cls) => { msg.textContent = t; msg.className = 'edit-msg' + (cls ? ' ' + cls : ''); };
+  if (!u) { say('Yeni adresi gir.', 'bad'); return; }
+  if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+  try { new URL(u); } catch (e) { say('Geçersiz adres.', 'bad'); return; }
+  btn.disabled = true; say('Güncelleniyor...');
+  try {
+    const r = await fetch('/api/kisalt', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: cur.slug, secret: cur.secret, url: u }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || 'Güncellenemedi.');
+    $('edit-url').value = '';
+    say('Tamam, kısa link artık yeni adrese yönleniyor.', 'ok');
+    load(false);
+  } catch (e) {
+    say(e.message || 'Güncellenemedi.', 'bad');
+  }
+  btn.disabled = false;
+}
 async function load(manual) {
   if (!cur) return;
   const btn = $('btn-refresh');

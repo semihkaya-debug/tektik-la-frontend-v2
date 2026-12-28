@@ -50,9 +50,10 @@ export function classify(ua, referer, purpose) {
   return { bot, device, source };
 }
 
-export function trackClick(context, slug) {
+export function trackClick(context, slug, allowPost) {
   const { request, env } = context;
-  if (request.method !== 'GET') return; // HEAD ve diğerleri sayılmaz
+  // HEAD ve diğerleri sayılmaz. Şifreli linkte şifre formu POST ile gelir, o durumda allowPost verilir.
+  if (request.method !== 'GET' && !(allowPost && request.method === 'POST')) return;
   const key = env.SUPABASE_SERVICE_KEY;
   if (!key) return;
 

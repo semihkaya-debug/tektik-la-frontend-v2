@@ -213,6 +213,11 @@
   .days-sel button.on { border-color: var(--accent); color: var(--accent); }
   .days-sel a.days-mail { border: 1px dashed var(--border); color: var(--text2); border-radius: 6px; padding: 3px 10px; text-decoration: none; white-space: nowrap; }
   .days-sel a.days-mail:hover { border-color: var(--accent); color: var(--accent); }
+  .pw-row { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--text2); margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+  .pw-row a.pw-toggle { color: var(--text2); text-decoration: none; border-bottom: 1px dashed var(--border); }
+  .pw-row a.pw-toggle:hover { color: var(--accent); border-color: var(--accent); }
+  .pw-row input.pw-in { background: var(--bg3); border: 1px solid var(--border); color: var(--text); border-radius: 6px; padding: 5px 10px; font-family: inherit; font-size: 16px; width: 190px; max-width: 100%; }
+  .pw-row input.pw-in:focus { outline: none; border-color: var(--accent); }
   .agency-row { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--text2); margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .agency-row a { color: var(--text2); text-decoration: underline; }
   .agency-row input { background: transparent; border: 1px solid var(--border); color: var(--text); border-radius: 6px; padding: 4px 8px; font-family: inherit; font-size: 11px; width: 130px; }
@@ -1670,6 +1675,7 @@
           </div>
           <div class="status" id="status-msg"></div>
           <div class="days-sel" role="group" aria-label="Link süresi"><span>Süre:</span><button type="button" data-d="3" class="on" onclick="setLinkDays(3)">3 gün</button><button type="button" data-d="21" onclick="setLinkDays(21)">21 gün</button><a class="days-mail" href="mailto:info@tektik.la?subject=S%C3%BCresiz%20link" title="Süresiz link için iletişime geç" aria-label="Süresiz link için iletişime geç">Süresiz ✉</a></div>
+          <div class="pw-row"><a href="#" class="pw-toggle" onclick="togglePw(event)">🔒 Şifre ekle (isteğe bağlı)</a><input type="password" class="pw-in" maxlength="64" placeholder="4-64 karakter" autocomplete="new-password" oninput="setLinkPw(this.value)" style="display:none" aria-label="Link şifresi"></div>
         </div>
         <div class="link-counter" id="link-counter" style="display:none" aria-live="polite"></div>
         <div class="tk-card-features">
@@ -1677,6 +1683,7 @@
           <div class="tk-feat"><span class="tk-feat-check">✓</span><span><strong>Reklamsız & ücretsiz</strong> — takip yok, popup yok</span></div>
           <div class="tk-feat"><span class="tk-feat-check">✓</span><span><strong>QR kod otomatik</strong> — her link için indirilebilir QR</span></div>
           <div class="tk-feat"><span class="tk-feat-check">✓</span><span><strong>3 ya da 21 gün geçerli</strong> — süresiz link için iletişime geç</span></div>
+          <div class="tk-feat"><span class="tk-feat-check">✓</span><span><strong>İsteğe bağlı şifre</strong> — linki şifreyle koru</span></div>
         </div>
         <button type="button" class="inline-history-btn" id="inline-history-btn" onclick="openDrawer('link')" style="display:none;">
           <span>📋 Bu oturumdaki linkler</span>
@@ -2092,6 +2099,10 @@ function genSlug() {
 }
 
 function shortMetaText(data) {
+  var t = shortMetaBase(data);
+  return data && data.protected ? t + ' · ' + ((typeof lang !== 'undefined' && lang === 'en') ? '🔒 password' : '🔒 şifreli') : t;
+}
+function shortMetaBase(data) {
   var en = (typeof lang !== 'undefined' && lang === 'en');
   if (data.permanent) return (en ? 'Permanent' : 'Süresiz') + ' · ' + (en ? '0 clicks' : '0 tıklama');
   var until = '';
@@ -2111,6 +2122,21 @@ function setLinkDays(n) {
   linkDays = (n === 21) ? 21 : 3;
   try { localStorage.setItem('tektik-days', String(linkDays)); } catch (e) {}
   syncLinkDays();
+}
+// Link şifresi: sadece bellekte tutulur (kaydedilmez); iki formda (kart ve çekmece) ortak
+var linkPw = '';
+function setLinkPw(v) {
+  linkPw = String(v || '');
+  document.querySelectorAll('.pw-in').forEach(function(i) { if (i.value !== linkPw) i.value = linkPw; });
+}
+function togglePw(ev) {
+  if (ev) ev.preventDefault();
+  var row = ev && ev.target ? ev.target.closest('.pw-row') : null;
+  if (!row) return;
+  var inp = row.querySelector('.pw-in');
+  var open = inp.style.display === 'none';
+  inp.style.display = open ? 'inline-block' : 'none';
+  if (open) { inp.focus(); } else { setLinkPw(''); }
 }
 var shortenBusy = false;
 var SHORT_REPEAT_MS = 15000;
@@ -2135,6 +2161,8 @@ async function shortenLink() {
   if (!/^https?:\/\//i.test(fullUrl)) fullUrl = 'https://' + fullUrl;
   try { new URL(fullUrl); } catch { showStatus('Geçersiz link formatı.', 'error'); return; }
 
+  if (linkPw && (linkPw.length < 4 || linkPw.length > 64)) { showStatus('Şifre 4 ile 64 karakter arasında olmalı.', 'error'); return; }
+
   shortenBusy = true;
   const btn = document.getElementById('shorten-btn');
   btn.disabled = true;
@@ -2144,20 +2172,21 @@ async function shortenLink() {
   document.getElementById('qr-box').style.display = 'none';
 
   try {
-    let data = recentShort(fullUrl);
+    // Şifreli linkte önceki sonuç yeniden kullanılmaz (şifre farklı olabilir)
+    let data = linkPw ? null : recentShort(fullUrl);
     const repeated = !!data;
     if (!data) {
       const res = await fetch('/api/kisalt', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: fullUrl, days: linkDays, agency_code: getAgencyCode() || undefined })
+        body: JSON.stringify({ url: fullUrl, days: linkDays, agency_code: getAgencyCode() || undefined, password: linkPw || undefined })
       });
       data = await res.json().catch(() => ({}));
       if (!res.ok) {
         if (data && data.code === 'agency_invalid') { try { localStorage.removeItem('tektik-agency'); } catch (e) {} renderAgencyState(); throw new Error('Ajans kodu geçersiz, kayıtlı kod silindi. Doğru kodu girip tekrar dene.'); }
         throw new Error(data.error || 'Link oluşturulamadı.');
       }
-      rememberShort(fullUrl, data);
+      if (!linkPw) rememberShort(fullUrl, data);
     }
     const slug = data.slug;
     const shortUrl = data.short_url;
@@ -2173,6 +2202,11 @@ async function shortenLink() {
       if (counterData && typeof counterData.links === 'number') { counterData.links++; renderCounter(); }
     }
     showStatus('', '');
+    if (linkPw) {
+      // Şifre ekranda kalmasın: alanı temizle ve kapat
+      setLinkPw('');
+      document.querySelectorAll('.pw-row .pw-in').forEach(function(i) { i.style.display = 'none'; });
+    }
     // GA: başarılı link kısaltma
     if (typeof gtag === 'function') {
       gtag('event', 'link_shortened', {
@@ -2843,6 +2877,7 @@ document.querySelectorAll('#main-tools-grid .tool-card').forEach(function(card) 
           '</div>' +
           '<div class="status" id="status-msg"></div>' +
           '<div class="days-sel" role="group" aria-label="Link süresi"><span>Süre:</span><button type="button" data-d="3" class="on" onclick="setLinkDays(3)">3 gün</button><button type="button" data-d="21" onclick="setLinkDays(21)">21 gün</button><a class="days-mail" href="mailto:info@tektik.la?subject=S%C3%BCresiz%20link" title="Süresiz link için iletişime geç" aria-label="Süresiz link için iletişime geç">Süresiz ✉</a></div>' +
+          '<div class="pw-row"><a href="#" class="pw-toggle" onclick="togglePw(event)">🔒 Şifre ekle (isteğe bağlı)</a><input type="password" class="pw-in" maxlength="64" placeholder="4-64 karakter" autocomplete="new-password" oninput="setLinkPw(this.value)" style="display:none" aria-label="Link şifresi"></div>' +
           '<div class="agency-row"><a href="#" id="agency-toggle" onclick="toggleAgency(event)">Ajans kodu</a> <span id="agency-box" style="display:none"><input type="password" id="agency-input" placeholder="Ajans kodu" autocomplete="off" /><button type="button" onclick="saveAgency()">Kaydet</button></span> <span id="agency-state">' + (getAgencyCode() ? '✓ Ajans modu açık: linkler süresiz' : '') + '</span> <button type="button" id="agency-clear" onclick="clearAgency()" style="display:' + (getAgencyCode() ? 'inline-block' : 'none') + '">Kodu kaldır</button></div>' +
           '<div class="result-box" id="result-box"><div style="flex:1"><div class="result-url" id="result-url"></div><div class="result-meta" id="result-meta"></div><div class="result-stats" id="result-stats" style="display:none"></div></div><button class="btn-primary" id="copy-btn" onclick="copyResult()">Kopyala</button></div>' +
           '<div class="qr-box" id="qr-box">' +
@@ -3119,6 +3154,8 @@ document.querySelectorAll('#main-tools-grid .tool-card').forEach(function(card) 
   window.scrollToTools = scrollToTools;
   window.shortenLink = shortenLink;
   window.setLinkDays = setLinkDays;
+  window.setLinkPw = setLinkPw;
+  window.togglePw = togglePw;
   window.toggleAgency = toggleAgency; window.saveAgency = saveAgency; window.clearAgency = clearAgency;
   window.clearHistory = clearHistory;
   window.copyResult = copyResult;

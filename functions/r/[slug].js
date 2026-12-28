@@ -1,8 +1,9 @@
 import { validateUrl, supabaseHeaders } from '../_lib/guard.js';
 import { trackClick } from '../_lib/track.js';
+import { passwordGate } from '../_lib/gate.js';
 
 export async function onRequest(context) {
-  const { params, env } = context;
+  const { params, env, request } = context;
   const slug = params.slug;
 
   const SUPABASE_URL = env.SUPABASE_URL || 'https://yxeuthrfqdquqgzwuxvm.supabase.co';
@@ -15,7 +16,7 @@ export async function onRequest(context) {
 
   try {
     const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/links?slug=eq.${encodeURIComponent(slug)}&select=original_url,expires_at`,
+      `${SUPABASE_URL}/rest/v1/links?slug=eq.${encodeURIComponent(slug)}&select=original_url,expires_at,pw_hash`,
       {
         headers: supabaseHeaders(SUPABASE_KEY)
       }
@@ -27,7 +28,7 @@ export async function onRequest(context) {
       return Response.redirect('https://tektik.la/?error=notfound', 302);
     }
 
-    const { original_url, expires_at } = data[0];
+    const { original_url, expires_at, pw_hash } = data[0];
 
     if (expires_at && new Date(expires_at) < new Date()) {
       return Response.redirect('https://tektik.la/?error=expired', 302);
@@ -38,10 +39,14 @@ export async function onRequest(context) {
       return Response.redirect('https://tektik.la/?error=blocked', 302);
     }
 
-    // Tıklama kaydı (ülke/cihaz/kaynak, bot ayrı) + atomik sayaç
-    trackClick(context, slug);
+    // Şifreli link: doğru şifre girilene kadar hedef gösterilmez ve tıklama sayılmaz
+    const gate = await passwordGate(request, pw_hash);
+    if (!gate.pass) return gate.response;
 
-    return Response.redirect(original_url, 302);
+    // Tıklama kaydı (ülke/cihaz/kaynak, bot ayrı) + atomik sayaç
+    trackClick(context, slug, !!gate.posted);
+
+    return Response.redirect(original_url, gate.posted ? 303 : 302);
 
   } catch (e) {
     return Response.redirect('https://tektik.la/?error=servererror', 302);
