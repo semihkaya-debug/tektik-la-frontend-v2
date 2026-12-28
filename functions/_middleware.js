@@ -15,7 +15,7 @@ const RESERVED = new Set([
   'json', 'kelime', 'kosullar', 'login', 'logout', 'lorem', 'markdown',
   'm', 'metin', 'password', 'pomodoro', 'profile', 'qr', 'r', 'register',
   'regex', 'renk', 'renk-tonu', 'saat', 'settings', 'sifre',
-  'signup', 'static', 'tarih', 'turkce', 'www', 'yuzde', 'barkod', 'gizlilik', 'kvkk', 'iade', 'sozlesme',
+  'signup', 'static', 'tarih', 'turkce', 'www', 'yuzde', 'binary', 'html-encode', 'uuid', 'whitespace', 'barkod', 'gizlilik', 'kvkk', 'iade', 'sozlesme',
   'destek', 'yardim', 'hakkimizda', 'about', 'contact', 'help', 'support',
   'terms', 'privacy', 'forgot-password', 'reset-password',
   'istatistik', 'svg-converter', 'kdv', 'instagram-font', 'ip', 'qr-menu', 'pazaryeri-kar', 'dk2026', 'hizmetler', 'imza'
