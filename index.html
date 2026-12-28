@@ -211,7 +211,8 @@
   .days-sel { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--text2); margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
   .days-sel button { background: none; border: 1px solid var(--border); color: var(--text2); border-radius: 6px; padding: 3px 10px; cursor: pointer; font-family: inherit; font-size: 11px; }
   .days-sel button.on { border-color: var(--accent); color: var(--accent); }
-  .days-sel a { color: var(--text2); text-decoration: underline; }
+  .days-sel a.days-mail { border: 1px dashed var(--border); color: var(--text2); border-radius: 6px; padding: 3px 10px; text-decoration: none; white-space: nowrap; }
+  .days-sel a.days-mail:hover { border-color: var(--accent); color: var(--accent); }
   .agency-row { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--text2); margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .agency-row a { color: var(--text2); text-decoration: underline; }
   .agency-row input { background: transparent; border: 1px solid var(--border); color: var(--text); border-radius: 6px; padding: 4px 8px; font-family: inherit; font-size: 11px; width: 130px; }
@@ -1668,7 +1669,7 @@
             <button class="btn-primary" id="shorten-btn" onclick="handleInlineShorten()"><span id="btn-text">Kısalt</span></button>
           </div>
           <div class="status" id="status-msg"></div>
-          <div class="days-sel" role="group" aria-label="Link süresi"><span>Süre:</span><button type="button" data-d="3" class="on" onclick="setLinkDays(3)">3 gün</button><button type="button" data-d="21" onclick="setLinkDays(21)">21 gün</button><a href="mailto:info@tektik.la?subject=S%C3%BCresiz%20link">süresiz için iletişim</a></div>
+          <div class="days-sel" role="group" aria-label="Link süresi"><span>Süre:</span><button type="button" data-d="3" class="on" onclick="setLinkDays(3)">3 gün</button><button type="button" data-d="21" onclick="setLinkDays(21)">21 gün</button><a class="days-mail" href="mailto:info@tektik.la?subject=S%C3%BCresiz%20link" title="Süresiz link için iletişime geç" aria-label="Süresiz link için iletişime geç">Süresiz ✉</a></div>
         </div>
         <div class="link-counter" id="link-counter" style="display:none" aria-live="polite"></div>
         <div class="tk-card-features">
@@ -2841,7 +2842,7 @@ document.querySelectorAll('#main-tools-grid .tool-card').forEach(function(card) 
             '<button class="btn-primary" id="shorten-btn" onclick="shortenLink()"><span id="btn-text">Kısalt</span></button>' +
           '</div>' +
           '<div class="status" id="status-msg"></div>' +
-          '<div class="days-sel" role="group" aria-label="Link süresi"><span>Süre:</span><button type="button" data-d="3" class="on" onclick="setLinkDays(3)">3 gün</button><button type="button" data-d="21" onclick="setLinkDays(21)">21 gün</button><a href="mailto:info@tektik.la?subject=S%C3%BCresiz%20link">süresiz için iletişim</a></div>' +
+          '<div class="days-sel" role="group" aria-label="Link süresi"><span>Süre:</span><button type="button" data-d="3" class="on" onclick="setLinkDays(3)">3 gün</button><button type="button" data-d="21" onclick="setLinkDays(21)">21 gün</button><a class="days-mail" href="mailto:info@tektik.la?subject=S%C3%BCresiz%20link" title="Süresiz link için iletişime geç" aria-label="Süresiz link için iletişime geç">Süresiz ✉</a></div>' +
           '<div class="agency-row"><a href="#" id="agency-toggle" onclick="toggleAgency(event)">Ajans kodu</a> <span id="agency-box" style="display:none"><input type="password" id="agency-input" placeholder="Ajans kodu" autocomplete="off" /><button type="button" onclick="saveAgency()">Kaydet</button></span> <span id="agency-state">' + (getAgencyCode() ? '✓ Ajans modu açık: linkler süresiz' : '') + '</span> <button type="button" id="agency-clear" onclick="clearAgency()" style="display:' + (getAgencyCode() ? 'inline-block' : 'none') + '">Kodu kaldır</button></div>' +
           '<div class="result-box" id="result-box"><div style="flex:1"><div class="result-url" id="result-url"></div><div class="result-meta" id="result-meta"></div><div class="result-stats" id="result-stats" style="display:none"></div></div><button class="btn-primary" id="copy-btn" onclick="copyResult()">Kopyala</button></div>' +
           '<div class="qr-box" id="qr-box">' +
