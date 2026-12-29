@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IBAN ve Vergi No Doğrulama — Ücretsiz Kontrol | tektik.la</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preload" href="/fonts/bricolage-grotesque-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/space-mono-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<meta name="description" content="IBAN, vergi kimlik numarası (VKN) ve T.C. kimlik numarası biçim doğrulama aracı. Kontrol haneleri tarayıcında hesaplanır, hiçbir numara sunucuya gönderilmez. Ücretsiz, kayıt yok.">
+<meta name="keywords" content="iban doğrulama, iban kontrol, iban sorgulama, vergi numarası doğrulama, vkn doğrulama, tc kimlik no doğrulama, iban geçerli mi">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="IBAN ve Vergi No Doğrulama | tektik.la">
+<meta property="og:description" content="IBAN, VKN ve T.C. kimlik no biçim kontrolü. Tarayıcında çalışır, hiçbir şey kaydedilmez.">
+<meta property="og:url" content="https://tektik.la/iban-dogrula">
+<meta property="og:image" content="https://tektik.la/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="IBAN ve Vergi No Doğrulama — tektik.la">
+<meta name="twitter:description" content="IBAN, VKN ve TCKN biçim kontrolü. Ücretsiz, kayıt yok.">
+<link rel="canonical" href="https://tektik.la/iban-dogrula">
+<link rel="alternate" hreflang="tr-TR" href="https://tektik.la/iban-dogrula">
+<link rel="alternate" hreflang="x-default" href="https://tektik.la/iban-dogrula">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"IBAN ve Vergi No Doğrulama — tektik.la","url":"https://tektik.la/iban-dogrula","applicationCategory":"FinanceApplication","operatingSystem":"Any (Web)","offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"},"description":"IBAN, vergi kimlik numarası ve T.C. kimlik numarası biçim doğrulama aracı."}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "IBAN doğrulama nasıl yapılır?", "acceptedAnswer": {"@type": "Answer", "text": "IBAN'ın ilk dört karakteri (ülke kodu ve kontrol hanesi) sona taşınır, harfler sayıya çevrilir (A=10 ... Z=35) ve çıkan büyük sayının 97'ye bölümünden kalan 1 ise IBAN biçim olarak geçerlidir. Bu araç aynı kontrolü tarayıcında yapar."}}, {"@type": "Question", "name": "Türkiye IBAN'ı kaç haneli?", "acceptedAnswer": {"@type": "Answer", "text": "Türkiye IBAN'ı TR ile başlar ve toplam 26 karakterdir: TR, 2 kontrol hanesi, 5 haneli banka kodu, 1 rezerv hane ve 16 haneli hesap numarası."}}, {"@type": "Question", "name": "Geçerli çıkması hesabın var olduğu anlamına gelir mi?", "acceptedAnswer": {"@type": "Answer", "text": "Hayır. Araç yalnızca numaranın biçimini ve kontrol hanesini doğrular. Hesabın açık olduğunu, kime ait olduğunu veya vergi mükellefinin aktif olduğunu göstermez. Para göndermeden önce alıcı adını bankanın ekranında kontrol et."}}, {"@type": "Question", "name": "Vergi kimlik numarası kaç haneli?", "acceptedAnswer": {"@type": "Answer", "text": "Tüzel kişilerin vergi kimlik numarası 10 hanelidir. Şahıs mükellefler vergi numarası olarak 11 haneli T.C. kimlik numaralarını kullanır. Araç haneye göre ikisini de tanır."}}, {"@type": "Question", "name": "Girdiğim numaralar bir yere gönderiliyor mu?", "acceptedAnswer": {"@type": "Answer", "text": "Hayır. Tüm kontrol sayfadaki JavaScript ile senin cihazında yapılır. Hiçbir numara sunucuya gönderilmez ve kaydedilmez."}}]}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-GFPX2NXXR8"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-GFPX2NXXR8");</script>
+<style>
+  :root[data-theme="dark"] { --bg:#0a0a0a; --bg3:#1a1a1a; --border:#2a2a2a; --text:#f0f0f0; --text2:#888; --accent:#c8f530; --accent2:#a0d020; --card:#141414; --input-bg:#0f0f0f; --warn:#f5a623; --warn-bg:rgba(245,166,35,0.08); }
+  :root[data-theme="light"] { --bg:#f5f5f0; --bg3:#e5e4de; --border:#d0cfc8; --text:#111; --text2:#666; --accent:#5a9e00; --accent2:#4a8500; --card:#fff; --input-bg:#fafaf8; --warn:#b86e00; --warn-bg:rgba(184,110,0,0.08); }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Bricolage Grotesque',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; transition:background 0.2s,color 0.2s; }
+  .grid-bg { position:fixed; inset:0; pointer-events:none; opacity:0.03; background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px); background-size:40px 40px; z-index:0; }
+  .wrap { max-width:860px; margin:0 auto; position:relative; z-index:1; }
+
+  header { display:flex; justify-content:space-between; align-items:center; padding:24px 40px; border-bottom:1px solid var(--border); }
+  .logo { font-family:'Space Mono',monospace; font-weight:700; font-size:18px; text-decoration:none; color:var(--text); }
+  .logo span { color:var(--accent); }
+  .header-actions { display:flex; gap:8px; align-items:center; }
+  .lang-btn, .theme-btn { background:transparent; border:1px solid var(--border); color:var(--text); padding:7px 12px; border-radius:8px; cursor:pointer; font-family:'Space Mono',monospace; font-size:12px; transition:all 0.2s; }
+  .lang-btn.active { background:var(--accent); color:#000; border-color:var(--accent); font-weight:700; }
+  .lang-btn:hover, .theme-btn:hover { border-color:var(--accent); }
+
+  .hero { max-width:860px; margin:0 auto; padding:60px 40px 32px; }
+  .hero-tag { font-family:'Space Mono',monospace; font-size:11px; color:var(--accent); letter-spacing:2px; text-transform:uppercase; display:flex; align-items:center; gap:10px; margin-bottom:20px; }
+  .hero-tag::before { content:''; width:24px; height:1px; background:var(--accent); }
+  .hero h1 { font-size:clamp(40px,7vw,72px); font-weight:800; line-height:0.95; letter-spacing:-2px; margin-bottom:20px; }
+  .hero h1 em { font-style:italic; color:var(--accent); font-weight:800; }
+  .hero-sub { font-family:'Space Mono',monospace; font-size:14px; color:var(--text2); line-height:1.7; max-width:520px; }
+
+  .main { max-width:860px; margin:0 auto; padding:0 40px 48px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:36px; margin-bottom:20px; }
+  .card-label { font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); letter-spacing:2px; text-transform:uppercase; margin-bottom:20px; }
+
+  /* Mode tabs */
+  .mode-tabs { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:6px; background:var(--input-bg); border:1px solid var(--border); border-radius:12px; margin-bottom:24px; }
+  .mode-tab { background:transparent; color:var(--text2); border:0; padding:12px 14px; border-radius:8px; font-family:'Bricolage Grotesque',sans-serif; font-size:14px; font-weight:600; cursor:pointer; transition:all 0.2s; text-align:center; }
+  .mode-tab.active { background:var(--accent); color:#000; }
+
+  /* Inputs */
+  .input-group { margin-bottom:20px; }
+  .input-label { display:block; font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); margin-bottom:8px; letter-spacing:1px; text-transform:uppercase; }
+  .num-input { width:100%; background:var(--input-bg); border:1px solid var(--border); color:var(--text); padding:18px 20px; border-radius:10px; font-family:'Space Mono',monospace; font-size:20px; font-weight:700; outline:none; transition:border-color 0.2s; }
+  .num-input:focus { border-color:var(--accent); }
+  .num-input::placeholder { color:var(--text2); opacity:0.5; }
+
+  /* Rate buttons */
+  .rates { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:20px; }
+  .rate-btn { background:var(--input-bg); border:1px solid var(--border); color:var(--text); padding:14px 8px; border-radius:10px; font-family:'Space Mono',monospace; font-weight:700; font-size:14px; cursor:pointer; transition:all 0.2s; }
+  .rate-btn:hover { border-color:var(--accent); }
+  .rate-btn.active { background:var(--accent); color:#000; border-color:var(--accent); }
+
+  .custom-rate { display:flex; align-items:center; gap:10px; margin-bottom:24px; }
+  .custom-rate input { flex:1; background:var(--input-bg); border:1px solid var(--border); color:var(--text); padding:12px 14px; border-radius:10px; font-family:'Space Mono',monospace; font-size:14px; outline:none; }
+  .custom-rate input:focus { border-color:var(--accent); }
+  .custom-rate-label { font-family:'Space Mono',monospace; font-size:12px; color:var(--text2); white-space:nowrap; }
+
+  /* Tevkifat */
+  .tevkifat-toggle { display:flex; align-items:center; gap:12px; padding:14px 18px; background:var(--input-bg); border:1px solid var(--border); border-radius:10px; margin-bottom:16px; cursor:pointer; user-select:none; transition:border-color 0.2s; }
+  .tevkifat-toggle:hover { border-color:var(--accent); }
+  .tevkifat-toggle input { width:18px; height:18px; cursor:pointer; accent-color:var(--accent); }
+  .tevkifat-toggle-label { font-family:'Bricolage Grotesque',sans-serif; font-size:14px; font-weight:600; }
+  .tevkifat-help { font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); margin-left:auto; }
+
+  .tevkifat-options { display:none; padding:16px 18px; background:var(--input-bg); border:1px solid var(--border); border-radius:10px; margin-bottom:24px; }
+  .tevkifat-options.show { display:block; }
+  .tevkifat-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .tev-btn { background:var(--card); border:1px solid var(--border); color:var(--text); padding:10px 8px; border-radius:8px; font-family:'Space Mono',monospace; font-size:12px; cursor:pointer; transition:all 0.2s; }
+  .tev-btn:hover { border-color:var(--accent); }
+  .tev-btn.active { background:var(--accent); color:#000; border-color:var(--accent); font-weight:700; }
+
+  /* Results */
+  .results { margin-top:8px; }
+  .result-row { display:flex; justify-content:space-between; align-items:center; padding:18px 0; border-bottom:1px solid var(--border); }
+  .result-row:last-child { border-bottom:0; padding-bottom:8px; }
+  .result-row.highlight { padding:20px; background:var(--bg3); border-radius:12px; border-bottom:0; margin-top:8px; }
+  .result-label { font-family:'Space Mono',monospace; font-size:13px; color:var(--text2); letter-spacing:1px; }
+  .result-row.highlight .result-label { color:var(--accent); font-weight:700; }
+  .result-value { font-family:'Space Mono',monospace; font-size:22px; font-weight:700; color:var(--text); }
+  .result-row.highlight .result-value { font-size:28px; color:var(--accent); }
+
+  .copy-row-btn { background:transparent; border:1px solid var(--border); color:var(--text2); padding:5px 10px; border-radius:6px; font-family:'Space Mono',monospace; font-size:10px; cursor:pointer; margin-left:10px; transition:all 0.2s; letter-spacing:1px; }
+  .copy-row-btn:hover { border-color:var(--accent); color:var(--accent); }
+  .copy-row-btn.copied { background:var(--accent); color:#000; border-color:var(--accent); }
+
+  /* SEO section */
+  .seo-section { max-width:860px; margin:0 auto; padding:40px; border-top:1px solid var(--border); }
+  .seo-h2 { font-size:clamp(20px,3vw,28px); font-weight:800; letter-spacing:-0.5px; margin-bottom:16px; }
+  .seo-h2 em { font-style:italic; color:var(--accent); }
+  .seo-p { font-family:'Space Mono',monospace; font-size:13px; color:var(--text2); line-height:1.9; margin-bottom:14px; }
+  .seo-p strong { color:var(--text); }
+
+  .faq-list { display:grid; gap:12px; margin-top:24px; }
+  .faq-item { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px 24px; }
+  .faq-q { font-size:15px; font-weight:700; margin-bottom:10px; }
+  .faq-a { font-family:'Space Mono',monospace; font-size:13px; color:var(--text2); line-height:1.8; }
+
+  /* Share bar */
+  .share-bar { max-width:860px; margin:0 auto; padding:32px 40px; border-top:1px solid var(--border); display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+  .share-label { font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); letter-spacing:2px; text-transform:uppercase; margin-right:6px; }
+  .share-btn { padding:9px 16px; border-radius:8px; font-family:'Space Mono',monospace; font-size:12px; font-weight:700; text-decoration:none; cursor:pointer; border:1px solid var(--border); background:var(--card); color:var(--text); display:flex; align-items:center; gap:8px; transition:all 0.2s; }
+  .share-btn:hover { border-color:var(--accent); }
+
+  footer { border-top:1px solid var(--border); padding:24px 40px; display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:14px; font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); }
+  footer a { color:var(--text2); text-decoration:none; }
+  footer a:hover { color:var(--accent); }
+
+  @media (max-width:680px) {
+    header, .hero, .main, .seo-section, .share-bar, footer { padding-left:20px; padding-right:20px; }
+    .card { padding:24px; }
+    .result-value.sm { font-size:13px; }
+    .num-input { font-size:15px; padding:16px 12px; letter-spacing:-0.3px; }
+    .card { padding:20px; }
+    .rates { grid-template-columns:repeat(2,1fr); }
+    .tevkifat-grid { grid-template-columns:repeat(2,1fr); }
+    .result-value { font-size:18px; }
+    .result-row.highlight .result-value { font-size:22px; }
+  }
+
+  .status { display:flex; align-items:center; gap:12px; padding:18px 20px; border-radius:12px; border:1px solid var(--border); background:var(--bg3); margin-top:4px; }
+  .status .dot { width:14px; height:14px; border-radius:50%; background:var(--text2); flex:none; }
+  .status.ok { border-color:var(--accent); } .status.ok .dot { background:var(--accent); }
+  .status.bad { border-color:#e5484d; } .status.bad .dot { background:#e5484d; }
+  .status-text { font-family:'Space Mono',monospace; font-size:15px; font-weight:700; }
+  .status-sub { font-family:'Space Mono',monospace; font-size:12px; color:var(--text2); margin-top:4px; line-height:1.6; }
+  .tool-row { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+  .mini-btn { background:transparent; border:1px solid var(--border); color:var(--text2); padding:9px 14px; border-radius:8px; font-family:'Space Mono',monospace; font-size:11px; cursor:pointer; letter-spacing:1px; transition:all 0.2s; }
+  .mini-btn:hover { border-color:var(--accent); color:var(--accent); }
+  .note { font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); line-height:1.7; margin-top:16px; }
+  .result-value.sm { font-size:16px; word-break:normal; overflow-wrap:break-word; text-align:right; }
+  .mode-tabs.three { grid-template-columns:1fr 1fr; }
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+
+<div class="wrap">
+  <header>
+    <a href="/" class="logo">tektik<span>.la</span></a>
+    <div class="header-actions">
+      <button class="theme-btn" onclick="toggleTheme()" aria-label="Tema">◐</button>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="hero-tag">— IBAN VE VERGİ NO DOĞRULAMA</div>
+    <h1>numaranı <em>yaz</em>,<br>kontrol et</h1>
+    <p class="hero-sub">IBAN, vergi kimlik numarası ve T.C. kimlik numarasının biçimini ve kontrol hanesini doğrula. Her şey tarayıcında olur, numaralar sunucuya gitmez.</p>
+  </div>
+
+  <main class="main">
+    <div class="card">
+      <div class="mode-tabs">
+        <button class="mode-tab active" id="tab-iban" onclick="setMode('iban')">IBAN</button>
+        <button class="mode-tab" id="tab-vkn" onclick="setMode('vkn')">Vergi No / TCKN</button>
+      </div>
+      <div class="input-group">
+        <label class="input-label" id="lbl-input" for="val-input">IBAN</label>
+        <input class="num-input" id="val-input" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="TR00 0000 0000 0000 0000 0000 00" oninput="run()">
+      </div>
+      <div id="out"></div>
+      <div class="tool-row">
+        <button class="mini-btn" onclick="fillExample()">ÖRNEK DOLDUR</button>
+        <button class="mini-btn" onclick="clearInput()">TEMİZLE</button>
+      </div>
+      <p class="note" id="note"></p>
+    </div>
+  </main>
+
+  <section class="seo-section">
+    <h2 class="seo-h2">iban ve vergi no <em>doğrulama</em> nedir?</h2>
+    <p class="seo-p"><strong>IBAN</strong> ve <strong>vergi numaralarında</strong> son hane bir kontrol hanesidir. Yanlış yazılmış ya da bir hanesi değişmiş bir numara bu kontrolden geçmez. Bu araç, ödeme yapmadan veya fatura kesmeden önce numaranın en azından biçim olarak doğru olup olmadığını saniyeler içinde gösterir.</p>
+    <p class="seo-p">Araç yalnızca biçimi doğrular. Hesabın var olduğunu, kime ait olduğunu ya da mükellefin aktif olduğunu söylemez. Para göndermeden önce alıcı adını bankanın uygulamasında mutlaka kontrol et.</p>
+    <div class="faq-list">
+      <div class="faq-item">
+        <div class="faq-q">IBAN doğrulama nasıl yapılır?</div>
+        <div class="faq-a">IBAN'ın ilk dört karakteri (ülke kodu ve kontrol hanesi) sona taşınır, harfler sayıya çevrilir (A=10 ... Z=35) ve çıkan büyük sayının 97'ye bölümünden kalan 1 ise IBAN biçim olarak geçerlidir. Bu araç aynı kontrolü tarayıcında yapar.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Türkiye IBAN'ı kaç haneli?</div>
+        <div class="faq-a">Türkiye IBAN'ı TR ile başlar ve toplam 26 karakterdir: TR, 2 kontrol hanesi, 5 haneli banka kodu, 1 rezerv hane ve 16 haneli hesap numarası.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Geçerli çıkması hesabın var olduğu anlamına gelir mi?</div>
+        <div class="faq-a">Hayır. Araç yalnızca numaranın biçimini ve kontrol hanesini doğrular. Hesabın açık olduğunu, kime ait olduğunu veya vergi mükellefinin aktif olduğunu göstermez. Para göndermeden önce alıcı adını bankanın ekranında kontrol et.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Vergi kimlik numarası kaç haneli?</div>
+        <div class="faq-a">Tüzel kişilerin vergi kimlik numarası 10 hanelidir. Şahıs mükellefler vergi numarası olarak 11 haneli T.C. kimlik numaralarını kullanır. Araç haneye göre ikisini de tanır.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Girdiğim numaralar bir yere gönderiliyor mu?</div>
+        <div class="faq-a">Hayır. Tüm kontrol sayfadaki JavaScript ile senin cihazında yapılır. Hiçbir numara sunucuya gönderilmez ve kaydedilmez.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="share-bar">
+    <span class="share-label">Paylaş</span>
+    <a class="share-btn" href="https://wa.me/?text=%C3%9Ccretsiz%20IBAN%20ve%20vergi%20no%20do%C4%9Frulama%20%E2%80%94%20tektik.la%0Ahttps%3A%2F%2Ftektik.la%2Fiban-dogrula" target="_blank" rel="noopener">WhatsApp</a>
+    <button class="share-btn" onclick="copyShare(this)">🔗 Linki Kopyala</button>
+  </div>
+
+  <footer>
+    <a href="/">tektik.la</a>
+    <a href="mailto:info@tektik.la">info@tektik.la</a>
+    <span>© 2026 — Tüm araçlar ücretsiz</span>
+  </footer>
+</div>
+
+<script>
+// ====== DOĞRULAMA MANTIĞI (sunucu yok, her şey tarayıcıda) ======
+var IBAN_LEN = {TR:26,DE:22,GB:22,FR:27,ES:24,IT:27,NL:18,BE:16,AT:20,CH:21,CY:28,GR:27,PT:25,IE:22,LU:20,SE:24,PL:28,DK:18,NO:15,FI:18,CZ:24,HU:28,RO:24,BG:22};
+
+function cleanIban(s) { return String(s || '').replace(/[\s\-.]/g, '').toUpperCase(); }
+function groupIban(s) { return s.replace(/(.{4})/g, '$1 ').trim(); }
+
+function mod97(str) {
+  var rem = 0;
+  for (var i = 0; i < str.length; i++) {
+    var c = str.charCodeAt(i);
+    var v = (c >= 65 && c <= 90) ? String(c - 55) : str.charAt(i);
+    for (var j = 0; j < v.length; j++) rem = (rem * 10 + (v.charCodeAt(j) - 48)) % 97;
+  }
+  return rem;
+}
+
+function checkIban(raw) {
+  var s = cleanIban(raw);
+  if (!s) return { state: 'empty' };
+  if (!/^[A-Z0-9]+$/.test(s)) return { state: 'bad', reason: 'Yalnızca harf ve rakam olmalı.' };
+  if (s.length < 5) return { state: 'partial', reason: 'Devam et, IBAN daha uzun.', clean: s };
+  var cc = s.slice(0, 2);
+  if (!/^[A-Z]{2}$/.test(cc) || !/^[0-9]{2}$/.test(s.slice(2, 4))) return { state: 'bad', reason: 'IBAN iki harfli ülke kodu ve iki rakamla başlamalı.' };
+  var want = IBAN_LEN[cc];
+  if (want && s.length < want) return { state: 'partial', reason: cc + ' IBAN\'ı ' + want + ' karakter olmalı. Şu an ' + s.length + '.', clean: s };
+  if (want && s.length > want) return { state: 'bad', reason: cc + ' IBAN\'ı ' + want + ' karakter olmalı. Şu an ' + s.length + '.', clean: s };
+  if (!want && (s.length < 15 || s.length > 34)) return { state: 'bad', reason: 'IBAN uzunluğu 15 ile 34 karakter arasında olmalı.' };
+  if (s.length > 34) return { state: 'bad', reason: 'IBAN en fazla 34 karakter olabilir.' };
+  var ok = mod97(s.slice(4) + s.slice(0, 4)) === 1;
+  var r = { state: ok ? 'ok' : 'bad', clean: s, country: cc, check: s.slice(2, 4), formatted: groupIban(s), lengthKnown: !!want };
+  if (!ok) r.reason = 'Kontrol hanesi tutmuyor. Bir hane yanlış yazılmış olabilir.';
+  if (ok && cc === 'TR') { r.bank = s.slice(4, 9); r.reserve = s.slice(9, 10); r.account = s.slice(10); }
+  return r;
+}
+
+function digitsOnly(raw) { return String(raw || '').replace(/[\s\-.]/g, ''); }
+
+function vknValid(d) {
+  if (!/^[0-9]{10}$/.test(d)) return false;
+  var sum = 0;
+  for (var i = 0; i < 9; i++) {
+    var tmp = (parseInt(d.charAt(i), 10) + (9 - i)) % 10;
+    var v = (tmp * Math.pow(2, 9 - i)) % 9;
+    if (tmp !== 0 && v === 0) v = 9;
+    sum += v;
+  }
+  return ((10 - (sum % 10)) % 10) === parseInt(d.charAt(9), 10);
+}
+
+function tcknValid(d) {
+  if (!/^[0-9]{11}$/.test(d)) return false;
+  if (d.charAt(0) === '0') return false;
+  var n = d.split('').map(Number);
+  var odd = n[0] + n[2] + n[4] + n[6] + n[8];
+  var even = n[1] + n[3] + n[5] + n[7];
+  var d10 = (((odd * 7 - even) % 10) + 10) % 10;
+  var d11 = n.slice(0, 10).reduce(function (a, b) { return a + b; }, 0) % 10;
+  return n[9] === d10 && n[10] === d11;
+}
+
+function checkVergi(raw) {
+  var s = digitsOnly(raw);
+  if (!s) return { state: 'empty' };
+  if (!/^[0-9]+$/.test(s)) return { state: 'bad', reason: 'Yalnızca rakam olmalı.' };
+  if (s.length < 10) return { state: 'partial', reason: 'Vergi no 10, T.C. kimlik no 11 haneli. Şu an ' + s.length + ' hane.', clean: s };
+  if (s.length === 10) {
+    var ok = vknValid(s);
+    return { state: ok ? 'ok' : 'bad', kind: 'VKN', clean: s, reason: ok ? '' : 'Kontrol hanesi tutmuyor. Bir hane yanlış yazılmış olabilir.' };
+  }
+  if (s.length === 11) {
+    if (s.charAt(0) === '0') return { state: 'bad', kind: 'TCKN', clean: s, reason: 'T.C. kimlik numarası 0 ile başlayamaz.' };
+    var ok2 = tcknValid(s);
+    return { state: ok2 ? 'ok' : 'bad', kind: 'TCKN', clean: s, reason: ok2 ? '' : 'Kontrol haneleri tutmuyor. Bir hane yanlış yazılmış olabilir.' };
+  }
+  return { state: 'bad', reason: 'En fazla 11 hane olmalı. Şu an ' + s.length + ' hane.' };
+}
+
+// ====== ARAYÜZ ======
+var mode = 'iban';
+var EX = { iban: 'TR33 0006 1005 1978 6457 8413 26', vkn: '10000000146' };
+var NOTES = {
+  iban: 'Yalnızca biçim ve kontrol hanesi doğrulanır. Hesabın var olduğunu ya da kime ait olduğunu göstermez. Örnek IBAN yaygın bir test numarasıdır.',
+  vkn: '10 hane vergi kimlik no (VKN), 11 hane T.C. kimlik no. Yalnızca biçim doğrulanır, kişinin ya da mükellefin gerçekten var olup olmadığı kontrol edilmez.'
+};
+
+function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function row(l, v, copy) {
+  return '<div class="result-row"><span class="result-label">' + esc(l) + '</span><span class="result-value sm">' + esc(v) +
+    (copy ? '<button class="copy-row-btn" onclick="copyText(this,' + "'" + esc(copy) + "'" + ')">KOPYALA</button>' : '') + '</span></div>';
+}
+function status(cls, text, sub) {
+  return '<div class="status ' + cls + '" role="status" aria-live="polite"><span class="dot"></span><div><div class="status-text">' + esc(text) + '</div>' +
+    (sub ? '<div class="status-sub">' + esc(sub) + '</div>' : '') + '</div></div>';
+}
+
+function render(r) {
+  var out = document.getElementById('out');
+  if (r.state === 'empty') { out.innerHTML = ''; return; }
+  var h = '';
+  if (r.state === 'partial') h = status('', 'Yazmaya devam et', r.reason);
+  else if (r.state === 'bad') h = status('bad', 'Geçersiz', r.reason);
+  else h = status('ok', 'Biçim geçerli', r.kind ? (r.kind === 'VKN' ? 'Vergi kimlik numarası (10 hane)' : 'T.C. kimlik numarası (11 hane)') : 'IBAN kontrol hanesi tutuyor');
+  if (mode === 'iban' && r.state === 'ok') {
+    h += '<div class="results">' + row('BİÇİMLİ', r.formatted, r.formatted) + row('ÜLKE', r.country) + row('KONTROL HANESİ', r.check);
+    if (r.bank) h += row('BANKA KODU', r.bank) + row('HESAP NO', r.account);
+    if (!r.lengthKnown) h += row('NOT', 'Bu ülkenin uzunluğu listemde yok, yalnızca kontrol hanesine bakıldı.');
+    h += '</div>';
+  }
+  out.innerHTML = h;
+}
+
+function run() {
+  var v = document.getElementById('val-input').value;
+  render(mode === 'iban' ? checkIban(v) : checkVergi(v));
+}
+function setMode(m) {
+  mode = m;
+  document.getElementById('tab-iban').classList.toggle('active', m === 'iban');
+  document.getElementById('tab-vkn').classList.toggle('active', m === 'vkn');
+  var inp = document.getElementById('val-input');
+  inp.value = '';
+  inp.placeholder = m === 'iban' ? 'TR00 0000 0000 0000 0000 0000 00' : '10 veya 11 haneli numara';
+  inp.setAttribute('inputmode', m === 'iban' ? 'text' : 'numeric');
+  document.getElementById('lbl-input').textContent = m === 'iban' ? 'IBAN' : 'Vergi No / T.C. Kimlik No';
+  document.getElementById('note').textContent = NOTES[m];
+  run();
+}
+function fillExample() { document.getElementById('val-input').value = EX[mode]; run(); }
+function clearInput() { var i = document.getElementById('val-input'); i.value = ''; run(); i.focus(); }
+function copyText(btn, t) {
+  navigator.clipboard.writeText(t).then(function () {
+    var o = btn.textContent; btn.textContent = '✓'; btn.classList.add('copied');
+    setTimeout(function () { btn.textContent = o; btn.classList.remove('copied'); }, 1500);
+  });
+}
+function copyShare(btn) {
+  navigator.clipboard.writeText('https://tektik.la/iban-dogrula').then(function () {
+    var o = btn.textContent; btn.textContent = '✓ Kopyalandı!';
+    setTimeout(function () { btn.textContent = o; }, 2000);
+  });
+}
+document.getElementById('note').textContent = NOTES.iban;
+
+var theme = 'dark';
+try { theme = localStorage.getItem('tektik-theme') || 'dark'; } catch (e) {}
+document.documentElement.setAttribute('data-theme', theme);
+function toggleTheme() {
+  theme = theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', theme);
+  try { localStorage.setItem('tektik-theme', theme); } catch (e) {}
+}
+</script>
+</body>
+</html>
