@@ -46,7 +46,7 @@ export async function onRequest(context) {
     return contentPage(code, row.data);
   }
 
-  const gate = await passwordGate(request, row.pw_hash);
+  const gate = await passwordGate(context, row.pw_hash, 'g:' + code);
   if (!gate.pass) return gate.response;
 
   // Şifre doğru (POST): çerezi bırak ve GET'e yönlendir, yenileme sorun çıkarmasın

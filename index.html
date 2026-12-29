@@ -2199,7 +2199,7 @@ async function shortenLink() {
       });
       data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        if (data && data.code === 'agency_invalid') { try { localStorage.removeItem('tektik-agency'); } catch (e) {} renderAgencyState(); throw new Error('Ajans kodu geçersiz, kayıtlı kod silindi. Doğru kodu girip tekrar dene.'); }
+        if (data && data.code === 'agency_invalid') { try { localStorage.removeItem('tektik-agency'); } catch (e) {} renderAgencyState(); throw new Error('Süresiz kodu geçersiz, kayıtlı kod silindi. Doğru kodu girip tekrar dene.'); }
         throw new Error(data.error || 'Link oluşturulamadı.');
       }
       if (!linkPw) rememberShort(fullUrl, data);
@@ -2238,11 +2238,13 @@ async function shortenLink() {
   document.getElementById('btn-text').textContent = lang === 'en' ? 'Shorten' : 'Kısalt';
 }
 
-/* Ajans kodu: bu tarayıcıda saklanır, doğruysa kısaltılan linkler süresiz olur */
+/* Süresiz kodu (sunucuda AGENCY_CODE): bu tarayıcıda saklanır, doğruysa kısaltılan linkler süresiz olur.
+   Satır ziyaretçilere gösterilmez: sadece tektik.la/?suresiz adresinde ya da kod kayıtlıysa çıkar. */
+function showAgencyRow() { return /[?&]suresiz(?:[=&]|$)/.test(location.search) || !!getAgencyCode(); }
 function getAgencyCode() { try { return (localStorage.getItem('tektik-agency') || '').trim(); } catch (e) { return ''; } }
 function renderAgencyState() {
   var st = document.getElementById('agency-state'); if (!st) return;
-  st.textContent = getAgencyCode() ? '✓ Ajans modu açık: linkler süresiz' : '';
+  st.textContent = getAgencyCode() ? '✓ Linkler süresiz' : '';
   var rm = document.getElementById('agency-clear'); if (rm) rm.style.display = getAgencyCode() ? 'inline-block' : 'none';
 }
 function toggleAgency(ev) {
@@ -2917,7 +2919,7 @@ document.querySelectorAll('#main-tools-grid .tool-card').forEach(function(card) 
           '<div class="status" id="status-msg"></div>' +
           '<div class="days-sel" role="group" aria-label="Link süresi"><span>Süre:</span><button type="button" data-d="3" class="on" onclick="setLinkDays(3)">3 gün</button><button type="button" data-d="21" onclick="setLinkDays(21)">21 gün</button><a class="days-mail" href="mailto:info@tektik.la?subject=S%C3%BCresiz%20link" title="Süresiz link için iletişime geç">Süresiz (iletişim)</a></div>' +
           '<div class="pw-row"><a href="#" class="pw-toggle" onclick="togglePw(event)">🔒 Şifre ekle (isteğe bağlı)</a><input type="password" class="pw-in" maxlength="64" placeholder="4-64 karakter" autocomplete="new-password" oninput="setLinkPw(this.value)" style="display:none" aria-label="Link şifresi"></div>' +
-          '<div class="agency-row"><a href="#" id="agency-toggle" onclick="toggleAgency(event)">Ajans kodu</a> <span id="agency-box" style="display:none"><input type="password" id="agency-input" placeholder="Ajans kodu" autocomplete="off" /><button type="button" onclick="saveAgency()">Kaydet</button></span> <span id="agency-state">' + (getAgencyCode() ? '✓ Ajans modu açık: linkler süresiz' : '') + '</span> <button type="button" id="agency-clear" onclick="clearAgency()" style="display:' + (getAgencyCode() ? 'inline-block' : 'none') + '">Kodu kaldır</button></div>' +
+          (showAgencyRow() ? '<div class="agency-row"><a href="#" id="agency-toggle" onclick="toggleAgency(event)">Süresiz kodu</a> <span id="agency-box" style="display:none"><input type="password" id="agency-input" placeholder="Süresiz kodu" aria-label="Süresiz kodu" autocomplete="off" /><button type="button" onclick="saveAgency()">Kaydet</button></span> <span id="agency-state">' + (getAgencyCode() ? '✓ Linkler süresiz' : '') + '</span> <button type="button" id="agency-clear" onclick="clearAgency()" style="display:' + (getAgencyCode() ? 'inline-block' : 'none') + '">Kodu kaldır</button></div>' : '') +
           '<div class="result-box" id="result-box"><div style="flex:1"><div class="result-url" id="result-url"></div><div class="result-meta" id="result-meta"></div><div class="result-stats" id="result-stats" style="display:none"></div></div><button class="btn-primary" id="copy-btn" onclick="copyResult()">Kopyala</button></div>' +
           '<div class="qr-box" id="qr-box">' +
             '<div id="qrcode-result"></div>' +
@@ -3174,6 +3176,7 @@ document.querySelectorAll('#main-tools-grid .tool-card').forEach(function(card) 
     // Link drawer açılınca renderHistory çağır
     if (key === 'link') {
       try { syncLinkDays(); } catch(e) {}
+      try { renderAgencyState(); } catch(e) {}
       try { renderHistory(); } catch(e) {}
     }
   }
@@ -3208,6 +3211,9 @@ document.querySelectorAll('#main-tools-grid .tool-card').forEach(function(card) 
   window.toggleToolsExpand = toggleToolsExpand;
   window.handleInlineShorten = handleInlineShorten;
   window.copyHistoryLink = copyHistoryLink;
+
+  // tektik.la/?suresiz: süresiz kodu satırıyla link panelini doğrudan aç
+  if (/[?&]suresiz(?:[=&]|$)/.test(location.search)) openDrawer('link');
 
   function toggleHistory() {
     var section = document.getElementById('history-section');

@@ -3,6 +3,9 @@
 //
 // links.pw_hash biçimi: "<tuz hex>:<özet hex>". Şifrenin kendisi hiçbir yerde saklanmaz.
 
+import { supabaseHeaders } from './guard.js';
+
+const DEFAULT_SUPABASE_URL = 'https://yxeuthrfqdquqgzwuxvm.supabase.co';
 const ITERATIONS = 100000; // Cloudflare Workers PBKDF2 üst sınırı
 export const PW_MIN = 4;
 export const PW_MAX = 64;
@@ -48,7 +51,42 @@ const PAGE_HEADERS = {
   'X-Frame-Options': 'DENY',
 };
 
-export function passwordPage(wrong) {
+// Deneme sınırı: aynı kişi aynı linkte 10 yanlış denemeden sonra 15 dakika bekler (süre ve sayı pw_attempt içinde).
+// IP saklanmaz: anahtar, servis anahtarıyla alınmış HMAC özetidir. IPv6'da /64 ağı tek kişi sayılır.
+export const MAX_FAILS = 10;
+
+export function clientNet(ip) {
+  ip = String(ip || '').trim().toLowerCase();
+  if (!ip.includes(':') || ip.includes('.')) return ip;
+  const [head, tail] = ip.split('::');
+  let parts = head ? head.split(':') : [];
+  if (tail !== undefined) {
+    const t = tail ? tail.split(':') : [];
+    parts = [...parts, ...Array(Math.max(0, 8 - parts.length - t.length)).fill('0'), ...t];
+  }
+  return parts.slice(0, 4).map((p) => p.replace(/^0+(?=.)/, '')).join(':') + '::/64';
+}
+async function attemptKey(secret, scope, request) {
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const net = clientNet(request.headers.get('CF-Connecting-IP'));
+  return toHex(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(`deneme:${scope}:${net}`)));
+}
+// Sayaç çalışmazsa null döner; o durumda link sahiplerini kilitlememek için şifre kontrolü sınırsız devam eder.
+async function rpc(env, name, body) {
+  try {
+    const res = await fetch(`${env.SUPABASE_URL || DEFAULT_SUPABASE_URL}/rest/v1/rpc/${name}`, {
+      method: 'POST',
+      headers: supabaseHeaders(env.SUPABASE_SERVICE_KEY, { 'Content-Type': 'application/json' }),
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) return null;
+    return res.status === 204 ? null : await res.json();
+  } catch (e) { return null; }
+}
+
+// waitSec verilirse "çok fazla deneme" ekranı gösterilir (429).
+export function passwordPage(wrong, waitSec = 0) {
+  const minutes = Math.max(1, Math.ceil(waitSec / 60));
   const html = `<!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -74,11 +112,12 @@ button{width:100%;margin-top:10px;padding:12px;border:0;border-radius:10px;backg
 <div class="lock" aria-hidden="true">🔒</div>
 <h1>Bu link şifreli</h1>
 <p>Devam etmek için linki paylaşan kişinin verdiği şifreyi gir.</p>
-${wrong ? '<div class="err" role="alert">Şifre yanlış, tekrar dene.</div>' : ''}
+${waitSec > 0 ? `<div class="err" role="alert">Çok fazla deneme. ${minutes} dakika sonra tekrar dene.</div>` : wrong ? '<div class="err" role="alert">Şifre yanlış, tekrar dene.</div>' : ''}
 <input type="password" name="p" maxlength="${PW_MAX}" placeholder="Şifre" autofocus required autocomplete="off">
 <button type="submit">Devam et</button>
 <p class="foot"><a href="https://tektik.la/" rel="noopener">tektik.la</a></p>
 </form></body></html>`;
+  if (waitSec > 0) return new Response(html, { status: 429, headers: { ...PAGE_HEADERS, 'Retry-After': String(waitSec) } });
   return new Response(html, { status: 200, headers: PAGE_HEADERS });
 }
 
@@ -86,7 +125,9 @@ ${wrong ? '<div class="err" role="alert">Şifre yanlış, tekrar dene.</div>' : 
 //   Şifre yoksa: { pass: true }
 //   Şifre doğruysa (POST): { pass: true, posted: true }
 //   Aksi halde: { pass: false, response } (şifre sayfası)
-export async function passwordGate(request, pwHash) {
+// scope: denemelerin sayıldığı link (ör. 'l:<slug>', 'g:<kod>').
+export async function passwordGate(context, pwHash, scope) {
+  const { request, env } = context;
   if (!pwHash) return { pass: true };
   if (request.method === 'POST') {
     let pw = '';
@@ -97,8 +138,22 @@ export async function passwordGate(request, pwHash) {
         pw = String(form.get('p') || '');
       }
     } catch (e) { pw = ''; }
-    if (pw && [...pw].length <= PW_MAX && (await verifyPassword(pw, pwHash))) return { pass: true, posted: true };
-    return { pass: false, response: passwordPage(true) };
+    if (!pw || [...pw].length > PW_MAX) return { pass: false, response: passwordPage(true) };
+
+    // Deneme önce sayılır, sonra şifre kontrol edilir: aynı anda gönderilen istekler sınırı aşamaz.
+    let key = null;
+    let att = null;
+    if (env.SUPABASE_SERVICE_KEY) {
+      key = await attemptKey(env.SUPABASE_SERVICE_KEY, scope, request);
+      att = await rpc(env, 'pw_attempt', { p_key: key });
+      if (att && att.allowed === false) return { pass: false, response: passwordPage(true, Math.max(1, att.wait || 1)) };
+    }
+    if (await verifyPassword(pw, pwHash)) {
+      if (att) context.waitUntil(rpc(env, 'pw_clear', { p_key: key }));
+      return { pass: true, posted: true };
+    }
+    const locked = att && att.fails >= MAX_FAILS;
+    return { pass: false, response: passwordPage(true, locked ? Math.max(1, att.wait || 1) : 0) };
   }
   return { pass: false, response: passwordPage(false) };
 }

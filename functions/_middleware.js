@@ -83,7 +83,7 @@ export async function onRequest(context) {
       }
 
       // Şifreli link: doğru şifre girilene kadar hedef gösterilmez ve tıklama sayılmaz
-      const gate = await passwordGate(request, pw_hash);
+      const gate = await passwordGate(context, pw_hash, 'l:' + slug);
       if (!gate.pass) return gate.response;
 
       // Tıklama kaydı (ülke/cihaz/kaynak, bot ayrı) + atomik sayaç
