@@ -38,6 +38,11 @@ export async function onRequest(context) {
       return Response.redirect('https://tektik.la', 302);
     }
 
+    // Gizli sayfa: t1.ist/g/<kod> → functions/g/[code].js
+    if (segments.length === 2 && segments[0] === 'g' && /^[a-z0-9]{6,12}$/.test(segments[1])) {
+      return next();
+    }
+
     const slug = segments[0];
 
     if (!/^[a-zA-Z0-9_-]+$/.test(slug)) {

@@ -5,7 +5,7 @@
 //   PUT    /api/gizli  { code, secret, data, password? }            -> { ok: true }
 //   DELETE /api/gizli  { code, secret }                             -> { ok: true }
 //
-// Görüntüleme: /g/<kod> (functions/g/[code].js). Tablo (public.secret_pages) RLS ile tamamen kapalıdır,
+// Görüntüleme: https://t1.ist/g/<kod> (functions/g/[code].js). Tablo (public.secret_pages) RLS ile tamamen kapalıdır,
 // yalnızca service key ile erişilir. Şifre PBKDF2, düzenleme kodu SHA-256 özeti olarak saklanır.
 // Gerekli ortam değişkeni: SUPABASE_SERVICE_KEY (api/kisalt.js ile aynı).
 
@@ -102,7 +102,7 @@ async function handlePost(request, env) {
     } catch {
       return json({ error: 'Şu an kaydedilemedi, biraz sonra tekrar dene.' }, 502);
     }
-    if (res.ok) return json({ code, secret, url: `https://tektik.la/g/${code}`, expires_at: expiresAt }, 201);
+    if (res.ok) return json({ code, secret, url: `https://t1.ist/g/${code}`, expires_at: expiresAt }, 201);
     if (res.status === 409) continue;
     return json({ error: 'Şu an kaydedilemedi, biraz sonra tekrar dene.' }, 502);
   }

@@ -181,8 +181,8 @@ async function api(method,body,qs){
 function showResult(code,secret,expires,updated){
   $('res').style.display='block';
   $('res-label').textContent=updated?'Güncellendi':'Hazır: şifreyi bilenler bu linkle girer';
-  $('res-url').textContent='https://tektik.la/g/'+code;
-  $('res-open').href='/g/'+code;
+  $('res-url').textContent='https://t1.ist/g/'+code;
+  $('res-open').href='https://t1.ist/g/'+code;
   $('res-edit').textContent='https://tektik.la/gizli-sayfa#'+code+'.'+secret;
   $('res-exp').textContent=expires?'Son açık kalma tarihi: '+fmtDate(expires)+' (sonra sayfa kapanır).':'';
   window.scrollTo({top:0,behavior:'smooth'});

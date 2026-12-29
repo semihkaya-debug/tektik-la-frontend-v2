@@ -13,6 +13,16 @@ export async function onRequest(context) {
   if (!/^[a-z0-9]{6,12}$/.test(code || '')) return next();
   if (!['GET', 'HEAD', 'POST'].includes(request.method)) return new Response('Method Not Allowed', { status: 405 });
 
+  // Kullanıcı içeriği ana alan adında gösterilmez: eski tektik.la/g/<kod> linkleri t1.ist'e gider.
+  // 302/303 bilerek: t1.ist bırakılırsa tarayıcılarda kalıcı yönlendirme kalmasın.
+  const host = new URL(request.url).hostname;
+  if (host === 'tektik.la' || host === 'www.tektik.la') {
+    return new Response(null, {
+      status: request.method === 'POST' ? 303 : 302,
+      headers: { Location: `https://t1.ist/g/${code}`, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' },
+    });
+  }
+
   const key = env.SUPABASE_SERVICE_KEY;
   if (!key) return new Response('Sunucu yapılandırması eksik.', { status: 500 });
   const base = env.SUPABASE_URL || DEFAULT_SUPABASE_URL;
