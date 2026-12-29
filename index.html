@@ -216,8 +216,9 @@
   .pw-row { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--text2); margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
   .pw-row a.pw-toggle { color: var(--text2); text-decoration: none; border-bottom: 1px dashed var(--border); }
   .pw-row a.pw-toggle:hover { color: var(--accent); border-color: var(--accent); }
-  .pw-row input.pw-in { background: var(--bg3); border: 1px solid var(--border); color: var(--text); border-radius: 6px; padding: 5px 10px; font-family: inherit; font-size: 16px; width: 190px; max-width: 100%; }
+  .pw-row input.pw-in { background: var(--bg3); border: 1px solid var(--border); color: var(--text); border-radius: 6px; padding: 3px 10px; font-family: inherit; font-size: 12px; width: 190px; max-width: 100%; }
   .pw-row input.pw-in:focus { outline: none; border-color: var(--accent); }
+  @media (hover: none) and (pointer: coarse) { .pw-row input.pw-in { font-size: 16px; padding: 5px 10px; } }
   .agency-row { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--text2); margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .agency-row a { color: var(--text2); text-decoration: underline; }
   .agency-row input { background: transparent; border: 1px solid var(--border); color: var(--text); border-radius: 6px; padding: 4px 8px; font-family: inherit; font-size: 11px; width: 130px; }
