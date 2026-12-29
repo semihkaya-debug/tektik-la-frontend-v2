@@ -19,7 +19,7 @@ const RESERVED = new Set([
   'signup', 'static', 'tarih', 'turkce', 'www', 'yuzde', 'binary', 'html-encode', 'uuid', 'whitespace', 'barkod', 'gizlilik', 'kvkk', 'iade', 'sozlesme',
   'destek', 'yardim', 'hakkimizda', 'about', 'contact', 'help', 'support',
   'terms', 'privacy', 'forgot-password', 'reset-password',
-  'istatistik', 'svg-converter', 'kdv', 'instagram-font', 'ip', 'qr-menu', 'pazaryeri-kar', 'teklif', 'dk2026', 'hizmetler', 'imza'
+  'istatistik', 'svg-converter', 'kdv', 'instagram-font', 'ip', 'qr-menu', 'pazaryeri-kar', 'teklif', 'dk2026', 'hizmetler', 'imza', 'gizli-sayfa', 'g'
 ]);
 
 export async function onRequest(context) {

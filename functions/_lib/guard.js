@@ -37,6 +37,11 @@ function matchesDomain(hostname, list) {
   return list.some((d) => hostname === d || hostname.endsWith('.' + d));
 }
 
+// Serbest metinde (başlık, mesaj, buton yazısı) kumar kelimesi geçiyor mu? Gizli sayfa gibi kullanıcı metni için.
+export function textLooksGambling(text) {
+  return GAMBLING_PATTERN.test(String(text == null ? '' : text));
+}
+
 // Dönüş: null (sorun yok) ya da engelleme nedeni (string).
 export function blockedReason(hostname) {
   const h = hostname.toLowerCase();

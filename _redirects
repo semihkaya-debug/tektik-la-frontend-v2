@@ -145,6 +145,9 @@
 # ---- DK 2026 (Dünya Kupası maç takvimi) ----
 /dk2026   /dk2026/index.html   200
 
+# ---- Gizli sayfa (şifreyi bilen görür) ----
+/gizli-sayfa   /gizli-sayfa/index.html   200
+
 # ---- Kaldırılan bio link / hesap sistemi: eski adresler ana sayfaya birleşir ----
 /login            /   301
 /signup           /   301

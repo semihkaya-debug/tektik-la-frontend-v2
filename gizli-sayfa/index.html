@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gizli Sayfa Oluştur — Şifreyi Bilen Görsün | tektik.la</title>
+<meta name="description" content="Şifreyi bilenlerin görebildiği gizli bir sayfa oluştur: özel duyuru, indirim kodu, bağlantılar. Kayıt yok, ücretsiz.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root[data-theme="dark"]{--bg:#0a0a0a;--bg3:#1a1a1a;--border:#2a2a2a;--text:#f0f0f0;--text2:#9a9a9a;--accent:#c8f530;--card:#141414;--input:#0f0f0f}
+:root[data-theme="light"]{--bg:#f5f5f0;--bg3:#e5e4de;--border:#d0cfc8;--text:#111;--text2:#666;--accent:#5a9e00;--card:#fff;--input:#fafaf8}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Bricolage Grotesque',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 24px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg);z-index:10}
+.logo{font-family:'Space Mono',monospace;font-size:18px;font-weight:700;text-decoration:none;color:var(--text)}
+.logo span{color:var(--accent)}
+.ctrl-btn{background:var(--bg3);border:1px solid var(--border);color:var(--text2);padding:6px 14px;border-radius:6px;cursor:pointer;font-family:'Space Mono',monospace;font-size:12px}
+.ctrl-btn:hover{border-color:var(--accent);color:var(--accent)}
+.hero{max-width:1100px;margin:0 auto;padding:44px 32px 20px}
+.tag{font-family:'Space Mono',monospace;font-size:11px;color:var(--accent);letter-spacing:3px;text-transform:uppercase;margin-bottom:12px}
+h1{font-size:clamp(34px,6vw,60px);font-weight:800;line-height:1;letter-spacing:-2px;margin-bottom:12px}
+h1 em{font-style:normal;color:var(--accent)}
+.sub{color:var(--text2);font-size:15px;max-width:640px;line-height:1.6}
+.main{max-width:1100px;margin:0 auto;padding:0 32px 80px;display:grid;grid-template-columns:1fr 420px;gap:24px;align-items:start}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:16px}
+.label{font-family:'Space Mono',monospace;font-size:11px;color:var(--text2);letter-spacing:2px;text-transform:uppercase;margin-bottom:14px}
+.f{margin-bottom:12px}
+.f label{display:block;font-family:'Space Mono',monospace;font-size:10px;color:var(--text2);letter-spacing:1px;text-transform:uppercase;margin-bottom:5px}
+.f input,.f textarea{width:100%;background:var(--input);border:1px solid var(--border);color:var(--text);padding:10px 12px;border-radius:8px;font-family:inherit;font-size:16px}
+.f textarea{min-height:110px;resize:vertical;line-height:1.5}
+.f input:focus,.f textarea:focus{outline:none;border-color:var(--accent)}
+.cnt{font-family:'Space Mono',monospace;font-size:10px;color:var(--text2);text-align:right;margin-top:3px}
+.brow{display:grid;grid-template-columns:1fr 1.4fr auto;gap:8px;margin-bottom:8px}
+.brow input{width:100%;background:var(--input);border:1px solid var(--border);color:var(--text);padding:9px 10px;border-radius:8px;font-family:inherit;font-size:16px}
+.brow input:focus{outline:none;border-color:var(--accent)}
+.x{background:none;border:1px solid var(--border);color:var(--text2);border-radius:8px;width:38px;cursor:pointer}
+.x:hover{border-color:#e55;color:#e55}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{background:var(--bg3);border:1px solid var(--border);color:var(--text2);padding:8px 14px;border-radius:8px;cursor:pointer;font-family:'Space Mono',monospace;font-size:12px}
+.pill:hover{border-color:var(--accent);color:var(--accent)}
+.pill.active{border-color:var(--accent);color:var(--accent);background:rgba(200,245,48,.07)}
+.colors{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dot{width:28px;height:28px;border-radius:50%;border:2px solid var(--border);cursor:pointer}
+.dot.active{border-color:var(--text)}
+input[type=color]{width:34px;height:28px;border:none;background:none;cursor:pointer;padding:0}
+.btn{background:var(--accent);color:#0a0a0a;border:none;padding:13px 20px;border-radius:10px;font-family:'Space Mono',monospace;font-size:12px;font-weight:700;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:transparent;color:var(--text2);border:1px solid var(--border)}
+.btn.ghost:hover{border-color:var(--accent);color:var(--accent)}
+.btn.danger:hover{border-color:#e55;color:#e55}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.hint{font-size:12px;color:var(--text2);margin-top:8px;line-height:1.6}
+.msg{font-family:'Space Mono',monospace;font-size:12px;min-height:18px;margin-top:10px;line-height:1.6}
+.msg.bad{color:#e55}.msg.ok{color:var(--accent)}
+.preview-col{position:sticky;top:76px}
+.pv{background:var(--card);border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:16px;padding:24px}
+.pv h2{font-size:22px;line-height:1.2;margin-bottom:12px;overflow-wrap:anywhere}
+.pv p{font-size:15px;line-height:1.6;margin-bottom:12px;overflow-wrap:anywhere}
+.pv .pb{display:block;text-align:center;padding:12px;border-radius:10px;font-weight:700;margin-top:10px;overflow-wrap:anywhere}
+.res{border-color:var(--accent)}
+.link-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.link-row code{flex:1;min-width:180px;background:var(--input);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-family:'Space Mono',monospace;font-size:12px;overflow-wrap:anywhere}
+.warn{font-size:12px;color:#e8a33d;line-height:1.6;margin-bottom:12px}
+@media(max-width:900px){.main{grid-template-columns:1fr;padding:0 18px 60px}.hero{padding:28px 18px 14px}.preview-col{position:static;order:-1}.brow{grid-template-columns:1fr 1fr auto}}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="/">tektik<span>.la</span></a>
+  <button class="ctrl-btn" onclick="toggleTheme()" aria-label="Tema">◐</button>
+</header>
+<div class="hero">
+  <div class="tag">// gizli sayfa</div>
+  <h1>şifreyi bilen <em>görsün</em></h1>
+  <p class="sub">Başlık, mesaj ve butonlardan oluşan tek bir sayfa yaz, şifre koy, linki paylaş. Şifreyi bilmeyen içeriği göremez. Kayıt yok.</p>
+</div>
+<div class="main">
+  <div>
+    <div class="card" id="res" style="display:none">
+      <div class="label" id="res-label">Hazır</div>
+      <div class="link-row"><code id="res-url"></code><button class="btn ghost" onclick="copyIt('res-url')">Kopyala</button><a class="btn ghost" id="res-open" target="_blank" rel="noopener" style="text-decoration:none">Aç</a></div>
+      <div class="hint" id="res-exp"></div>
+      <div class="label" style="margin-top:16px">Düzenleme linkin</div>
+      <div class="warn">Bu link sayfayı değiştirmek ve silmek için tek yol. Bir daha gösterilmez, kaydet ve kimseyle paylaşma.</div>
+      <div class="link-row"><code id="res-edit"></code><button class="btn ghost" onclick="copyIt('res-edit')">Kopyala</button></div>
+    </div>
+
+    <div class="card">
+      <div class="label" id="form-label">Sayfa içeriği</div>
+      <div class="f"><label for="t">Başlık</label><input id="t" maxlength="80" autocomplete="off" placeholder="Örn. Şifreyi bulanlara özel"><div class="cnt"><span id="t-n">0</span>/80</div></div>
+      <div class="f"><label for="m">Mesaj</label><textarea id="m" maxlength="1500" placeholder="Örn. Hoş geldin! Özel indirim kodun: TEKTIK10"></textarea><div class="cnt"><span id="m-n">0</span>/1500</div></div>
+      <div class="label" style="margin-top:6px">Butonlar (en fazla 5)</div>
+      <div id="btnrows"></div>
+      <button type="button" class="btn ghost" id="add-b" onclick="addRow('','')">+ Buton ekle</button>
+      <div class="hint">Buton adresleri oluşturma sırasında kontrol edilir. Bahis ve link kısaltıcı adreslerine izin verilmez.</div>
+    </div>
+
+    <div class="card">
+      <div class="label">Renk</div>
+      <div class="colors" id="colors"></div>
+    </div>
+
+    <div class="card">
+      <div class="label">Şifre ve süre</div>
+      <div class="f"><label for="pw" id="pw-l">Şifre (4-64 karakter)</label><input id="pw" type="password" maxlength="64" autocomplete="new-password"></div>
+      <div id="days-wrap">
+        <div class="label" style="margin-top:6px">Sayfa ne kadar açık kalsın?</div>
+        <div class="pills" id="days"><button type="button" class="pill" data-d="3">3 gün</button><button type="button" class="pill active" data-d="21">21 gün</button></div>
+        <div class="hint">Süre dolunca sayfa kapanır. Daha uzun süre için <a href="mailto:info@tektik.la?subject=Gizli%20sayfa%20s%C3%BCresi" style="color:var(--accent)">bize yaz</a>.</div>
+      </div>
+      <div class="btns">
+        <button class="btn" id="go" onclick="submitPage()">Gizli sayfayı oluştur</button>
+        <button class="btn ghost danger" id="del" onclick="deletePage()" style="display:none">Sayfayı sil</button>
+      </div>
+      <div class="msg" id="msg" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div class="preview-col">
+    <div class="label">Önizleme (şifre girildikten sonra böyle görünür)</div>
+    <div class="pv" id="pv"><h2 id="pv-t"></h2><div id="pv-m"></div><div id="pv-b"></div></div>
+  </div>
+</div>
+
+<script>
+(function(){var t='dark';try{t=localStorage.getItem('tektik-theme')||'dark';}catch(e){}document.documentElement.setAttribute('data-theme',t);})();
+function toggleTheme(){var t=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('tektik-theme',t);}catch(e){}}
+var $=function(i){return document.getElementById(i);};
+var COLORS=['#c8f530','#2563eb','#0f766e','#c2410c','#7c3aed','#be123c'];
+var state={a:'#c8f530',days:21};
+var edit=null; // {code, secret} düzenleme modunda
+var MAXB=5, busy=false;
+
+function say(t,cls){var m=$('msg');m.textContent=t;m.className='msg'+(cls?' '+cls:'');}
+function onAccent(hex){var n=parseInt(hex.slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;return (0.299*r+0.587*g+0.114*b)/255>0.6?'#0a0a0a':'#ffffff';}
+
+function rows(){return Array.prototype.slice.call(document.querySelectorAll('#btnrows .brow'));}
+function addRow(l,u){
+  if(rows().length>=MAXB)return;
+  var d=document.createElement('div');d.className='brow';
+  var a=document.createElement('input');a.placeholder='Buton yazısı';a.maxLength=40;a.value=l||'';a.setAttribute('aria-label','Buton yazısı');
+  var b=document.createElement('input');b.placeholder='https://...';b.type='url';b.value=u||'';b.setAttribute('aria-label','Buton adresi');b.autocomplete='off';
+  var x=document.createElement('button');x.type='button';x.className='x';x.textContent='✕';x.setAttribute('aria-label','Butonu sil');
+  x.onclick=function(){d.remove();syncAdd();render();};
+  a.oninput=b.oninput=render;
+  d.appendChild(a);d.appendChild(b);d.appendChild(x);$('btnrows').appendChild(d);syncAdd();render();
+}
+function syncAdd(){$('add-b').style.display=rows().length>=MAXB?'none':'inline-block';}
+function collect(){
+  var b=rows().map(function(r){var i=r.querySelectorAll('input');return {l:i[0].value.trim(),u:i[1].value.trim()};}).filter(function(x){return x.l||x.u;});
+  return {t:$('t').value.trim(),m:$('m').value.trim(),b:b,a:state.a};
+}
+function render(){
+  var d=collect();
+  $('t-n').textContent=$('t').value.length;$('m-n').textContent=$('m').value.length;
+  var pv=$('pv');pv.style.borderTopColor=state.a;
+  $('pv-t').textContent=d.t||'Başlığın burada görünür';
+  var m=$('pv-m');m.textContent='';
+  (d.m||'Mesajın burada görünür.').split(/\n{2,}/).forEach(function(par){var p=document.createElement('p');par.split('\n').forEach(function(line,i){if(i)p.appendChild(document.createElement('br'));p.appendChild(document.createTextNode(line));});m.appendChild(p);});
+  var pb=$('pv-b');pb.textContent='';
+  d.b.filter(function(x){return x.l;}).forEach(function(x){var a=document.createElement('span');a.className='pb';a.textContent=x.l;a.style.background=state.a;a.style.color=onAccent(state.a);pb.appendChild(a);});
+  Array.prototype.forEach.call(document.querySelectorAll('#colors .dot'),function(e){e.classList.toggle('active',e.dataset.c===state.a);});
+}
+function copyIt(id){
+  var t=$(id).textContent;
+  var done=function(){say('Kopyalandı.','ok');};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){say('Kopyalanamadı, elle seç.','bad');});}
+  else{var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}document.body.removeChild(a);say(ok?'Kopyalandı.':'Kopyalanamadı, elle seç.',ok?'ok':'bad');}
+}
+function fmtDate(s){try{return new Date(s).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'});}catch(e){return '';}}
+async function api(method,body,qs){
+  var r=await fetch('/api/gizli'+(qs||''),{method:method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,cache:'no-store'});
+  var d=await r.json().catch(function(){return {};});
+  if(!r.ok)throw new Error(d.error||'Bir sorun oldu, tekrar dene.');
+  return d;
+}
+function showResult(code,secret,expires,updated){
+  $('res').style.display='block';
+  $('res-label').textContent=updated?'Güncellendi':'Hazır: şifreyi bilenler bu linkle girer';
+  $('res-url').textContent='https://tektik.la/g/'+code;
+  $('res-open').href='/g/'+code;
+  $('res-edit').textContent='https://tektik.la/gizli-sayfa#'+code+'.'+secret;
+  $('res-exp').textContent=expires?'Son açık kalma tarihi: '+fmtDate(expires)+' (sonra sayfa kapanır).':'';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+async function submitPage(){
+  if(busy)return;
+  var d=collect(),pw=$('pw').value;
+  if(!d.t){say('Bir başlık yaz.','bad');return;}
+  if(!edit&&(pw.length<4||pw.length>64)){say('Şifre 4 ile 64 karakter arasında olmalı.','bad');return;}
+  if(edit&&pw&&(pw.length<4||pw.length>64)){say('Yeni şifre 4 ile 64 karakter arasında olmalı.','bad');return;}
+  busy=true;$('go').disabled=true;say('Kaydediliyor...');
+  try{
+    if(edit){
+      await api('PUT',{code:edit.code,secret:edit.secret,data:d,password:pw||undefined});
+      say('Güncellendi.','ok');$('pw').value='';
+      showResult(edit.code,edit.secret,edit.expires,true);
+    }else{
+      var r=await api('POST',{data:d,password:pw,days:state.days});
+      $('pw').value='';say('','');
+      showResult(r.code,r.secret,r.expires_at,false);
+      try{history.replaceState(null,'','#'+r.code+'.'+r.secret);}catch(e){}
+      enterEdit(r.code,r.secret,r.expires_at);
+    }
+  }catch(e){say(e.message,'bad');}
+  busy=false;$('go').disabled=false;
+}
+function enterEdit(code,secret,expires){
+  edit={code:code,secret:secret,expires:expires};
+  $('form-label').textContent='Sayfayı düzenle';
+  $('go').textContent='Güncelle';
+  $('pw-l').textContent='Yeni şifre (boş bırakırsan değişmez)';
+  $('days-wrap').style.display='none';
+  $('del').style.display='inline-block';
+}
+async function deletePage(){
+  if(!edit||busy)return;
+  if(!confirm('Bu gizli sayfa silinsin mi? Geri alınamaz.'))return;
+  busy=true;say('Siliniyor...');
+  try{await api('DELETE',{code:edit.code,secret:edit.secret});
+    try{history.replaceState(null,'','/gizli-sayfa');}catch(e){}
+    location.href='/gizli-sayfa';
+  }catch(e){say(e.message,'bad');busy=false;}
+}
+async function loadEdit(code,secret){
+  say('Sayfa yükleniyor...');
+  try{
+    var r=await api('GET',null,'?c='+encodeURIComponent(code)+'&k='+encodeURIComponent(secret));
+    var d=r.data||{};
+    $('t').value=d.t||'';$('m').value=d.m||'';
+    $('btnrows').textContent='';(d.b||[]).forEach(function(b){addRow(b.l,b.u);});
+    if(d.a&&/^#[0-9a-f]{6}$/i.test(d.a))state.a=d.a;
+    enterEdit(code,secret,r.expires_at);
+    $('res-exp').textContent='';
+    say('Düzenleme modundasın. Şifre ve düzenleme kodu burada gösterilmez.','ok');
+    render();
+  }catch(e){say(e.message,'bad');}
+}
+function init(){
+  var cs=$('colors');
+  COLORS.forEach(function(c){var b=document.createElement('button');b.type='button';b.className='dot';b.dataset.c=c;b.style.background=c;b.setAttribute('aria-label','Renk '+c);b.onclick=function(){state.a=c;render();};cs.appendChild(b);});
+  var pick=document.createElement('input');pick.type='color';pick.value=state.a;pick.setAttribute('aria-label','Özel renk');pick.oninput=function(){if(/^#[0-9a-f]{6}$/i.test(pick.value)){state.a=pick.value.toLowerCase();render();}};cs.appendChild(pick);
+  Array.prototype.forEach.call(document.querySelectorAll('#days .pill'),function(p){p.onclick=function(){state.days=parseInt(p.dataset.d,10);Array.prototype.forEach.call(document.querySelectorAll('#days .pill'),function(q){q.classList.toggle('active',q===p);});};});
+  $('t').addEventListener('input',render);$('m').addEventListener('input',render);
+  var h=/^#([a-z0-9]{6,12})\.([A-Za-z0-9_-]{20,64})$/.exec(location.hash);
+  if(h){loadEdit(h[1],h[2]);}else{addRow('','');}
+  render();
+}
+init();
+</script>
+</body>
+</html>
