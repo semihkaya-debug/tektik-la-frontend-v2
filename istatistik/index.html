@@ -69,8 +69,14 @@
   .note { font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); line-height:1.7; margin-top:6px; }
   .err { border-color:#ff6060; }
   .err .msg { color:#ff6060; font-size:14px; line-height:1.7; }
-  .list-item { display:grid; grid-template-columns:1fr auto; gap:6px 14px; align-items:center; padding:14px 0; border-bottom:1px solid var(--border); text-decoration:none; color:var(--text); }
-  .list-item:last-child { border-bottom:none; }
+  .list-row { padding:14px 0; border-bottom:1px solid var(--border); }
+  .list-row:last-child { border-bottom:none; }
+  .list-item { display:grid; grid-template-columns:1fr auto; gap:6px 14px; align-items:center; text-decoration:none; color:var(--text); }
+  .exp-row { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; margin-top:10px; font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); }
+  .exp-row .soon { color:#ffb454; }
+  [data-theme="light"] .exp-row .soon { color:#a85a00; }
+  .btn.ext { padding:5px 11px; font-size:11px; text-decoration:none; display:inline-block; }
+  .btn.ext.hot { border-color:var(--accent); color:var(--accent); }
   .list-item:hover .short { text-decoration:underline; }
   .list-item .small { font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); }
   .list-item .tot { font-family:'Space Mono',monospace; font-size:22px; font-weight:700; color:var(--accent); text-align:right; }
@@ -118,6 +124,7 @@
         <div class="link-row"><div class="short" id="d-short"></div></div>
         <div class="orig" id="d-orig"></div>
         <div class="meta" id="d-meta"></div>
+        <div id="d-exp"></div>
         <div class="btn-row">
           <button class="btn primary" id="btn-refresh" onclick="load(true)">↻ Yenile</button>
           <button class="btn" id="btn-copy-short" onclick="copyText(shortUrl, this)">Kısa linki kopyala</button>
@@ -289,6 +296,7 @@ async function load(manual) {
     $('d-orig').textContent = d.host;
     const exp = d.expires_at ? 'Son geçerlilik: ' + fmtDate(d.expires_at) + ' (sonrasında link ve bu sayfa kapanır)' : 'Süresiz';
     $('d-meta').textContent = 'Oluşturulma: ' + fmtDate(d.created_at) + ' · ' + exp;
+    $('d-exp').textContent = ''; if (d.expires_at) $('d-exp').appendChild(expiryRow(d));
     $('n-total').textContent = fmtN(d.total); $('n-today').textContent = fmtN(d.today);
     $('n-7').textContent = fmtN(d.days7); $('n-30').textContent = fmtN(d.days30);
     renderBars(d.daily || []);
@@ -305,6 +313,33 @@ async function load(manual) {
   if (manual) btn.textContent = '↻ Yenile';
 }
 
+/* Kalan süre ve uzatma isteği. İstatistik kodu e-postaya yazılmaz. */
+function expiryInfo(iso) {
+  const end = new Date(iso);
+  if (isNaN(end)) return null;
+  const day = t => new Intl.DateTimeFormat('en-CA', { timeZone:'Europe/Istanbul', year:'numeric', month:'2-digit', day:'2-digit' }).format(t);
+  const n = Math.round((Date.parse(day(end)) - Date.parse(day(new Date()))) / 86400000);
+  return { text: n <= 0 ? 'Bugün kapanıyor' : n === 1 ? 'Yarın kapanıyor' : n + ' gün sonra kapanıyor', soon: end - Date.now() < 86400000 };
+}
+function extendHref(slug, iso) {
+  const when = new Date(iso).toLocaleString('tr-TR', { timeZone:'Europe/Istanbul', day:'numeric', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit' });
+  const body = 'Merhaba,\n\nBu linkin süresini uzatmak istiyorum:\nhttps://t1.ist/' + slug + '\nBitiş: ' + when + '\n\nLinki ne için kullanıyorum: \nNe kadar süre lazım: \n';
+  return 'mailto:info@tektik.la?subject=' + encodeURIComponent('Süre uzatma: t1.ist/' + slug) + '&body=' + encodeURIComponent(body.replace(/\n/g, '\r\n'));
+}
+function expiryRow(d) {
+  const row = el('div', 'exp-row');
+  if (!d.expires_at) { row.appendChild(el('span', '', '∞ Süresiz')); return row; }
+  const x = expiryInfo(d.expires_at);
+  if (!x) return row;
+  row.appendChild(el('span', x.soon ? 'soon' : '', '⏳ ' + x.text));
+  const b = el('a', 'btn ext' + (x.soon ? ' hot' : ''), 'Süreyi uzat');
+  b.href = extendHref(d.slug, d.expires_at);
+  b.setAttribute('aria-label', 't1.ist/' + d.slug + ' linkinin süresini uzat');
+  b.addEventListener('click', () => { if (typeof gtag === 'function') gtag('event', 'link_extend_request', { event_category:'engagement' }); });
+  row.appendChild(b);
+  return row;
+}
+
 async function renderList() {
   const saved = getSaved();
   const box = $('list-box'); box.textContent = '';
@@ -314,18 +349,21 @@ async function renderList() {
     $('list-note').textContent = 'Ana sayfada bir link kısalttığında istatistik linki burada otomatik listelenir. Başka bir cihazdaki raporu açmak için istatistik linkine tıkla ve "Listeme ekle"ye bas.';
     return;
   }
-  $('list-note').textContent = 'Liste sadece bu tarayıcıda saklanır. Temizlersen ya da başka cihaza geçersen istatistik linklerini kaybetme, onları ayrıca kaydet.';
-  const rows = await Promise.all(saved.slice(0, 30).map(async it => {
+  $('list-note').textContent = '"Süreyi uzat" bize hazır bir e-posta açar. Açılmazsa kısa linkini info@tektik.la adresine yaz. Liste sadece bu tarayıcıda saklanır. Temizlersen ya da başka cihaza geçersen istatistik linklerini kaybetme, onları ayrıca kaydet.';
+  const rows = await Promise.all(saved.slice(0, 50).map(async it => {
     try { return { it, d: await fetchStats(it.slug, it.secret) }; } catch (e) { return { it, d: null }; }
   }));
   rows.forEach(({ it, d }) => {
+    const row = el('div', 'list-row');
     const a = el('a', 'list-item'); a.href = '#' + it.slug + '.' + it.secret;
     const left = el('div');
     left.appendChild(el('div', 'short', 't1.ist/' + it.slug));
     left.appendChild(el('div', 'small', d ? d.host + ' · bugün ' + fmtN(d.today) + ' · 7 gün ' + fmtN(d.days7) : (it.host || maskOf(it.url || '') || '') + ' · veri alınamadı (süre dolmuş olabilir)'));
     a.appendChild(left);
     a.appendChild(el('div', 'tot', d ? fmtN(d.total) : '–'));
-    box.appendChild(a);
+    row.appendChild(a);
+    if (d) row.appendChild(expiryRow(d));
+    box.appendChild(row);
   });
 }
 

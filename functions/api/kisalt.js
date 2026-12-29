@@ -1,4 +1,4 @@
-// POST /api/kisalt  { "url": "https://...", "days": 3 | 21 (opsiyonel, varsayılan 3), "password": "4-64 karakter (opsiyonel)" }  ->  { "slug": "abc123", "short_url": "https://t1.ist/abc123", "stats_url": "https://tektik.la/istatistik#abc123.<gizli kod>", "permanent": false, "expires_at": "<ISO tarih ya da null>", "protected": false }
+// POST /api/kisalt  { "url": "https://...", "password": "4-64 karakter (opsiyonel)" }  ->  { "slug": "abc123", "short_url": "https://t1.ist/abc123", "stats_url": "https://tektik.la/istatistik#abc123.<gizli kod>", "permanent": false, "expires_at": "<ISO tarih ya da null>", "protected": false }
 // PUT  /api/kisalt  { "slug": "abc123", "secret": "<istatistik kodu>", "url": "https://yeni-hedef" }  ->  { "ok": true }   (hedef adresi sonradan değiştirir)
 //
 // Link kısaltma artık tarayıcıdan doğrudan Supabase'e yazılmıyor, sadece bu uçtan geçiyor.
@@ -14,7 +14,7 @@ import { hashPassword, validPassword, PW_MIN, PW_MAX } from '../_lib/gate.js';
 const DEFAULT_SUPABASE_URL = 'https://yxeuthrfqdquqgzwuxvm.supabase.co';
 const ALLOWED_ORIGINS = ['https://tektik.la', 'https://www.tektik.la'];
 const SLUG_CHARS = 'abcdefghijklmnopqrstuvwxyz0123456789';
-const ALLOWED_DAYS = [3, 21]; // ücretsiz (ajans kodsuz) linklerde seçilebilen süreler (gün); ilki varsayılan
+const FREE_DAYS = 3; // ücretsiz linkin süresi (gün). Uzatma, kullanıcı isteyince veritabanından elle yapılır
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const ERRORS = {
@@ -112,9 +112,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   const supabaseUrl = env.SUPABASE_URL || DEFAULT_SUPABASE_URL;
-  const askedDays = Number(body && body.days);
-  const days = ALLOWED_DAYS.includes(askedDays) ? askedDays : ALLOWED_DAYS[0];
-  const expiresAt = permanent ? null : new Date(Date.now() + days * DAY_MS).toISOString();
+  const expiresAt = permanent ? null : new Date(Date.now() + FREE_DAYS * DAY_MS).toISOString();
 
   const secret = randomSecret();
   const statsHash = await sha256Hex(secret);
