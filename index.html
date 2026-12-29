@@ -1616,9 +1616,13 @@
   .seo-faq-a{font-size:13px;color:var(--text2);line-height:1.7}
   .header-inner { max-width: 860px; margin: 0 auto; width: 100%; padding: 16px 40px; display: flex; align-items: center; justify-content: space-between; }
 </style>
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-GFPX2NXXR8"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-GFPX2NXXR8");</script>
-<script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script","wb02k6uw73");</script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-GFPX2NXXR8");
+(function(){var done=false;function go(){if(done)return;done=true;
+var g=document.createElement("script");g.async=true;g.src="https://www.googletagmanager.com/gtag/js?id=G-GFPX2NXXR8";document.head.appendChild(g);
+(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script","wb02k6uw73");}
+function later(){if(window.requestIdleCallback)requestIdleCallback(go,{timeout:2500});else setTimeout(go,1500);}
+if(document.readyState==="complete")later();else addEventListener("load",later);
+["pointerdown","keydown","scroll","touchstart"].forEach(function(e){addEventListener(e,go,{once:true,passive:true});});})();</script>
 </head>
 <body>
 <div class="grid-bg"></div>
@@ -1629,7 +1633,7 @@
   <header>
   <div class="header-inner">    <div class="logo">tektik<span>.la</span></div>
     <div class="header-controls">
-      <a href="#araclar" class="ctrl-btn ctrl-btn-tools" style="text-decoration:none" onclick="event.preventDefault(); scrollToTools();" aria-label="Araçlar" title="Araçlar">
+      <a href="#araclar" class="ctrl-btn ctrl-btn-tools" style="text-decoration:none" onclick="event.preventDefault(); scrollToTools();" title="Araçlar">
         <span class="tools-btn-text">Araçlar</span>
         <svg class="tools-btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
       </a>
@@ -1640,6 +1644,7 @@
   </div>
 </header>
 
+  <main>
   <div class="hero">
     <div class="hero-tag" id="hero-tag">ÜCRETSİZ LİNK KISALTICI VE ARAÇ KUTUSU</div>
     <h1 id="hero-h1">linkini <em>kısalt</em><br><em>tektik.la</em> hallet</h1>
@@ -1674,7 +1679,7 @@
             <button class="btn-primary" id="shorten-btn" onclick="handleInlineShorten()"><span id="btn-text">Kısalt</span></button>
           </div>
           <div class="status" id="status-msg"></div>
-          <div class="days-sel" role="group" aria-label="Link süresi"><span>Süre:</span><button type="button" data-d="3" class="on" onclick="setLinkDays(3)">3 gün</button><button type="button" data-d="21" onclick="setLinkDays(21)">21 gün</button><a class="days-mail" href="mailto:info@tektik.la?subject=S%C3%BCresiz%20link" title="Süresiz link için iletişime geç" aria-label="Süresiz link için iletişime geç">Süresiz ✉</a></div>
+          <div class="days-sel" role="group" aria-label="Link süresi"><span>Süre:</span><button type="button" data-d="3" class="on" onclick="setLinkDays(3)">3 gün</button><button type="button" data-d="21" onclick="setLinkDays(21)">21 gün</button><a class="days-mail" href="mailto:info@tektik.la?subject=S%C3%BCresiz%20link" title="Süresiz link için iletişime geç">Süresiz <span aria-hidden="true">✉</span></a></div>
           <div class="pw-row"><a href="#" class="pw-toggle" onclick="togglePw(event)">🔒 Şifre ekle (isteğe bağlı)</a><input type="password" class="pw-in" maxlength="64" placeholder="4-64 karakter" autocomplete="new-password" oninput="setLinkPw(this.value)" style="display:none" aria-label="Link şifresi"></div>
         </div>
         <div class="link-counter" id="link-counter" style="display:none" aria-live="polite"></div>
@@ -1692,7 +1697,7 @@
       </div>
 
       <!-- KART 5: HİZMETLER -->
-      <div class="tk-card tk-card-link" aria-label="Hizmetler">
+      <div class="tk-card tk-card-link">
         <span class="tk-card-tag">— HİZMETLER</span>
         <h2 class="tk-card-title">işletmen için<br><em>dijital</em> çözümler</h2>
         <div class="tk-card-features">
@@ -1703,7 +1708,7 @@
       </div>
 
       <!-- KART 4: TOPLULUK -->
-      <div class="tk-card" onclick="openDrawer('destek')" role="button" aria-label="Topluluk ve destek">
+      <div class="tk-card" onclick="openDrawer('destek')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDrawer('destek')}">
         <span class="tk-card-tag">— TOPLULUK</span>
         <h2 class="tk-card-title">projeye<br><em>destek</em> ver</h2>
         <div class="tk-card-features">
@@ -1715,7 +1720,7 @@
       </div>
 
       <!-- KART 2: ARAÇLAR -->
-      <div class="tk-card" onclick="openDrawer('arac')" role="button" aria-label="Araçları keşfet">
+      <div class="tk-card" onclick="openDrawer('arac')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDrawer('arac')}">
         <span class="tk-card-tag">— 25+ ARAÇ</span>
         <h2 class="tk-card-title">hepsini<br><em>ücretsiz</em> kullan</h2>
         <div class="tk-card-features">
@@ -2075,6 +2080,8 @@
     <button class="share-btn cp" onclick="navigator.clipboard.writeText('https://tektik.la').then(()=>{this.textContent='✓ Kopyalandı!';setTimeout(()=>this.textContent='🔗 Linki Kopyala',2000)})">🔗 Linki Kopyala</button>
   </div>
 
+  </main>
+
   <footer>
     <p>tektik.la</p>
     <a href="/blog" class="footer-blog">📖 Blog</a>
@@ -2336,8 +2343,31 @@ function regenQR() {
   if (lastQRUrl) generateQR(lastQRUrl);
 }
 
+var qrLibPromise = null;
+function loadQRLib() {
+  if (typeof QRCode !== 'undefined') return Promise.resolve();
+  if (qrLibPromise) return qrLibPromise;
+  var srcs = ['https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'];
+  function tryLoad(i) {
+    return new Promise(function(res, rej) {
+      if (i >= srcs.length) { rej(new Error('qr')); return; }
+      var sc = document.createElement('script');
+      sc.src = srcs[i];
+      sc.onload = function() { if (typeof QRCode !== 'undefined') res(); else tryLoad(i + 1).then(res, rej); };
+      sc.onerror = function() { tryLoad(i + 1).then(res, rej); };
+      document.head.appendChild(sc);
+    });
+  }
+  qrLibPromise = tryLoad(0).catch(function(e) { qrLibPromise = null; throw e; });
+  return qrLibPromise;
+}
+
 function generateQR(url) {
   lastQRUrl = url;
+  if (typeof QRCode === 'undefined') {
+    loadQRLib().then(function() { if (lastQRUrl === url) generateQR(url); }, function() {});
+    return;
+  }
   const container = document.getElementById('qrcode-result');
   container.innerHTML = '';
 
@@ -2876,7 +2906,7 @@ document.querySelectorAll('#main-tools-grid .tool-card').forEach(function(card) 
             '<button class="btn-primary" id="shorten-btn" onclick="shortenLink()"><span id="btn-text">Kısalt</span></button>' +
           '</div>' +
           '<div class="status" id="status-msg"></div>' +
-          '<div class="days-sel" role="group" aria-label="Link süresi"><span>Süre:</span><button type="button" data-d="3" class="on" onclick="setLinkDays(3)">3 gün</button><button type="button" data-d="21" onclick="setLinkDays(21)">21 gün</button><a class="days-mail" href="mailto:info@tektik.la?subject=S%C3%BCresiz%20link" title="Süresiz link için iletişime geç" aria-label="Süresiz link için iletişime geç">Süresiz ✉</a></div>' +
+          '<div class="days-sel" role="group" aria-label="Link süresi"><span>Süre:</span><button type="button" data-d="3" class="on" onclick="setLinkDays(3)">3 gün</button><button type="button" data-d="21" onclick="setLinkDays(21)">21 gün</button><a class="days-mail" href="mailto:info@tektik.la?subject=S%C3%BCresiz%20link" title="Süresiz link için iletişime geç">Süresiz <span aria-hidden="true">✉</span></a></div>' +
           '<div class="pw-row"><a href="#" class="pw-toggle" onclick="togglePw(event)">🔒 Şifre ekle (isteğe bağlı)</a><input type="password" class="pw-in" maxlength="64" placeholder="4-64 karakter" autocomplete="new-password" oninput="setLinkPw(this.value)" style="display:none" aria-label="Link şifresi"></div>' +
           '<div class="agency-row"><a href="#" id="agency-toggle" onclick="toggleAgency(event)">Ajans kodu</a> <span id="agency-box" style="display:none"><input type="password" id="agency-input" placeholder="Ajans kodu" autocomplete="off" /><button type="button" onclick="saveAgency()">Kaydet</button></span> <span id="agency-state">' + (getAgencyCode() ? '✓ Ajans modu açık: linkler süresiz' : '') + '</span> <button type="button" id="agency-clear" onclick="clearAgency()" style="display:' + (getAgencyCode() ? 'inline-block' : 'none') + '">Kodu kaldır</button></div>' +
           '<div class="result-box" id="result-box"><div style="flex:1"><div class="result-url" id="result-url"></div><div class="result-meta" id="result-meta"></div><div class="result-stats" id="result-stats" style="display:none"></div></div><button class="btn-primary" id="copy-btn" onclick="copyResult()">Kopyala</button></div>' +
@@ -3194,7 +3224,5 @@ document.querySelectorAll('#main-tools-grid .tool-card').forEach(function(card) 
 })();
 </script>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js" defer></script>
 </body>
 </html>
