@@ -76,6 +76,12 @@
   .exp-row .soon { color:#ffb454; }
   [data-theme="light"] .exp-row .soon { color:#a85a00; }
   .btn.ext { padding:5px 11px; font-size:11px; text-decoration:none; display:inline-block; }
+  .btn.ext.primary { background:var(--accent); border-color:var(--accent); color:#0a0a0a; }
+  .ext-panel { flex-basis:100%; border:1px solid var(--border); border-radius:10px; padding:12px; display:grid; gap:10px; }
+  .ext-text { line-height:1.6; }
+  .ext-btns { display:flex; flex-wrap:wrap; gap:8px; }
+  .cta { font-size:14px; line-height:1.6; color:var(--text); margin-top:16px; }
+  .cta a { color:var(--accent); }
   .btn.ext.hot { border-color:var(--accent); color:var(--accent); }
   .list-item:hover .short { text-decoration:underline; }
   .list-item .small { font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); }
@@ -113,6 +119,7 @@
       <div class="card">
         <div class="card-label">Bu tarayıcıdaki linklerin</div>
         <div id="list-box"></div>
+        <div class="cta" id="list-cta" hidden><strong>Linkin daha uzun mu yaşasın?</strong> Son 3 günde çıkan "Süreyi uzat"a bas ya da bize yaz: <a href="https://t.me/tektiklaa" target="_blank" rel="noopener noreferrer">Telegram @tektiklaa</a> · <a href="mailto:info@tektik.la">info@tektik.la</a></div>
         <p class="note" id="list-note"></p>
       </div>
     </div>
@@ -296,7 +303,11 @@ async function load(manual) {
     $('d-orig').textContent = d.host;
     const exp = d.expires_at ? 'Son geçerlilik: ' + fmtDate(d.expires_at) + ' (sonrasında link ve bu sayfa kapanır)' : 'Süresiz';
     $('d-meta').textContent = 'Oluşturulma: ' + fmtDate(d.created_at) + ' · ' + exp;
-    $('d-exp').textContent = ''; if (d.expires_at) $('d-exp').appendChild(expiryRow(d));
+    // 30 saniyelik yenileme, açık duran uzatma kutusunu kapatmasın
+    if ($('d-exp').dataset.slug !== d.slug || !$('d-exp').querySelector('.ext-panel')) {
+      $('d-exp').textContent = ''; $('d-exp').dataset.slug = d.slug;
+      if (d.expires_at) $('d-exp').appendChild(expiryRow(d));
+    }
     $('n-total').textContent = fmtN(d.total); $('n-today').textContent = fmtN(d.today);
     $('n-7').textContent = fmtN(d.days7); $('n-30').textContent = fmtN(d.days30);
     renderBars(d.daily || []);
@@ -319,12 +330,30 @@ function expiryInfo(iso) {
   if (isNaN(end)) return null;
   const day = t => new Intl.DateTimeFormat('en-CA', { timeZone:'Europe/Istanbul', year:'numeric', month:'2-digit', day:'2-digit' }).format(t);
   const n = Math.round((Date.parse(day(end)) - Date.parse(day(new Date()))) / 86400000);
-  return { text: n <= 0 ? 'Bugün kapanıyor' : n === 1 ? 'Yarın kapanıyor' : n + ' gün sonra kapanıyor', soon: end - Date.now() < 86400000 };
+  return { text: n <= 0 ? 'Bugün kapanıyor' : n === 1 ? 'Yarın kapanıyor' : n + ' gün sonra kapanıyor', soon: end - Date.now() < 86400000, days: n };
 }
-function extendHref(slug, iso) {
-  const when = new Date(iso).toLocaleString('tr-TR', { timeZone:'Europe/Istanbul', day:'numeric', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit' });
-  const body = 'Merhaba,\n\nBu linkin süresini uzatmak istiyorum:\nhttps://t1.ist/' + slug + '\nBitiş: ' + when + '\n\nLinki ne için kullanıyorum: \nNe kadar süre lazım: \n';
-  return 'mailto:info@tektik.la?subject=' + encodeURIComponent('Süre uzatma: t1.ist/' + slug) + '&body=' + encodeURIComponent(body.replace(/\n/g, '\r\n'));
+const TELEGRAM = 'tektiklaa';
+const EXTEND_FROM_DAYS = 3; // düğme son 3 günde çıkar; daha uzun süresi olan linkte sadece kalan süre yazar
+function extendText(slug) {
+  return 'Merhaba, t1.ist/' + slug + ' linkimin süresini uzatmak istiyorum.\n\nNe için kullanıyorum: \nNe kadar süre lazım: ';
+}
+function track(name) { if (typeof gtag === 'function') gtag('event', name, { event_category:'engagement' }); }
+function extendPanel(slug) {
+  const msg = extendText(slug);
+  const box = el('div', 'ext-panel');
+  box.appendChild(el('div', 'ext-text', 'Ne kadar istediğini yaz, sana dönelim.'));
+  const btns = el('div', 'ext-btns');
+  const tg = el('a', 'btn ext primary', 'Telegram\'dan yaz');
+  tg.href = 'https://t.me/' + TELEGRAM + '?text=' + encodeURIComponent(msg); tg.target = '_blank'; tg.rel = 'noopener noreferrer';
+  tg.addEventListener('click', () => track('link_extend_telegram'));
+  const ml = el('a', 'btn ext', 'E-posta gönder');
+  ml.href = 'mailto:info@tektik.la?subject=' + encodeURIComponent('Süre uzatma: t1.ist/' + slug) + '&body=' + encodeURIComponent(msg.replace(/\n/g, '\r\n'));
+  ml.addEventListener('click', () => track('link_extend_email'));
+  const cp = el('button', 'btn ext', 'Mesajı kopyala'); cp.type = 'button';
+  cp.addEventListener('click', () => copyText(msg, cp));
+  btns.append(tg, ml, cp); box.appendChild(btns);
+  box.appendChild(el('div', 'ext-text', 'Telegram: @' + TELEGRAM + ' · E-posta: info@tektik.la'));
+  return box;
 }
 function expiryRow(d) {
   const row = el('div', 'exp-row');
@@ -332,10 +361,16 @@ function expiryRow(d) {
   const x = expiryInfo(d.expires_at);
   if (!x) return row;
   row.appendChild(el('span', x.soon ? 'soon' : '', '⏳ ' + x.text));
-  const b = el('a', 'btn ext' + (x.soon ? ' hot' : ''), 'Süreyi uzat');
-  b.href = extendHref(d.slug, d.expires_at);
+  if (x.days > EXTEND_FROM_DAYS) return row;
+  const b = el('button', 'btn ext' + (x.soon ? ' hot' : ''), 'Süreyi uzat'); b.type = 'button';
   b.setAttribute('aria-label', 't1.ist/' + d.slug + ' linkinin süresini uzat');
-  b.addEventListener('click', () => { if (typeof gtag === 'function') gtag('event', 'link_extend_request', { event_category:'engagement' }); });
+  b.setAttribute('aria-expanded', 'false');
+  let panel = null;
+  b.addEventListener('click', () => {
+    if (panel) { panel.remove(); panel = null; }
+    else { panel = extendPanel(d.slug); row.appendChild(panel); track('link_extend_request'); }
+    b.setAttribute('aria-expanded', String(!!panel));
+  });
   row.appendChild(b);
   return row;
 }
@@ -349,7 +384,8 @@ async function renderList() {
     $('list-note').textContent = 'Ana sayfada bir link kısalttığında istatistik linki burada otomatik listelenir. Başka bir cihazdaki raporu açmak için istatistik linkine tıkla ve "Listeme ekle"ye bas.';
     return;
   }
-  $('list-note').textContent = '"Süreyi uzat" bize hazır bir e-posta açar. Açılmazsa kısa linkini info@tektik.la adresine yaz. Liste sadece bu tarayıcıda saklanır. Temizlersen ya da başka cihaza geçersen istatistik linklerini kaybetme, onları ayrıca kaydet.';
+  $('list-cta').hidden = false;
+  $('list-note').textContent = 'Bu liste bu tarayıcıya özel. Başka cihazda da görmek için linkin raporunu açıp "Rapor linkini kopyala"ya bas.';
   const rows = await Promise.all(saved.slice(0, 50).map(async it => {
     try { return { it, d: await fetchStats(it.slug, it.secret) }; } catch (e) { return { it, d: null }; }
   }));
