@@ -38,8 +38,7 @@
 /saat             /saat/index.html            200
 /tarih            /tarih/index.html           200
 /turkce           /turkce/index.html          200
-/yuzde            /kdv                        301
-/yuzde/           /kdv                        301
+/yuzde            /yuzde/index.html           200
 /pazaryeri-kar    /pazaryeri-kar/index.html   200
 /teklif          /teklif/index.html          200
 /kdv              /kdv/index.html             200

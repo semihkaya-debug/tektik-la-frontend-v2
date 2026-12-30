@@ -1857,6 +1857,16 @@ if(document.readyState==="complete")later();else addEventListener("load",later);
             <div class="tool-desc">KDV dahil/hariç hesapla. %1, %10, %20 oranları.</div>
             <div class="tool-badge pick">✦ Öne Çıkan</div>
           </a>
+          <a href="/yuzde" class="tool-card" data-tag="pick">
+            <div class="tool-icon"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block">
+  <circle cx="8.5" cy="8.5" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+  <circle cx="19.5" cy="19.5" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+  <line x1="21" y1="6" x2="7" y2="22" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+</svg></div>
+            <div class="tool-name">Yüzde & Zam Hesaplama</div>
+            <div class="tool-desc">Zamlı maaşını, artış oranını ve indirimi hesapla.</div>
+            <div class="tool-badge">Yeni</div>
+          </a>
           <a href="/gerisayim" class="tool-card" data-tag="pick">
             <div class="tool-icon"><svg width="28" height="24" viewBox="0 0 28 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block">
   <rect x="1" y="1" width="26" height="22" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/>
@@ -2963,6 +2973,7 @@ document.querySelectorAll('#main-tools-grid .tool-card').forEach(function(card) 
           '<a href="/gerisayim" class="drawer-chip">Geri Sayım</a>' +
           '<a href="/hesap" class="drawer-chip">Faiz Hesaplama</a>' +
           '<a href="/kdv" class="drawer-chip">KDV Hesaplama</a>' +
+          '<a href="/yuzde" class="drawer-chip">Yüzde & Zam Hesaplama</a>' +
           '<a href="/gizli-sayfa" class="drawer-chip">Gizli Sayfa</a>' +
           '<a href="/iban-dogrula" class="drawer-chip">IBAN & Vergi No Doğrulama</a>' +
           '<a href="/saat" class="drawer-chip">Saat & Zaman</a>' +

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('tektik-theme')||'dark')}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yüzde ve Zam Hesaplama — Zamlı Maaş Hesapla | tektik.la</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preload" href="/fonts/bricolage-grotesque-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/space-mono-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<meta name="description" content="Yüzde hesaplama aracı: zamlı maaşını, yüzde artış oranını, bir sayının yüzdesini ve indirimli fiyatı anında bul. Ücretsiz, kayıt yok, reklam yok.">
+<meta name="keywords" content="yüzde hesaplama, zam hesaplama, maaş zam hesaplama, yüzde artış hesaplama, yüzde kaç arttı, indirim hesaplama, zamlı maaş hesaplama">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="Yüzde ve Zam Hesaplama — Zamlı Maaş Hesapla | tektik.la">
+<meta property="og:description" content="Zamlı maaşını, artış oranını ve indirimli fiyatı anında hesapla. Ücretsiz, kayıt yok.">
+<meta property="og:url" content="https://tektik.la/yuzde">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://tektik.la/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://tektik.la/yuzde">
+<link rel="alternate" hreflang="tr-TR" href="https://tektik.la/yuzde">
+<link rel="alternate" hreflang="x-default" href="https://tektik.la/yuzde">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Yüzde ve Zam Hesaplama — tektik.la","url":"https://tektik.la/yuzde","applicationCategory":"FinanceApplication","operatingSystem":"Any (Web)","offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"},"description":"Ücretsiz online yüzde, zam ve indirim hesaplama aracı."}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Zamlı maaş nasıl hesaplanır?", "acceptedAnswer": {"@type": "Answer", "text": "Maaş × (1 + zam oranı / 100). Örneğin 40.000 ₺ maaşa %25 zam gelirse 40.000 × 1,25 = 50.000 ₺ olur. Zam brüt maaşa yapılıyorsa vergi ve kesintiler yüzünden net maaştaki artış aynı oranda olmayabilir."}}, {"@type": "Question", "name": "Yüzde artış nasıl bulunur?", "acceptedAnswer": {"@type": "Answer", "text": "(Yeni tutar − eski tutar) ÷ eski tutar × 100. Örneğin 40.000 ₺ olan maaş 50.000 ₺ olduysa artış 10.000 ÷ 40.000 × 100 = %25."}}, {"@type": "Question", "name": "Bir sayının yüzdesi nasıl hesaplanır?", "acceptedAnswer": {"@type": "Answer", "text": "Sayı × yüzde ÷ 100. Örneğin 2.000 sayısının %18'i 2.000 × 18 ÷ 100 = 360 eder."}}, {"@type": "Question", "name": "Üst üste iki zam toplanır mı?", "acceptedAnswer": {"@type": "Answer", "text": "Hayır, ikinci zam ilk zamlı tutarın üstüne gelir. Örneğin önce %20, sonra %10 zam toplamda %30 değil, 1,20 × 1,10 = 1,32 yani %32 eder."}}, {"@type": "Question", "name": "Girdiğim maaş bir yere kaydediliyor mu?", "acceptedAnswer": {"@type": "Answer", "text": "Hayır. Tüm hesaplama tarayıcında yapılır, yazdığın tutarlar sunucumuza gönderilmez ve kaydedilmez."}}]}</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-GFPX2NXXR8"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-GFPX2NXXR8");</script>
+<style>
+  :root[data-theme="dark"] { --bg:#0a0a0a; --bg3:#1a1a1a; --border:#2a2a2a; --text:#f0f0f0; --text2:#888; --accent:#c8f530; --accent2:#a0d020; --err:#f87171; --card:#141414; --input-bg:#0f0f0f; --warn:#f5a623; --warn-bg:rgba(245,166,35,0.08); }
+  :root[data-theme="light"] { --bg:#f5f5f0; --bg3:#e5e4de; --border:#d0cfc8; --text:#111; --text2:#666; --accent:#5a9e00; --accent2:#4a8500; --err:#dc2626; --card:#fff; --input-bg:#fafaf8; --warn:#b86e00; --warn-bg:rgba(184,110,0,0.08); }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Bricolage Grotesque',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; transition:background 0.2s,color 0.2s; }
+  .grid-bg { position:fixed; inset:0; pointer-events:none; opacity:0.03; background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px); background-size:40px 40px; z-index:0; }
+  .wrap { max-width:860px; margin:0 auto; position:relative; z-index:1; }
+
+  header { display:flex; justify-content:space-between; align-items:center; padding:24px 40px; border-bottom:1px solid var(--border); }
+  .logo { font-family:'Space Mono',monospace; font-weight:700; font-size:18px; text-decoration:none; color:var(--text); }
+  .logo span { color:var(--accent); }
+  .header-actions { display:flex; gap:8px; align-items:center; }
+  .lang-btn, .theme-btn { background:transparent; border:1px solid var(--border); color:var(--text); padding:7px 12px; border-radius:8px; cursor:pointer; font-family:'Space Mono',monospace; font-size:12px; transition:all 0.2s; }
+  .lang-btn.active { background:var(--accent); color:#000; border-color:var(--accent); font-weight:700; }
+  .lang-btn:hover, .theme-btn:hover { border-color:var(--accent); }
+
+  .hero { max-width:860px; margin:0 auto; padding:60px 40px 32px; }
+  .hero-tag { font-family:'Space Mono',monospace; font-size:11px; color:var(--accent); letter-spacing:2px; text-transform:uppercase; display:flex; align-items:center; gap:10px; margin-bottom:20px; }
+  .hero-tag::before { content:''; width:24px; height:1px; background:var(--accent); }
+  .hero h1 { font-size:clamp(40px,7vw,72px); font-weight:800; line-height:0.95; letter-spacing:-2px; margin-bottom:20px; }
+  .hero h1 em { font-style:italic; color:var(--accent); font-weight:800; }
+  .hero-sub { font-family:'Space Mono',monospace; font-size:14px; color:var(--text2); line-height:1.7; max-width:520px; }
+
+  .main { max-width:860px; margin:0 auto; padding:0 40px 48px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:36px; margin-bottom:20px; }
+  .card-label { font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); letter-spacing:2px; text-transform:uppercase; margin-bottom:20px; }
+
+  /* Mode tabs */
+  .mode-tabs { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:6px; background:var(--input-bg); border:1px solid var(--border); border-radius:12px; margin-bottom:24px; }
+  .mode-tab { background:transparent; color:var(--text2); border:0; padding:12px 14px; border-radius:8px; font-family:'Bricolage Grotesque',sans-serif; font-size:14px; font-weight:600; cursor:pointer; transition:all 0.2s; text-align:center; }
+  .mode-tab.active { background:var(--accent); color:#000; }
+
+  /* Inputs */
+  .input-group { margin-bottom:20px; }
+  .input-label { display:block; font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); margin-bottom:8px; letter-spacing:1px; text-transform:uppercase; }
+  .num-input { width:100%; background:var(--input-bg); border:1px solid var(--border); color:var(--text); padding:18px 20px; border-radius:10px; font-family:'Space Mono',monospace; font-size:20px; font-weight:700; outline:none; transition:border-color 0.2s; }
+  .num-input:focus { border-color:var(--accent); }
+  .num-input::placeholder { color:var(--text2); opacity:0.5; }
+
+  /* Results */
+  .results { margin-top:8px; }
+  .result-row { display:flex; justify-content:space-between; align-items:center; padding:18px 0; border-bottom:1px solid var(--border); }
+  .result-row:last-child { border-bottom:0; padding-bottom:8px; }
+  .result-row.highlight { padding:20px; background:var(--bg3); border-radius:12px; border-bottom:0; margin-top:8px; }
+  .result-label { font-family:'Space Mono',monospace; font-size:13px; color:var(--text2); letter-spacing:1px; }
+  .result-row.highlight .result-label { color:var(--accent); font-weight:700; }
+  .result-value { font-family:'Space Mono',monospace; font-size:22px; font-weight:700; color:var(--text); }
+  .result-row.highlight .result-value { font-size:28px; color:var(--accent); }
+
+  .copy-row-btn { background:transparent; border:1px solid var(--border); color:var(--text2); padding:5px 10px; border-radius:6px; font-family:'Space Mono',monospace; font-size:10px; cursor:pointer; margin-left:10px; transition:all 0.2s; letter-spacing:1px; }
+  .copy-row-btn:hover { border-color:var(--accent); color:var(--accent); }
+  .copy-row-btn.copied { background:var(--accent); color:#000; border-color:var(--accent); }
+
+  /* SEO section */
+  .seo-section { max-width:860px; margin:0 auto; padding:40px; border-top:1px solid var(--border); }
+  .seo-h2 { font-size:clamp(20px,3vw,28px); font-weight:800; letter-spacing:-0.5px; margin-bottom:16px; }
+  .seo-h2 em { font-style:italic; color:var(--accent); }
+  .seo-p { font-family:'Space Mono',monospace; font-size:13px; color:var(--text2); line-height:1.9; margin-bottom:14px; }
+  .seo-p strong { color:var(--text); }
+
+  .faq-list { display:grid; gap:12px; margin-top:24px; }
+  .faq-item { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px 24px; }
+  .faq-q { font-size:15px; font-weight:700; margin-bottom:10px; }
+  .faq-a { font-family:'Space Mono',monospace; font-size:13px; color:var(--text2); line-height:1.8; }
+
+  /* Share bar */
+  .share-bar { max-width:860px; margin:0 auto; padding:32px 40px; border-top:1px solid var(--border); display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+  .share-label { font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); letter-spacing:2px; text-transform:uppercase; margin-right:6px; }
+  .share-btn { padding:9px 16px; border-radius:8px; font-family:'Space Mono',monospace; font-size:12px; font-weight:700; text-decoration:none; cursor:pointer; border:1px solid var(--border); background:var(--card); color:var(--text); display:flex; align-items:center; gap:8px; transition:all 0.2s; }
+  .share-btn:hover { border-color:var(--accent); }
+
+  footer { border-top:1px solid var(--border); padding:24px 40px; display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:14px; font-family:'Space Mono',monospace; font-size:11px; color:var(--text2); }
+  footer a { color:var(--text2); text-decoration:none; }
+  footer a:hover { color:var(--accent); }
+
+  @media (max-width:680px) {
+    header, .hero, .main, .seo-section, .share-bar, footer { padding-left:20px; padding-right:20px; }
+    .card { padding:24px; }
+    .result-value { font-size:18px; }
+    .result-row.highlight .result-value { font-size:22px; }
+  }
+  .mode-tab:focus-visible, .copy-row-btn:focus-visible, .share-btn:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .result-value { overflow-wrap:anywhere; text-align:right; }
+  .result-row { gap:12px; }
+  .result-row > div { display:flex; align-items:center; justify-content:flex-end; min-width:0; }
+  .result-row.highlight { flex-direction:column; align-items:stretch; gap:8px; }
+  .result-row.highlight > div { justify-content:space-between; }
+  .result-row.highlight .result-value { text-align:left; }
+  .calc-msg { font-family:'Space Mono',monospace; font-size:13px; line-height:1.6; color:var(--text2); min-height:21px; margin-top:14px; }
+  .calc-msg.bad { color:var(--err); }
+  [data-theme="light"] .mode-tab.active, [data-theme="light"] .lang-btn.active { color:#fff; }
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="wrap">
+  <header>
+    <a href="/" class="logo">tektik<span>.la</span></a>
+    <div class="header-actions">
+      <button type="button" class="lang-btn active" id="lang-tr">TR</button>
+      <button type="button" class="lang-btn" id="lang-en">EN</button>
+      <button type="button" class="theme-btn" id="theme" aria-label="Tema / Theme">◐</button>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="hero-tag" data-i="tag">YÜZDE HESAPLAMA</div>
+    <h1 data-i="h1">yüzde ve <em>zam</em><br>hesapla</h1>
+    <p class="hero-sub" data-i="sub">Zamlı maaşını, yüzde kaç arttığını ya da indirimli fiyatı anında gör. Kayıt yok, reklam yok.</p>
+  </div>
+
+  <div class="main">
+    <div class="card">
+      <div class="card-label" data-i="mode">Ne hesaplıyorsun?</div>
+      <div class="mode-tabs">
+        <button type="button" class="mode-tab active" data-k="zam" aria-pressed="true" data-i="t-zam">Zamlı maaş</button>
+        <button type="button" class="mode-tab" data-k="oran" aria-pressed="false" data-i="t-oran">Yüzde kaç arttı?</button>
+        <button type="button" class="mode-tab" data-k="yuzde" aria-pressed="false" data-i="t-yuzde">Sayının yüzdesi</button>
+        <button type="button" class="mode-tab" data-k="ind" aria-pressed="false" data-i="t-ind">İndirimli fiyat</button>
+      </div>
+      <div class="input-group">
+        <label class="input-label" for="in-a" id="lbl-a">Şu anki maaşın (₺)</label>
+        <input type="text" class="num-input" id="in-a" inputmode="decimal" autocomplete="off" placeholder="40.000" aria-describedby="msg">
+      </div>
+      <div class="input-group">
+        <label class="input-label" for="in-b" id="lbl-b">Zam oranı (%)</label>
+        <input type="text" class="num-input" id="in-b" inputmode="decimal" autocomplete="off" placeholder="25" aria-describedby="msg">
+      </div>
+      <div class="results">
+        <div class="result-row">
+          <span class="result-label" id="lbl-diff">Aylık artış</span>
+          <div><span class="result-value" id="res-diff">—</span></div>
+        </div>
+        <div class="result-row highlight">
+          <span class="result-label" id="lbl-main">Yeni maaşın</span>
+          <div><span class="result-value" id="res-main">—</span>
+          <button type="button" class="copy-row-btn" id="copy">KOPYA</button></div>
+        </div>
+      </div>
+      <p class="calc-msg" id="msg" aria-live="polite"></p>
+    </div>
+    <p class="seo-p" data-i="kdv">KDV mi lazım? <a href="/kdv" style="color:var(--accent)">KDV hesaplama</a> sayfasına geç.</p>
+  </div>
+
+  <div class="seo-section">
+    <h2 class="seo-h2" data-i="h2"><em>Yüzde</em> nasıl hesaplanır?</h2>
+    <p class="seo-p" data-i="p1"><strong>Yüzde</strong>, bir sayının yüz parçada kaç parça ettiğini gösterir. Bu sayfada en çok lazım olan dört hesap var: zamlı maaş, iki tutar arasındaki artış oranı, bir sayının yüzdesi ve indirimli fiyat.</p>
+    <p class="seo-p" data-i="p2"><strong>Zam:</strong> 40.000 ₺ × 1,25 = 50.000 ₺ (%25 zam)<br><strong>İndirim:</strong> 1.500 ₺ × 0,70 = 1.050 ₺ (%30 indirim)</p>
+    <h2 class="seo-h2" style="margin-top:36px;" data-i="h3">Sıkça Sorulan <em>Sorular</em></h2>
+    <div class="faq-list">
+      <div class="faq-item">
+        <div class="faq-q" data-i="q1">Zamlı maaş nasıl hesaplanır?</div>
+        <div class="faq-a" data-i="a1">Maaş × (1 + zam oranı / 100). Örneğin 40.000 ₺ maaşa %25 zam gelirse 40.000 × 1,25 = 50.000 ₺ olur. Zam brüt maaşa yapılıyorsa vergi ve kesintiler yüzünden net maaştaki artış aynı oranda olmayabilir.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" data-i="q2">Yüzde artış nasıl bulunur?</div>
+        <div class="faq-a" data-i="a2">(Yeni tutar − eski tutar) ÷ eski tutar × 100. Örneğin 40.000 ₺ olan maaş 50.000 ₺ olduysa artış 10.000 ÷ 40.000 × 100 = %25.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" data-i="q3">Bir sayının yüzdesi nasıl hesaplanır?</div>
+        <div class="faq-a" data-i="a3">Sayı × yüzde ÷ 100. Örneğin 2.000 sayısının %18'i 2.000 × 18 ÷ 100 = 360 eder.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" data-i="q4">Üst üste iki zam toplanır mı?</div>
+        <div class="faq-a" data-i="a4">Hayır, ikinci zam ilk zamlı tutarın üstüne gelir. Örneğin önce %20, sonra %10 zam toplamda %30 değil, 1,20 × 1,10 = 1,32 yani %32 eder.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" data-i="q5">Girdiğim maaş bir yere kaydediliyor mu?</div>
+        <div class="faq-a" data-i="a5">Hayır. Tüm hesaplama tarayıcında yapılır, yazdığın tutarlar sunucumuza gönderilmez ve kaydedilmez.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="share-bar">
+    <span class="share-label" data-i="share">Paylaş</span>
+    <a class="share-btn" href="https://twitter.com/intent/tweet?text=Y%C3%BCzde%20ve%20zam%20hesaplama%20%E2%80%94%20tektik.la%0Ahttps%3A%2F%2Ftektik.la%2Fyuzde&via=tektik_la" target="_blank" rel="noopener">𝕏 Twitter</a>
+    <a class="share-btn" href="https://wa.me/?text=Zaml%C4%B1%20maa%C5%9F%C4%B1n%C4%B1%20hesapla%20%E2%80%94%20tektik.la%0Ahttps%3A%2F%2Ftektik.la%2Fyuzde" target="_blank" rel="noopener">WhatsApp</a>
+    <button type="button" class="share-btn" id="copy-link" data-i="link">🔗 Linki Kopyala</button>
+  </div>
+  <footer>
+    <a href="/">tektik.la</a>
+    <a href="mailto:info@tektik.la">info@tektik.la</a>
+    <span data-i="foot">© 2026 — Tüm araçlar ücretsiz</span>
+  </footer>
+</div>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let lang='tr', mode='zam', plain='';
+
+// Statik metinler: TR sayfadan alınır, EN buradan
+const EN={
+ "q1": "How do I calculate a salary after a raise?",
+ "a1": "Salary × (1 + raise rate / 100). For example, a 25% raise on 40,000 ₺ gives 40,000 × 1.25 = 50,000 ₺. If the raise applies to gross pay, your net pay may not rise by the same rate because of taxes and deductions.",
+ "q2": "How do I find a percentage increase?",
+ "a2": "(New amount − old amount) ÷ old amount × 100. For example, if a salary goes from 40,000 ₺ to 50,000 ₺, the increase is 10,000 ÷ 40,000 × 100 = 25%.",
+ "q3": "How do I calculate a percentage of a number?",
+ "a3": "Number × percentage ÷ 100. For example, 18% of 2,000 is 2,000 × 18 ÷ 100 = 360.",
+ "q4": "Do two raises in a row add up?",
+ "a4": "No, the second raise applies to the already raised amount. For example, 20% followed by 10% is not 30% in total: 1.20 × 1.10 = 1.32, which is 32%.",
+ "q5": "Is the salary I enter stored anywhere?",
+ "a5": "No. All calculations run in your browser. The amounts you enter are never sent to our servers or stored.",
+ "tag": "PERCENTAGE CALCULATOR",
+ "h1": "calculate <em>raises</em><br>and percent",
+ "sub": "See your salary after a raise, the percentage increase or a discounted price instantly. No signup, no ads.",
+ "mode": "What are you calculating?",
+ "t-zam": "Salary after raise",
+ "t-oran": "Percent change",
+ "t-yuzde": "Percent of a number",
+ "t-ind": "Discounted price",
+ "h2": "How is a <em>percentage</em> calculated?",
+ "p1": "A <strong>percentage</strong> shows a number as parts per hundred. This page handles the four most common cases: salary after a raise, the change between two amounts, the percentage of a number and the discounted price.",
+ "p2": "<strong>Raise:</strong> 40,000 ₺ × 1.25 = 50,000 ₺ (25% raise)<br><strong>Discount:</strong> 1,500 ₺ × 0.70 = 1,050 ₺ (30% off)",
+ "h3": "Frequently Asked <em>Questions</em>",
+ "share": "Share",
+ "link": "🔗 Copy Link",
+ "foot": "© 2026 — All tools are free",
+ "kdv": "Need VAT? Go to the <a href=\"/kdv\" style=\"color:var(--accent)\">VAT calculator</a>."
+};
+const TR={};
+document.querySelectorAll('[data-i]').forEach(e=>TR[e.dataset.i]=e.innerHTML);
+
+const L={
+ tr:{zam:['Şu anki maaşın (₺)','Zam oranı (%)','40.000','25'],oran:['Eski tutar (₺)','Yeni tutar (₺)','40.000','50.000'],yuzde:['Sayı','Yüzde (%)','2.000','18'],ind:['Etiket fiyatı (₺)','İndirim (%)','1.500','30'],
+  newPay:'Yeni maaşın',diffPay:'Aylık artış',up:'Artış oranı',down:'Azalış oranı',diff:'Fark',res:'Sonuç',rest:'Kalan',pay:'Ödeyeceğin',save:'İndirim tutarı',
+  bad:'Sadece sayı yaz, örneğin 40.000 veya 12,5.',zero:'Eski tutar 0 olursa oran hesaplanamaz.',over:'İndirim %100\'den fazla olamaz.',copy:'KOPYA',copied:'✓ Kopyalandı!'},
+ en:{zam:['Current salary (₺)','Raise (%)','40,000','25'],oran:['Old amount (₺)','New amount (₺)','40,000','50,000'],yuzde:['Number','Percentage (%)','2,000','18'],ind:['Original price (₺)','Discount (%)','1,500','30'],
+  newPay:'New salary',diffPay:'Monthly increase',up:'Increase',down:'Decrease',diff:'Difference',res:'Result',rest:'Remainder',pay:'You pay',save:'You save',
+  bad:'Enter numbers only, for example 40,000 or 12.5.',zero:'The rate cannot be calculated when the old amount is 0.',over:'A discount cannot exceed 100%.',copy:'COPY',copied:'✓ Copied!'}
+};
+
+// "40.000", "40.000,50", "40000", "12,5" ve "12.5" yazımlarını doğru okur.
+// Oran kutusunda tek nokta/virgül her zaman ondalıktır.
+function parse(s,isRate){
+  s=s.replace(/[\s₺%]/g,'');
+  if(!/^\d[\d.,]*$/.test(s))return NaN;
+  const d=s.lastIndexOf('.'),c=s.lastIndexOf(',');
+  if(d>-1&&c>-1){
+    const dec=d>c?'.':',',th=dec==='.'?',':'.';
+    const p=s.split(dec);
+    if(p.length!==2||p[1].includes(th)||!(th==='.'?/^\d{1,3}(\.\d{3})+$/:/^\d{1,3}(,\d{3})+$/).test(p[0]))return NaN;
+    return Number(p[0].split(th).join('')+'.'+p[1]);
+  }
+  const sep=d>-1?'.':c>-1?',':'';
+  if(!sep)return Number(s);
+  const parts=s.split(sep),grouped=parts[0].length<=3&&parts[0]!=='0'&&parts.slice(1).every(x=>x.length===3);
+  if(parts.length>2)return grouped?Number(parts.join('')):NaN;
+  const thousands=lang==='en'?',':'.';
+  if(!isRate&&grouped&&sep===thousands)return Number(parts.join(''));
+  return Number(parts.join('.'));
+}
+const num=n=>n.toLocaleString(lang==='en'?'en-US':'tr-TR',{maximumFractionDigits:2});
+const tl=n=>num(n)+' ₺';
+const pct=n=>lang==='en'?num(n)+'%':'%'+num(n);
+// Kopyalanan değer: binlik ayraç ve simge yok
+const raw=n=>{const s=String(Math.round(n*100)/100);return lang==='en'?s:s.replace('.',',')};
+
+function calc(){
+  const t=L[lang],A=$('in-a').value.trim(),B=$('in-b').value.trim();
+  const a=parse(A,false),b=parse(B,mode!=='oran');
+  let msg='',main=null,diff=null,lm=t.res,ld=t.diff;
+  if(mode==='zam'){lm=t.newPay;ld=t.diffPay}
+  if(mode==='oran'){lm=t.up}
+  if(mode==='yuzde'){ld=t.rest}
+  if(mode==='ind'){lm=t.pay;ld=t.save}
+  if((A&&!Number.isFinite(a))||(B&&!Number.isFinite(b)))msg=t.bad;
+  else if(A&&B){
+    if(mode==='zam'){const d=a*b/100;main=[tl(a+d),raw(a+d)];diff=tl(d)}
+    else if(mode==='oran'){
+      if(a===0)msg=t.zero;
+      else{const p=Math.abs(b-a)/a*100;if(b<a)lm=t.down;main=[pct(p),raw(p)];diff=tl(Math.abs(b-a))}
+    }
+    else if(mode==='yuzde'){const r=a*b/100;main=[num(r),raw(r)];diff=num(a-r)}
+    else if(b>100)msg=t.over;
+    else{const d=a*b/100;main=[tl(a-d),raw(a-d)];diff=tl(d)}
+  }
+  $('lbl-main').textContent=lm;$('lbl-diff').textContent=ld;
+  $('res-main').textContent=main?main[0]:'—';$('res-diff').textContent=diff||'—';
+  plain=main?main[1]:'';
+  $('copy').style.visibility=plain?'visible':'hidden';
+  $('msg').textContent=msg;$('msg').classList.toggle('bad',!!msg);
+}
+function labels(){
+  const m=L[lang][mode];
+  $('lbl-a').textContent=m[0];$('lbl-b').textContent=m[1];
+  $('in-a').placeholder=m[2];$('in-b').placeholder=m[3];
+  calc();
+}
+function setMode(k){
+  if(k===mode)return;
+  mode=k;
+  document.querySelectorAll('.mode-tab').forEach(x=>{const on=x.dataset.k===k;x.classList.toggle('active',on);x.setAttribute('aria-pressed',on)});
+  $('in-b').value='';
+  labels();
+}
+function setLang(l){
+  // Yazılı değerler dil değişince de aynı sayı kalsın
+  const vals=[['in-a',false],['in-b',mode!=='oran']].map(([id,r])=>[id,$(id).value.trim()?parse($(id).value,r):null]);
+  lang=l==='en'?'en':'tr';
+  vals.forEach(([id,v])=>{if(v!==null&&Number.isFinite(v))$(id).value=v.toLocaleString(lang==='en'?'en-US':'tr-TR',{maximumFractionDigits:10})});
+  document.documentElement.lang=lang;store.set('tektik-lang',lang);
+  $('lang-tr').classList.toggle('active',lang==='tr');$('lang-en').classList.toggle('active',lang==='en');
+  document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=(lang==='en'?EN:TR)[e.dataset.i]);
+  $('copy').textContent=L[lang].copy;
+  labels();
+}
+async function copyText(txt,btn,ok,back){
+  try{await navigator.clipboard.writeText(txt)}
+  catch(e){
+    const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();
+    let done=false;try{done=document.execCommand('copy')}catch(_){}
+    ta.remove();if(!done)return;
+  }
+  btn.textContent=ok;setTimeout(()=>{btn.textContent=back()},1500);
+}
+document.querySelectorAll('.mode-tab').forEach(x=>x.addEventListener('click',()=>setMode(x.dataset.k)));
+$('in-a').addEventListener('input',calc);$('in-b').addEventListener('input',calc);
+$('copy').addEventListener('click',()=>copyText(plain,$('copy'),'✓',()=>L[lang].copy));
+$('copy-link').addEventListener('click',()=>copyText('https://tektik.la/yuzde',$('copy-link'),L[lang].copied,()=>(lang==='en'?EN:TR).link));
+$('lang-tr').addEventListener('click',()=>setLang('tr'));$('lang-en').addEventListener('click',()=>setLang('en'));
+$('theme').addEventListener('click',()=>{const n=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);store.set('tektik-theme',n)});
+setLang(store.get('tektik-lang')||'tr');
+})();
+</script>
+</body>
+</html>
